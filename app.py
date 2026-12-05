@@ -587,7 +587,7 @@ def _game_asset_urls(icon_name):
 
 
 def _game_icon_filename(icon_name):
-    """Stable, filesystem-safe filename for a game texture identifier."""
+    """Stable database key for a SWGOH texture identifier."""
     key = str(icon_name or "").strip()
     if not key:
         return None
@@ -596,61 +596,92 @@ def _game_icon_filename(icon_name):
     return f"{safe}-{digest}.png"
 
 
-def _game_icon_path(icon_name):
-    filename = _game_icon_filename(icon_name)
-    return GAME_ICON_CACHE_DIR / filename if filename else None
+def _ensure_icon_db():
+    """Create the Neon icon table and refresh this process' filename index."""
+    global _GAME_ICON_DB_READY, _GAME_ICON_DB_FAILED_AT, _GAME_ICON_FILENAMES
+    if not _database_url() or psycopg is None:
+        return False
+    if _GAME_ICON_DB_READY:
+        return True
+    with _GAME_ICON_DB_LOCK:
+        if _GAME_ICON_DB_READY:
+            return True
+        if time.time() - _GAME_ICON_DB_FAILED_AT < 30:
+            return False
+        try:
+            with _account_db_connect() as conn:
+                conn.execute("""
+                    CREATE TABLE IF NOT EXISTS game_icons (
+                        filename TEXT PRIMARY KEY,
+                        content_type TEXT NOT NULL DEFAULT 'image/png',
+                        content BYTEA NOT NULL,
+                        byte_size BIGINT NOT NULL,
+                        saved_at BIGINT NOT NULL
+                    )
+                """)
+                rows = conn.execute("SELECT filename FROM game_icons").fetchall()
+            _GAME_ICON_FILENAMES = {row[0] for row in rows}
+            _GAME_ICON_DB_READY = True
+            _GAME_ICON_DB_FAILED_AT = 0
+            print(f"[raid hub] Neon icon store ready ({len(_GAME_ICON_FILENAMES)} icons indexed).", flush=True)
+            return True
+        except Exception as error:
+            _GAME_ICON_DB_FAILED_AT = time.time()
+            print(f"[raid hub] Neon icon store unavailable: {error}", flush=True)
+            return False
 
 
 def _cached_game_icon_url(icon_name):
-    path = _game_icon_path(icon_name)
-    if not path or not path.is_file():
-        return None
-    try:
-        with open(path, "rb") as handle:
-            if handle.read(len(PNG_SIGNATURE)) == PNG_SIGNATURE:
-                return f"/raid/icons/{path.name}"
-    except OSError:
-        pass
+    filename = _game_icon_filename(icon_name)
+    if filename and _ensure_icon_db() and filename in _GAME_ICON_FILENAMES:
+        return f"/raid/icons/{filename}"
     return None
 
 
 def _game_icon_urls(icon_name):
-    """Use only the local file when cached; remote URLs are reserved for missing icons."""
-    local = _cached_game_icon_url(icon_name)
-    return [local] if local else _game_asset_urls(icon_name)
+    """Prefer the Neon-backed endpoint; use the game asset host if not cached."""
+    cached = _cached_game_icon_url(icon_name)
+    return [cached] if cached else _game_asset_urls(icon_name)
+
+
+def _store_game_icon(filename, content):
+    global _GAME_ICON_FILENAMES
+    if not filename or not content or not content.startswith(PNG_SIGNATURE):
+        return False
+    if not _ensure_icon_db():
+        return False
+    try:
+        with _account_db_connect() as conn:
+            conn.execute("""
+                INSERT INTO game_icons (filename, content_type, content, byte_size, saved_at)
+                VALUES (%s, 'image/png', %s, %s, %s)
+                ON CONFLICT (filename) DO UPDATE SET
+                    content_type=EXCLUDED.content_type,
+                    content=EXCLUDED.content,
+                    byte_size=EXCLUDED.byte_size,
+                    saved_at=EXCLUDED.saved_at
+            """, (filename, content, len(content), int(time.time())))
+        _GAME_ICON_FILENAMES.add(filename)
+        return True
+    except Exception as error:
+        print(f"[raid hub] Could not store icon {filename} in Neon: {error}", flush=True)
+        return False
 
 
 def _cache_one_game_icon(icon_name):
-    """Download one missing PNG and atomically save it to raid/icons/."""
-    destination = _game_icon_path(icon_name)
-    if destination is None:
+    """Download a missing texture and store its bytes directly in Neon."""
+    filename = _game_icon_filename(icon_name)
+    if filename is None:
         return False
     if _cached_game_icon_url(icon_name):
         return True
-
-    urls = _game_asset_urls(icon_name)
-    if not urls:
-        return False
-    try:
-        GAME_ICON_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    except OSError as ex:
-        print(f"[raid hub] Cannot create game icon cache: {ex}")
-        return False
-
-    for url in urls:
+    for url in _game_asset_urls(icon_name):
         try:
             response = requests.get(url, timeout=(6, 20), headers=UA)
             response.raise_for_status()
             content = response.content
-            # These game texture endpoints serve PNG files. Reject HTML/error
-            # bodies even if a proxy returned HTTP 200.
-            if not content.startswith(PNG_SIGNATURE):
-                continue
-            temp_path = destination.with_suffix(destination.suffix + f".{threading.get_ident()}.tmp")
-            with open(temp_path, "wb") as handle:
-                handle.write(content)
-            os.replace(temp_path, destination)
-            return True
+            if content.startswith(PNG_SIGNATURE):
+                return _store_game_icon(filename, content)
         except Exception:
             continue
     return False
@@ -691,15 +722,15 @@ def _apply_cached_icon_urls(asset_data):
             item["alternateIconUrls"] = [_game_icon_urls(icon) for icon in alternates if icon]
     keys = _all_game_icon_keys(asset_data)
     icon_files = {
-        key: local_url
+        key: cached_url
         for key in keys
-        for local_url in [_cached_game_icon_url(key)]
-        if local_url
+        for cached_url in [_cached_game_icon_url(key)]
+        if cached_url
     }
     cached = len(icon_files)
     asset_data["iconFiles"] = icon_files
     asset_data["iconCache"] = {
-        "directory": "raid/icons",
+        "storage": "Neon PostgreSQL",
         "total": len(keys),
         "cached": cached,
         "missing": len(keys) - cached,
@@ -708,7 +739,7 @@ def _apply_cached_icon_urls(asset_data):
 
 
 def warm_game_icon_cache():
-    """Build the Strategy catalogue and fetch only icons absent from raid/icons.
+    """Build the Strategy catalogue and fetch only icons absent from Neon.
 
     This function is deliberately called from a daemon thread after the web
     server has begun accepting requests; it must never delay the homepage.
@@ -720,17 +751,26 @@ def warm_game_icon_cache():
         print(f"[raid hub] Game icon catalogue unavailable; will retry when Strategy opens: {ex}")
         return dict(_GAME_ICON_CACHE_STATS)
 
+    # Neon may be waking from scale-to-zero. This is background work, so allow
+    # it time to resume before deciding the icon store is unavailable.
+    if _database_url():
+        for attempt in range(4):
+            if _ensure_icon_db():
+                break
+            if attempt < 3:
+                time.sleep(10)
+
     icon_keys = _all_game_icon_keys(assets)
     missing = [key for key in icon_keys if not _cached_game_icon_url(key)]
     cached_before = len(icon_keys) - len(missing)
-    # Publish the catalogue immediately. Missing icons temporarily keep their
-    # remote fallback URLs while the background downloader fills raid/icons.
+    # Publish the catalogue immediately. Missing icons temporarily use their
+    # remote game-asset URLs while the background downloader fills Neon.
     _strategy_assets_cache["data"] = _apply_cached_icon_urls(assets)
     downloaded = 0
     failed = 0
 
     if missing:
-        print(f"[raid hub] Caching {len(missing)} game ability/status icons locally (first run only)...", flush=True)
+        print(f"[raid hub] Caching {len(missing)} game ability/status icons in Neon (first run only)...", flush=True)
         with ThreadPoolExecutor(max_workers=12) as executor:
             for completed, success in enumerate(executor.map(_cache_one_game_icon, missing), 1):
                 if success:
@@ -750,7 +790,7 @@ def warm_game_icon_cache():
     _GAME_ICON_CACHE_STATS.update(stats)
     _strategy_assets_cache["data"] = assets
     print(
-        f"[raid hub] Game icon cache ready: {stats['cached']}/{stats['total']} local, "
+        f"[raid hub] Game icon cache ready: {stats['cached']}/{stats['total']} in Neon, "
         f"{stats['missing']} unavailable, {time.monotonic() - started:.1f}s.",
         flush=True,
     )
@@ -776,11 +816,11 @@ def _localized_or_pretty(key, localization, fallback_id):
 _strategy_assets_cache = {"data": None, "built_at": 0, "failed_at": 0}
 STRATEGY_ASSET_CACHE_SECONDS = 21600
 
-# Persistent game-icon cache. The browser receives local /raid/icons URLs after
-# these files have been downloaded once, instead of requesting the game asset
-# host every time a Strategy panel is opened.
-GAME_ICON_CACHE_DIR = PROJECT_DIR / "raid" / "icons"
-_GAME_ICON_CACHE_LOCK = threading.RLock()
+# Persistent game-icon cache in Neon. No icon files are required in the deploy ZIP.
+_GAME_ICON_DB_LOCK = threading.RLock()
+_GAME_ICON_DB_READY = False
+_GAME_ICON_DB_FAILED_AT = 0
+_GAME_ICON_FILENAMES = set()
 _GAME_ICON_CACHE_STATS = {"total": 0, "cached": 0, "downloaded": 0, "missing": 0}
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -1188,6 +1228,28 @@ def index():
 @app.route("/leagues/<path:name>")
 def league_file(name):
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "leagues"), name)
+
+
+@app.route("/raid/icons/<path:filename>")
+def neon_game_icon(filename):
+    """Serve a PNG from Neon; icon files are not read from the project directory."""
+    if "/" in filename or "\\" in filename or not filename.lower().endswith(".png"):
+        return "Not found", 404
+    if not _ensure_icon_db():
+        return "Icon store unavailable", 503
+    try:
+        with _account_db_connect() as conn:
+            row = conn.execute(
+                "SELECT content, content_type FROM game_icons WHERE filename=%s",
+                (filename,),
+            ).fetchone()
+        if not row:
+            return "Not found", 404
+        from flask import Response
+        return Response(bytes(row[0]), mimetype=row[1], headers={"Cache-Control": "public, max-age=31536000, immutable"})
+    except Exception as error:
+        print(f"[raid hub] Neon icon read failed for {filename}: {error}", flush=True)
+        return "Icon store unavailable", 503
 
 
 @app.route("/raid/<path:name>")

@@ -14,9 +14,9 @@ You must have a reachable Comlink URL before the hosted site can fetch live play
 2. In the Neon dashboard choose **Connect** and copy the connection string for the database.
 3. Keep the connection string private. It is a password/secret.
 
-## 2. Migrate the existing account cache (run locally, before uploading)
+## 2. Import the existing account cache and downloaded icons (run locally, before uploading)
 
-Use the private `render_setup.zip` copy, which includes the original `cache/accounts` JSON files. Do not upload that private copy or its account-cache folder to a public GitHub repository.
+Use the private `private_icon_import_setup.zip` copy. It includes the existing `cache/accounts` JSON files and all downloaded `raid/icons` PNGs. Do not upload this private copy, its account-cache folder, or its icon directory to GitHub.
 
 On Windows PowerShell, from the extracted project folder:
 
@@ -26,15 +26,16 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 $env:DATABASE_URL="PASTE_NEON_CONNECTION_STRING_HERE"
 python migrate_cache_to_neon.py
+python import_icons_to_neon.py
 ```
 
-The script copies the existing player and raid cache JSON into Neon. It does not delete or modify the source JSON files. Confirm the script reports imported records before continuing.
+The first script copies the existing player and raid cache JSON into Neon. The second imports every valid PNG in `raid/icons` into Neon table `game_icons`, using each original filename as its key. Both scripts leave the source files untouched. Confirm both scripts finish successfully before continuing. You only need to run the icon import once, or again if you add more downloaded icons later.
 
 ## 3. Put the GitHub package in a repository
 
 1. Create a repository at https://github.com/new .
 2. Prefer **Private** while setting up.
-3. Extract `github_source.zip`.
+3. Extract `github_source_neon_icons.zip`.
 4. Upload the contents of the extracted folder to the repository root (not an extra nested folder).
 5. Confirm `app.py`, `index.html`, `requirements.txt`, and `render.yaml` are at the repository root.
 6. Do not add `.env`, Neon credentials, or `cache/accounts` to GitHub.
@@ -62,9 +63,10 @@ Do not create a second free Render service assuming it is included in the same 7
 
 - Flask begins serving the homepage without waiting for the Strategy catalogue/icon warm-up.
 - Strategy catalogue preparation starts in a background thread after the first request.
-- Existing `raid/icons` files are included in the repository and used immediately.
-- Missing icons are downloaded in the background after the web app starts.
-- Render free filesystems are ephemeral: icons downloaded after deployment may be lost on restart and downloaded again. Account/raid JSON caches are in Neon, not Render's local filesystem.
+- The GitHub deployment ZIP does not contain `raid/icons`.
+- The app checks Neon table `game_icons` for each known icon filename and serves cached PNG bytes from Neon through `/raid/icons/<filename>`.
+- On first Strategy startup, any catalogue icons not already in Neon are downloaded in the background and written directly to Neon. Missing icons temporarily use the upstream game-asset URL while the background download runs.
+- Icon PNGs and account/raid cache records persist in Neon; they are not stored on Render's ephemeral filesystem.
 - Render free web services sleep after inactivity. Background work removes the app's own startup warm-up delay; it cannot prevent Render's platform cold start.
 
 ## Local development
