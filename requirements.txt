@@ -1,0 +1,5 @@
+flask
+requests
+brotli
+gunicorn
+psycopg[binary]
