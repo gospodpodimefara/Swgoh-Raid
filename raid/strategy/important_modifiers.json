@@ -1,0 +1,556 @@
+{
+  "version": 1,
+  "tiers": [
+    {
+      "tier": 2,
+      "buffs": [
+        {
+          "label": "Stormtrooper Luke squad",
+          "any": [
+            "Stormtrooper Luke"
+          ],
+          "parts": [
+            {
+              "abilityType": "special",
+              "unit": "Stormtrooper Luke"
+            },
+            {
+              "text": "Support specials inflict "
+            },
+            {
+              "effect": "Undermine",
+              "kind": "debuff"
+            },
+            {
+              "text": " on the target."
+            }
+          ]
+        }
+      ],
+      "debuffs": []
+    },
+    {
+      "tier": 3,
+      "buffs": [
+        {
+          "label": "Rotta",
+          "any": [
+            "Rotta the Hutt"
+          ],
+          "parts": [
+            {
+              "text": "The team is immune to "
+            },
+            {
+              "effect": "Vulnerable",
+              "kind": "debuff"
+            },
+            {
+              "text": " for the first 2 turns. "
+            },
+            {
+              "ability": "Showboat",
+              "unit": "Rotta the Hutt"
+            },
+            {
+              "text": " Rotta's Showboat on the Core or any Detonator Arm calls everyone to assist."
+            }
+          ]
+        },
+        {
+          "label": "Cassian (Undercover)",
+          "any": [
+            "Cassian Andor (Undercover)"
+          ],
+          "parts": [
+            {
+              "text": "Starts with "
+            },
+            {
+              "effect": "Keen Stratagem",
+              "kind": "buff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "label": "IG-90",
+          "all": [
+            "IG-90",
+            "Zuckuss"
+          ],
+          "parts": [
+            {
+              "text": "With Zuckuss in the squad, Zuckuss gains "
+            },
+            {
+              "effect": "Taunt",
+              "kind": "buff"
+            },
+            {
+              "text": " for 1 turn; it cannot be dispelled."
+            }
+          ]
+        }
+      ],
+      "debuffs": [
+        {
+          "label": "Right Malfunction Arm",
+          "always": true,
+          "parts": [
+            {
+              "target": "arm4",
+              "label": "Right Malfunction Arm"
+            },
+            {
+              "text": " gains Turn Meter whenever you lose "
+            },
+            {
+              "effect": "Deflective Ward",
+              "kind": "buff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "label": "Detonator Core",
+          "any": [
+            "Darth Jar Jar",
+            "The Ronin",
+            "Yoda (Dark Side Vision)",
+            "Darth Vader (Duel's End)",
+            "Inquisitor Barriss",
+            "Maul (Hate-Fueled)"
+          ],
+          "parts": [
+            {
+              "target": "core",
+              "label": "Detonator Core"
+            },
+            {
+              "text": " halves Sith units' healing."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tier": 4,
+      "buffs": [
+        {
+          "label": "Carson",
+          "any": [
+            "Captain Carson Teva"
+          ],
+          "parts": [
+            {
+              "text": "Your team bonus to Defense, Health and Protection doubles."
+            }
+          ]
+        },
+        {
+          "label": "IG-90",
+          "any": [
+            "IG-90"
+          ],
+          "parts": [
+            {
+              "text": "All allies start with Retribution for 1 turn."
+            }
+          ]
+        },
+        {
+          "label": "Mandalorian and Grogu",
+          "any": [
+            "The Mandalorian and Grogu"
+          ],
+          "parts": [
+            {
+              "text": "All allies take 40% less damage and are immune to Critical Hit Immunity."
+            }
+          ]
+        }
+      ],
+      "debuffs": []
+    },
+    {
+      "tier": 5,
+      "buffs": [
+        {
+          "label": "Darth Jar Jar squad",
+          "any": [
+            "Darth Jar Jar"
+          ],
+          "parts": [
+            {
+              "effect": "Plasma Residue",
+              "kind": "debuff"
+            },
+            {
+              "text": " makes all enemies "
+            },
+            {
+              "effect": "Taunt",
+              "kind": "buff"
+            },
+            {
+              "text": " for 2 turns."
+            }
+          ]
+        },
+        {
+          "label": "Major Partagaz",
+          "any": [
+            "Major Partagaz"
+          ],
+          "parts": [
+            {
+              "text": "All allies get 50% bonus "
+            },
+            {
+              "effect": "Protection Up",
+              "kind": "buff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "label": "Stormtrooper Luke",
+          "any": [
+            "Stormtrooper Luke"
+          ],
+          "parts": [
+            {
+              "text": "Counts as Commander Luke Skywalker."
+            }
+          ]
+        },
+        {
+          "label": "Rotta",
+          "any": [
+            "Rotta the Hutt"
+          ],
+          "parts": [
+            {
+              "text": "Hitting an arm with "
+            },
+            {
+              "effect": "Bleed",
+              "kind": "debuff"
+            },
+            {
+              "text": " gives everyone "
+            },
+            {
+              "effect": "Retribution",
+              "kind": "buff"
+            },
+            {
+              "text": " for 1 turn."
+            }
+          ]
+        }
+      ],
+      "debuffs": []
+    },
+    {
+      "tier": 6,
+      "buffs": [
+        {
+          "label": "Cassian",
+          "any": [
+            "Cassian Andor (Undercover)"
+          ],
+          "parts": [
+            {
+              "text": "Each turn, he and his VIP inflict "
+            },
+            {
+              "effect": "Undermine",
+              "kind": "debuff"
+            },
+            {
+              "text": " on a random enemy."
+            }
+          ]
+        },
+        {
+          "label": "Partagaz",
+          "any": [
+            "Major Partagaz"
+          ],
+          "parts": [
+            {
+              "text": "All allies gain "
+            },
+            {
+              "effect": "Defense Penetration",
+              "kind": "buff"
+            },
+            {
+              "text": ", and Tanks are immune to "
+            },
+            {
+              "effect": "Buff Immunity",
+              "kind": "debuff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "label": "Rebels",
+          "any": [
+            "Stormtrooper Luke",
+            "Cassian Andor (Undercover)",
+            "Kleya Marki",
+            "Vel Sartha",
+            "Cinta Kaz",
+            "Starkiller (Luke Concept)"
+          ],
+          "parts": [
+            {
+              "text": "Non-New Republic Rebels get 25% more "
+            },
+            {
+              "effect": "Health Up",
+              "kind": "buff"
+            },
+            {
+              "text": " and "
+            },
+            {
+              "effect": "Protection Up",
+              "kind": "buff"
+            },
+            {
+              "text": ", plus 50% "
+            },
+            {
+              "effect": "Offense Up",
+              "kind": "buff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "debuffs": [
+        {
+          "label": "Right Malfunction Arm",
+          "any": [
+            "Captain Carson Teva",
+            "Zeb Orrelios (New Republic Pilot)",
+            "Grogu & Anzellans",
+            "R5-D4",
+            "Colonel Ward",
+            "Adelphi Ranger",
+            "The Mandalorian and Grogu",
+            "Mara Jade Skywalker",
+            "Yoda & Chewie"
+          ],
+          "none": [
+            "Rotta the Hutt",
+            "The Mandalorian and Grogu"
+          ],
+          "parts": [
+            {
+              "target": "arm4",
+              "label": "Right Malfunction Arm"
+            },
+            {
+              "text": " applies "
+            },
+            {
+              "effect": "Daze",
+              "kind": "debuff"
+            },
+            {
+              "text": " to all New Republic units once it has 5+ "
+            },
+            {
+              "effect": "Overheat",
+              "kind": "debuff"
+            },
+            {
+              "text": " stacks."
+            }
+          ]
+        },
+        {
+          "label": "Malfunction Head",
+          "any": [
+            "Captain Carson Teva",
+            "Zeb Orrelios (New Republic Pilot)",
+            "Grogu & Anzellans",
+            "R5-D4",
+            "Colonel Ward",
+            "Adelphi Ranger",
+            "The Mandalorian and Grogu",
+            "Mara Jade Skywalker",
+            "Yoda & Chewie"
+          ],
+          "none": [
+            "Rotta the Hutt",
+            "The Mandalorian and Grogu"
+          ],
+          "parts": [
+            {
+              "text": "Cuts New Republic Droids' Max Health by 25% per use, stacking."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tier": 7,
+      "buffs": [
+        {
+          "label": "Rotta",
+          "any": [
+            "Rotta the Hutt"
+          ],
+          "parts": [
+            {
+              "text": "Every enemy has "
+            },
+            {
+              "effect": "On the Run",
+              "kind": "debuff"
+            },
+            {
+              "text": " for the whole battle, including the Detonator Core."
+            }
+          ]
+        },
+        {
+          "label": "Carson Teva",
+          "any": [
+            "Captain Carson Teva"
+          ],
+          "parts": [
+            {
+              "text": "Whenever an ally is "
+            },
+            {
+              "effect": "Daze",
+              "kind": "debuff",
+              "display": "Dazed"
+            },
+            {
+              "text": ", all allies gain 100% bonus "
+            },
+            {
+              "effect": "Protection Up",
+              "kind": "buff",
+              "display": "Protection"
+            },
+            {
+              "text": " (stacking) until the end of battle and 200 "
+            },
+            {
+              "effect": "Speed Up",
+              "kind": "buff",
+              "display": "Speed"
+            },
+            {
+              "text": " for 1 turn."
+            }
+          ]
+        },
+        {
+          "label": "Jar Jar",
+          "any": [
+            "Darth Jar Jar"
+          ],
+          "parts": [
+            {
+              "text": "All allies get more "
+            },
+            {
+              "effect": "Defense Up",
+              "kind": "buff"
+            },
+            {
+              "text": ", "
+            },
+            {
+              "effect": "Health Up",
+              "kind": "buff"
+            },
+            {
+              "text": " and "
+            },
+            {
+              "effect": "Protection Up",
+              "kind": "buff"
+            },
+            {
+              "text": "."
+            }
+          ]
+        },
+        {
+          "label": "Partagaz",
+          "all": [
+            "Major Partagaz",
+            "Maul (Hate-Fueled)"
+          ],
+          "parts": [
+            {
+              "abilityType": "special",
+              "unit": "Maul (Hate-Fueled)"
+            },
+            {
+              "text": "When Maul uses a Special, everyone assists."
+            }
+          ]
+        },
+        {
+          "label": "New Republic",
+          "any": [
+            "Captain Carson Teva",
+            "Zeb Orrelios (New Republic Pilot)",
+            "Grogu & Anzellans",
+            "R5-D4",
+            "Colonel Ward",
+            "Adelphi Ranger",
+            "The Mandalorian and Grogu",
+            "Mara Jade Skywalker",
+            "Yoda & Chewie"
+          ],
+          "parts": [
+            {
+              "text": "All New Republic allies gain 100% "
+            },
+            {
+              "effect": "Max Health",
+              "kind": "buff",
+              "display": "Max Health"
+            },
+            {
+              "text": " and "
+            },
+            {
+              "effect": "Max Protection",
+              "kind": "buff",
+              "display": "Max Protection"
+            },
+            {
+              "text": "."
+            }
+          ]
+        }
+      ],
+      "debuffs": []
+    }
+  ]
+}
