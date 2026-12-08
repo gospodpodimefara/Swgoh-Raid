@@ -241,7 +241,12 @@ def comlink(path, body):
         if 300 <= response.status_code < 400:
             raise ValueError("Comlink returned an unexpected redirect")
         response.raise_for_status()
-        payload = _read_response_limited(response, MAX_COMLINK_RESPONSE_BYTES)
+        try:
+            payload = _read_response_limited(response, MAX_COMLINK_RESPONSE_BYTES)
+        except ValueError as exc:
+            # Include the upstream endpoint in the log so size-limit failures
+            # can be traced to /player, /localization, /metadata, etc.
+            raise ValueError(f"Comlink {path}: {exc}") from exc
         result = json.loads(payload)
         if not isinstance(result, dict):
             raise ValueError("Comlink returned an unexpected response type")
@@ -284,7 +289,11 @@ def get_localization():
     if not table:
         if not version:
             raise RuntimeError("Game localization is unavailable and no persistent copy exists")
-        bundle = comlink("/localization", {"unzip": True, "payload": {"id": version}, "enums": False})
+        # Comlink can return every language in the bundle by default. RaidHub
+        # only uses English titles, so request ENG_US directly to keep the
+        # unzipped response comfortably below our upstream response-size cap.
+        localization_id = f"{version}:ENG_US"
+        bundle = comlink("/localization", {"unzip": True, "payload": {"id": localization_id}, "enums": False})
         text = ""
         for name, content in bundle.items():
             if name.startswith(LANG_FILE) or name.startswith("Loc_ENG_US"):

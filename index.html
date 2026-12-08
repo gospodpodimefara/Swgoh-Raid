@@ -3151,8 +3151,9 @@ function renderRaid() {
 async function loadRaid(code) {
   raid.loading = true; raid.code = code; raid.error = ''; raid.data = null; raid.alt = null; raid.sel = {}; raid.view = null; renderRaid();
   try {
-    const qs = RAID_NAMES.map(n => 'n=' + encodeURIComponent(n)).join('&');
-    const res = await fetch(`/api/raid/${code}?${qs}`);
+    // The server owns the canonical raid roster; no roster query parameters
+    // are needed (and sending them only bloats the request URL).
+    const res = await fetch(`/api/raid/${code}`);
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || `Server error (${res.status}).`);
     raid.data = body; raid.failed = null;
