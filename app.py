@@ -1,0 +1,1856 @@
+"""
+SWGOH Raid Hub server.
+
+  python app.py   ->  http://localhost:8000
+
+Serves the Raid Hub interface and its public API. The raw Comlink debug endpoint
+is deliberately not exposed. Production runs under Gunicorn in a restricted
+container; Comlink is reachable only over the private Docker network.
+"""
+import difflib
+import hashlib
+import hmac
+import ipaddress
+import json
+import os
+import re
+import secrets
+import socket
+import sqlite3
+import shutil
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from urllib.parse import urljoin, urlparse
+
+import requests
+from flask import Flask, g, jsonify, make_response, request, send_from_directory
+
+PROJECT_DIR = Path(__file__).resolve().parent
+DATA_DIR = Path(os.environ.get("RAIDHUB_DATA_DIR", str(PROJECT_DIR / "data"))).resolve()
+ASSETS_DIR = DATA_DIR / "assets"
+RAID_ASSETS_DIR = ASSETS_DIR / "raid"
+LEAGUE_ASSETS_DIR = ASSETS_DIR / "leagues"
+GAME_ICON_CACHE_DIR = DATA_DIR / "cache" / "icons"
+GAME_ICON_CACHE_MANIFEST = DATA_DIR / "cache" / "game_icon_failures.json"
+GAMEDATA_CACHE_DIR = DATA_DIR / "cache" / "gamedata"
+ACCOUNT_DATA_CACHE_DIR = DATA_DIR / "accounts"
+REFRESH_QUOTA_DB = DATA_DIR / "security" / "refresh_quota.sqlite3"
+
+COMLINK = os.environ.get("COMLINK_URL", "http://comlink:3000").rstrip("/")
+PORT = int(os.environ.get("PORT", "8000"))
+APP_ENV = os.environ.get("APP_ENV", "production").lower()
+if APP_ENV == "production":
+    _comlink_url = urlparse(COMLINK)
+    if (_comlink_url.scheme != "http" or _comlink_url.hostname != "comlink"
+            or _comlink_url.port not in (None, 3000) or _comlink_url.username or _comlink_url.password):
+        raise RuntimeError("Production Comlink must use the private Docker service at http://comlink:3000.")
+COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") not in ("0", "false", "False")
+COOKIE_SIGNING_SECRET = os.environ.get("COOKIE_SIGNING_SECRET", "")
+if APP_ENV == "production" and len(COOKIE_SIGNING_SECRET) < 32:
+    raise RuntimeError("COOKIE_SIGNING_SECRET must contain at least 32 characters in production.")
+if not COOKIE_SIGNING_SECRET:
+    # Development-only fallback. Production containers refuse to start without a generated secret.
+    COOKIE_SIGNING_SECRET = "development-only-change-me-before-public-use"
+COOKIE_SIGNING_SECRET_BYTES = COOKIE_SIGNING_SECRET.encode("utf-8")
+
+CACHE_SECONDS = 300          # player lookups are cached for 5 minutes to be kind to the game servers
+MAX_MEMORY_CACHE_ENTRIES = 500
+LOOKUP_SLOTS = threading.BoundedSemaphore(2)  # shared across the single Gunicorn worker
+MAX_ACCOUNT_CACHE_DIRS = 400
+MAX_ACCOUNT_CACHE_FILE_BYTES = 8 * 1024 * 1024
+MAX_ACCOUNT_CACHE_TOTAL_BYTES = 1024 * 1024 * 1024
+ACCOUNT_CACHE_TTL = 60 * 24 * 60 * 60
+LANG_FILE = "Loc_ENG_US.txt"  # localization language used for titles
+UA = {"User-Agent": "SWGOH-Raid-Hub/1.0 (+self-hosted guild planning tool)"}
+LEAGUE_NAMES = ("CARBONITE", "BRONZIUM", "CHROMIUM", "AURODIUM", "KYBER")
+REFRESH_CAPACITY = 5
+REFRESH_REFILL_SECONDS = 300
+VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"
+MAX_JSON_CACHE_BYTES = 160 * 1024 * 1024
+MAX_COMLINK_RESPONSE_BYTES = 64 * 1024 * 1024
+GAMEDATA_CACHE_TTL = 6 * 60 * 60
+PORTRAIT_DATA_CACHE_TTL = 24 * 60 * 60
+ALLOWED_EXTERNAL_HOSTS = {
+    "game-assets.swgoh.gg",
+    "swgoh.gg",
+    "www.swgoh.gg",
+    "raw.githubusercontent.com",
+}
+
+# Canonical roster names are server-owned. Visitors cannot generate arbitrary raid-cache variants.
+RAID_NAMES = (
+    "Darth Jar Jar", "The Ronin", "Yoda (Dark Side Vision)", "Darth Vader (Duel's End)",
+    "Inquisitor Barriss", "Maul (Hate-Fueled)", "Stormtrooper Luke", "Cassian Andor (Undercover)",
+    "Kleya Marki", "Vel Sartha", "Cinta Kaz", "Starkiller (Luke Concept)", "IG-90",
+    "Asajj Ventress (Dark Disciple)", "4-LOM", "Zuckuss", "Jaxxon", "Mercenary Guard Droid (B1)",
+    "Major Partagaz", "Dedra Meero", "KX Security Droid", "Snowtrooper Commander",
+    "Stormtrooper (Concept)", "The Mandalorian and Grogu", "Zeb Orrelios (New Republic Pilot)",
+    "Grogu & Anzellans", "Mara Jade Skywalker", "Yoda & Chewie", "Captain Carson Teva",
+    "R5-D4", "Rotta the Hutt", "Colonel Ward", "Adelphi Ranger",
+)
+
+# A single Session gives connection pooling without trusting proxy settings inherited from a host.
+HTTP = requests.Session()
+HTTP.trust_env = False
+GAMEDATA_PORTRAITS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/playerPortrait.json"
+GAMEDATA_SKILLS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/skill.json"
+GAMEDATA_ABILITIES = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/ability.json"
+GAMEDATA_EFFECTS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/effect.json.br"
+GAMEDATA_EFFECT_PRIORITY = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/effectIconPriority.json"
+# gamedata now ships units only as a brotli-compressed file; the old units.json URL returns 404
+GAMEDATA_UNITS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/units.json.br"
+
+app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
+_player_cache = {}           # ally code -> (timestamp, result)
+_loc = {"version": None, "table": {}}
+
+
+def _ensure_data_directories():
+    for directory in (
+        GAME_ICON_CACHE_DIR, GAMEDATA_CACHE_DIR, ACCOUNT_DATA_CACHE_DIR,
+        REFRESH_QUOTA_DB.parent,
+    ):
+        directory.mkdir(parents=True, exist_ok=True)
+
+
+def _resolve_public_host(hostname):
+    """Reject non-public DNS answers before the server makes an outbound request."""
+    try:
+        answers = socket.getaddrinfo(hostname, 443, type=socket.SOCK_STREAM)
+    except OSError as exc:
+        raise ValueError("External host could not be resolved") from exc
+    addresses = {item[4][0].split("%", 1)[0] for item in answers}
+    if not addresses:
+        raise ValueError("External host has no address")
+    for value in addresses:
+        address = ipaddress.ip_address(value)
+        if not address.is_global:
+            raise ValueError("External host resolved to a non-public address")
+
+
+def safe_external_get(url, *, timeout=10, stream=False, allowed_hosts=None):
+    """HTTPS-only GET with an exact hostname allowlist, public DNS checks and safe redirects."""
+    hosts = allowed_hosts or ALLOWED_EXTERNAL_HOSTS
+    current = str(url or "")
+    for _ in range(4):
+        parsed = urlparse(current)
+        hostname = (parsed.hostname or "").lower().rstrip(".")
+        if parsed.scheme != "https" or hostname not in hosts or parsed.username or parsed.password:
+            raise ValueError("Blocked untrusted external URL")
+        if parsed.port not in (None, 443):
+            raise ValueError("Blocked non-standard external port")
+        _resolve_public_host(hostname)
+        response = HTTP.get(
+            current, timeout=timeout, headers=UA, stream=stream,
+            allow_redirects=False,
+        )
+        if response.status_code in (301, 302, 303, 307, 308):
+            location = response.headers.get("Location")
+            response.close()
+            if not location:
+                raise ValueError("External redirect has no destination")
+            current = urljoin(current, location)
+            continue
+        return response
+    raise ValueError("Too many external redirects")
+
+
+def _read_response_limited(response, max_bytes):
+    """Read an HTTP response incrementally and refuse oversized upstream bodies."""
+    declared = response.headers.get("Content-Length")
+    if declared:
+        try:
+            if int(declared) > max_bytes:
+                raise ValueError("Upstream response exceeded the configured size limit")
+        except (TypeError, ValueError) as exc:
+            if isinstance(exc, ValueError) and "size limit" in str(exc):
+                raise
+            # A malformed Content-Length is not trusted; the streaming limit below still applies.
+    chunks = []
+    total = 0
+    for chunk in response.iter_content(chunk_size=64 * 1024):
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > max_bytes:
+            raise ValueError("Upstream response exceeded the configured size limit")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _atomic_write(path, content):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + f".{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        with temp.open("wb") as handle:
+            handle.write(content)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temp, path)
+    finally:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def cached_external_bytes(cache_key, url, *, ttl=GAMEDATA_CACHE_TTL, timeout=30, max_bytes=MAX_JSON_CACHE_BYTES):
+    """Persist trusted upstream data on the host and use stale data if the source is temporarily down."""
+    safe_key = re.sub(r"[^A-Za-z0-9._-]+", "_", str(cache_key))[:100]
+    path = GAMEDATA_CACHE_DIR / f"{safe_key}.bin"
+    if path.is_file():
+        try:
+            if time.time() - path.stat().st_mtime < ttl:
+                data = path.read_bytes()
+                if len(data) <= max_bytes:
+                    return data
+        except OSError:
+            pass
+    try:
+        response = safe_external_get(url, timeout=timeout, stream=True)
+        response.raise_for_status()
+        try:
+            data = _read_response_limited(response, max_bytes)
+        finally:
+            response.close()
+        if not data:
+            raise ValueError("Upstream data was empty")
+        _atomic_write(path, data)
+        return data
+    except Exception:
+        if path.is_file():
+            stale = path.read_bytes()
+            if stale and len(stale) <= max_bytes:
+                print(f"[raid hub] Using persisted stale game data for {safe_key}.", flush=True)
+                return stale
+        raise
+
+
+# ---------------------------------------------------------------- comlink helpers
+def comlink(path, body):
+    """Call the private Comlink service with a response-size ceiling."""
+    response = HTTP.post(
+        f"{COMLINK}{path}", json=body, timeout=(5, 25), stream=True,
+        allow_redirects=False,
+    )
+    try:
+        if 300 <= response.status_code < 400:
+            raise ValueError("Comlink returned an unexpected redirect")
+        response.raise_for_status()
+        payload = _read_response_limited(response, MAX_COMLINK_RESPONSE_BYTES)
+        result = json.loads(payload)
+        if not isinstance(result, dict):
+            raise ValueError("Comlink returned an unexpected response type")
+        return result
+    finally:
+        response.close()
+
+
+def get_player_raw(code):
+    return comlink("/player", {"payload": {"allyCode": code}, "enums": False})
+
+
+def get_arena_raw(code):
+    return comlink("/getPlayerArena", {"payload": {"allyCode": code, "playerDetailsOnly": True}, "enums": False})
+
+
+def get_guild_raw(guild_id):
+    return comlink("/guild", {"payload": {"guildId": guild_id, "includeRecentGuildActivityInfo": False}, "enums": False})
+
+
+def get_localization():
+    """Load English localization from the persistent cache, updating it when Comlink reports a new game version."""
+    if _loc["version"] and _loc["table"]:
+        return _loc["table"]
+    version = None
+    try:
+        meta = comlink("/metadata", {"payload": {}, "enums": False})
+        version = str(meta.get("latestLocalizationBundleVersion") or "")
+    except Exception:
+        version = ""
+    cache_path = GAMEDATA_CACHE_DIR / ("localization-" + hashlib.sha256(version.encode("utf-8")).hexdigest()[:20] + ".json") if version else None
+    table = {}
+    if cache_path and cache_path.is_file():
+        try:
+            saved = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(saved, dict):
+                table = saved
+        except (OSError, ValueError):
+            table = {}
+    if not table:
+        if not version:
+            raise RuntimeError("Game localization is unavailable and no persistent copy exists")
+        bundle = comlink("/localization", {"unzip": True, "payload": {"id": version}, "enums": False})
+        text = ""
+        for name, content in bundle.items():
+            if name.startswith(LANG_FILE) or name.startswith("Loc_ENG_US"):
+                text = content
+                break
+        for line in text.splitlines():
+            if line.startswith("#") or "|" not in line:
+                continue
+            key, _, value = line.partition("|")
+            table[key.strip()] = value.strip()
+        if not table:
+            raise RuntimeError("The game localization bundle contained no usable entries")
+        if cache_path:
+            _atomic_write(cache_path, json.dumps(table, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    _loc["version"], _loc["table"] = version, table
+    return table
+
+
+# ---------------------------------------------------------------- mapping
+def prettify(raw_id):
+    """Last-resort title text from an id like 'PLAYERTITLE_GRAND_COMMANDER' -> 'Grand Commander'."""
+    s = re.sub(r"^(player_?title_?)", "", str(raw_id), flags=re.I)
+    return re.sub(r"[_\-]+", " ", s).strip().title() or "Unknown"
+
+
+def resolve_title(player):
+    tid = (player.get("selectedPlayerTitle") or {}).get("id")
+    if not tid:
+        return None
+    try:
+        table = get_localization()
+        for key in (f"{tid}_NAME", f"{tid.upper()}_NAME", tid, tid.upper()):
+            if key in table:
+                return table[key]
+    except Exception:
+        pass
+    return prettify(tid)
+
+
+SKIP_KEYS = {"rosterUnit", "datacron", "unlockedPlayerTitle", "unlockedPlayerPortrait"}
+
+
+def find_league(node, hinted=False):
+    """Search the whole player JSON for a value under a key containing 'league' that names a GAC league."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in SKIP_KEYS:
+                continue
+            r = find_league(v, hinted or "league" in k.lower())
+            if r:
+                return r
+    elif isinstance(node, list):
+        for v in node:
+            r = find_league(v, hinted)
+            if r:
+                return r
+    elif isinstance(node, str) and hinted:
+        up = node.upper()
+        for name in LEAGUE_NAMES:
+            if name in up:
+                return name
+    return None
+
+
+def league_hints(node, path="", out=None):
+    """Every league/division/season/rank related field in the response (for debugging)."""
+    out = [] if out is None else out
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k not in SKIP_KEYS:
+                league_hints(v, f"{path}.{k}" if path else k, out)
+    elif isinstance(node, list):
+        for i, v in enumerate(node[:6]):
+            league_hints(v, f"{path}[{i}]", out)
+    elif re.search(r"league|division|season|rank", path, re.I):
+        out.append(f"{path} = {node}")
+    return out[:40]
+
+
+# ---------------------------------------------------------------- images
+_probe_cache = {}       # url -> (ok, status), bounded to avoid unbounded growth
+_PROBE_CACHE_LOCK = threading.Lock()
+_portrait_data = {}     # filled once from the swgoh-utils gamedata repo
+
+
+def probe(url):
+    with _PROBE_CACHE_LOCK:
+        cached = _probe_cache.get(url)
+    if cached is not None:
+        return cached
+    ok, status = False, None
+    try:
+        r = safe_external_get(url, stream=True, timeout=5)
+        status = r.status_code
+        ok = status == 200 and r.headers.get("content-type", "").lower().startswith("image/")
+        r.close()
+    except Exception as e:
+        status = type(e).__name__
+    result = (ok, status)
+    with _PROBE_CACHE_LOCK:
+        _probe_cache[url] = result
+        while len(_probe_cache) > 500:
+            _probe_cache.pop(next(iter(_probe_cache)))
+    return result
+
+
+def pick_working(urls):
+    """Test candidate URLs in parallel and return the first valid image URL."""
+    urls = [u for u in dict.fromkeys(urls) if u]
+    with ThreadPoolExecutor(8) as executor:
+        results = list(executor.map(probe, urls))
+    for url, (ok, _) in zip(urls, results):
+        if ok:
+            return url
+    return None
+
+
+def texture_urls(name):
+    if not name:
+        return []
+    name = str(name)
+    names = [name] if name.startswith("tex.") else [name, "tex." + name]
+    return [f"https://game-assets.swgoh.gg/textures/{n}.png" for n in names]
+
+
+def unit_urls(base_id, thumb=None):
+    """Portrait candidates, best first. `thumb` is the game's own texture name (e.g. 'tex.charui_ig-90') from gamedata:
+    it can't be guessed from the base id (IG90 -> ig-90, BISHOP -> colonelward, RACCOON -> rotta ...)."""
+    if not base_id:
+        return []
+    b = str(base_id).split(":")[0].lower()
+    urls = texture_urls(thumb) if thumb else []
+    return urls + [f"https://swgoh.gg/game-asset/u/{b}/", f"https://game-assets.swgoh.gg/textures/tex.charui_{b}.png"]
+
+
+def abs_url(u):
+    """Accept only HTTPS portrait URLs on SWGOH.gg; never fetch arbitrary upstream URLs."""
+    if not isinstance(u, str) or not u.strip():
+        return None
+    value = u.strip()
+    if value.startswith("//"):
+        value = "https:" + value
+    elif value.startswith("/"):
+        value = "https://swgoh.gg" + value
+    parsed = urlparse(value)
+    if parsed.scheme != "https" or (parsed.hostname or "").lower().rstrip(".") not in {"swgoh.gg", "www.swgoh.gg"}:
+        return None
+    if parsed.username or parsed.password or parsed.port not in (None, 443):
+        return None
+    return value
+
+
+def find_entry(data, wanted, depth=0):
+    """Tolerant lookup of one definition (by id) inside a gamedata json of unknown layout."""
+    w = str(wanted).lower()
+    if depth > 4:
+        return None
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if str(k).lower() == w:
+                return v if isinstance(v, dict) else {"icon": v}
+        if str(data.get("id", "")).lower() == w:
+            return data
+        for v in data.values():
+            if isinstance(v, (dict, list)):
+                r = find_entry(v, wanted, depth + 1)
+                if r:
+                    return r
+    elif isinstance(data, list):
+        for item in data:
+            r = find_entry(item, wanted, depth + 1)
+            if r:
+                return r
+    return None
+
+
+def portrait_icon_name(portrait_id):
+    if not portrait_id:
+        return None
+    try:
+        if not _portrait_data:
+            raw = cached_external_bytes("player_portraits", GAMEDATA_PORTRAITS, ttl=PORTRAIT_DATA_CACHE_TTL, timeout=20)
+            _portrait_data["d"] = json.loads(raw)
+        entry = find_entry(_portrait_data["d"], portrait_id)
+        if entry:
+            for key in ("icon", "iconKey", "image"):
+                if isinstance(entry.get(key), str):
+                    return entry[key]
+            for v in entry.values():
+                if isinstance(v, str) and v.startswith("tex."):
+                    return v
+    except Exception:
+        pass
+    return None
+
+
+def get_gg(code):
+    """Optional fallback: swgoh.gg's public player json (unofficial, may need a key / be blocked)."""
+    try:
+        r = safe_external_get(f"https://swgoh.gg/api/player/{code}/", timeout=8, stream=True)
+        try:
+            if r.status_code == 200:
+                payload = _read_response_limited(r, 8 * 1024 * 1024)
+                parsed = json.loads(payload)
+                return parsed.get("data", {}) or {} if isinstance(parsed, dict) else {}
+        finally:
+            r.close()
+    except Exception:
+        pass
+    return {}
+
+
+def build_player(code):
+    raw = get_player_raw(code)
+
+    # --- guild
+    guild_name, members, guild_member_league = raw.get("guildName") or "No guild", 0, None
+    if raw.get("guildId"):
+        try:
+            g = get_guild_raw(raw["guildId"]).get("guild", {})
+            for m in g.get("member", []):
+                if m.get("playerId") == raw.get("playerId"):
+                    guild_member_league = find_league(m) or (str(m.get("leagueId")).upper() if m.get("leagueId") else None)
+            prof = g.get("profile", {})
+            guild_name = prof.get("name", guild_name)
+            members = prof.get("memberCount", len(g.get("member", [])))
+        except Exception:
+            pass
+
+    # --- league (search whole response; swgoh.gg as backup)
+    league = find_league(raw) or guild_member_league
+    hints = league_hints(raw)
+    if not league:
+        try:
+            arena = get_arena_raw(code)
+            league = find_league(arena)
+            hints += ["(arena) " + h for h in league_hints(arena)]
+        except Exception:
+            pass
+    gg = {}
+    portrait_id = (raw.get("selectedPlayerPortrait") or {}).get("id")
+    icon_name = portrait_icon_name(portrait_id)
+
+    # --- player icon
+    icon_candidates = texture_urls(icon_name)
+    icon = pick_working(icon_candidates) if icon_candidates else None
+    if not icon or not league:
+        gg = get_gg(code)
+    if not league and gg.get("league_name"):
+        league = str(gg["league_name"]).upper()
+    if not league:
+        print(f"[raid hub] league NOT found for {code}. League-related fields in the response:")
+        for h in hints or ["(none at all)"]:
+            print("    ", h)
+    if not icon and gg.get("portrait_image"):
+        icon = pick_working([abs_url(gg["portrait_image"])])
+
+    # --- big right-hand image: arena squad leader, else the player icon
+    portrait = icon      # the faded art on the right is the player's own portrait, the same image as the icon next to the name
+    if not icon:
+        icon = portrait
+
+    # --- guild emblem (may stay None; the page then shows its built-in emblem)
+    logo = raw.get("guildBannerLogo") or raw.get("guildLogoBackground")
+    guild_icon = pick_working(texture_urls(logo)) if logo else None
+
+    return {
+        "code": code,
+        "name": raw.get("name", "Unknown"),
+        "title": resolve_title(raw) or "No title",
+        "league": league,
+        "icon": icon,
+        "portrait": portrait,
+        "guild": {"name": guild_name, "members": members, "icon": 0, "iconUrl": guild_icon},
+    }
+
+
+
+# ---------------------------------------------------------------- raid roster
+_raid_cache = {}             # ally code -> (timestamp, result)
+
+
+def norm_name(text):
+    text = re.sub(r"\[[^\]]*\]", "", str(text)).replace("\u2019", "'")
+    return re.sub(r"[^a-z0-9]+", "", text.lower())
+
+
+def unit_name_index():
+    """normalised English unit name -> [base ids], built from the localization table (keys look like UNIT_<BASEID>_NAME)."""
+    table = get_localization()
+    if _loc.get("idx_version") == _loc["version"] and _loc.get("idx"):
+        return _loc["idx"]
+    idx = {}
+    for key, value in table.items():
+        m = re.fullmatch(r"UNIT_([A-Z0-9_]+)_NAME", key)
+        if m:
+            idx.setdefault(norm_name(value), []).append(m.group(1))
+    _loc["idx"], _loc["idx_version"] = idx, _loc["version"]
+    return idx
+
+
+_skills = {"zeta": None, "by_id": None, "failed_at": 0}
+
+
+def get_zeta_table():
+    """Skill id -> zeta tier index. The same download also feeds Strategy's ability lookup."""
+    if _skills["zeta"] is not None:
+        return _skills["zeta"]
+    if time.time() - _skills["failed_at"] < 600:
+        return None
+    try:
+        raw = cached_external_bytes("skill", GAMEDATA_SKILLS, ttl=GAMEDATA_CACHE_TTL, timeout=40)
+        data = json.loads(raw)
+        if isinstance(data, dict):
+            data = data.get("skill") or data.get("data") or [dict(v, id=v.get("id", k)) if isinstance(v, dict) else v for k, v in data.items()]
+        table, by_id = {}, {}
+        for e in data:
+            if not isinstance(e, dict) or not e.get("id"):
+                continue
+            by_id[str(e["id"])] = e
+            tiers = e.get("tier") or e.get("tiers") or []
+            for i, t in enumerate(tiers):
+                if isinstance(t, dict) and t.get("isZetaTier"):
+                    table[e["id"]] = i
+                    break
+        if not by_id:
+            raise ValueError("no skills found in skill data")
+        _skills["by_id"] = by_id
+        _skills["zeta"] = table
+        return table
+    except Exception as ex:
+        print(f"[raid hub] zeta table unavailable: {ex}")
+        _skills["failed_at"] = time.time()
+        return None
+
+
+def count_zetas(u, table):
+    have = total = 0
+    for sk in u.get("skill") or []:
+        z = table.get(sk.get("id"))
+        if z is not None:
+            total += 1
+            if (sk.get("tier") or 0) >= z:      # unit skill tier is 0-based
+                have += 1
+    return {"have": have, "total": total}
+
+
+_units = {"t": None, "failed_at": 0}
+
+
+def get_skill_catalog():
+    """All skill rows keyed by id. Loading this also populates the existing zeta lookup."""
+    get_zeta_table()
+    return _skills.get("by_id") or {}
+
+
+def _brotli_decompress(raw):
+    try:
+        import brotli
+    except ImportError:
+        import brotlicffi as brotli          # alternative package name
+    return brotli.decompress(raw)
+
+
+def get_unit_table():
+    """base id -> {'side': 'ls'/'ds'/None, 'thumb': 'tex.charui_...'} from the gamedata units file (forceAlignment 2 = light,
+    3 = dark). Cached; retried 10 min after a failure. None if unavailable (portraits then fall back to guessed names)."""
+    if _units["t"] is not None:
+        return _units["t"]
+    if time.time() - _units["failed_at"] < 600:
+        return None
+    try:
+        raw = cached_external_bytes("units", GAMEDATA_UNITS, ttl=GAMEDATA_CACHE_TTL, timeout=75)
+        try:
+            data = json.loads(raw)                             # in case it is ever served uncompressed
+        except ValueError:
+            data = json.loads(_brotli_decompress(raw))
+        data = data.get("data") if isinstance(data, dict) else data
+        table = {}
+        for e in data or []:
+            base = e.get("baseId") if isinstance(e, dict) else None
+            if not base:
+                continue
+            t = table.setdefault(str(base), {
+                "side": None, "thumb": None, "char": e.get("combatType") == 1,
+                "skillRefs": [], "directAbilityRefs": [],
+            })
+            fa = str(e.get("forceAlignment", "")).upper()
+            if fa in ("2", "LIGHT", "FORCEALIGNMENT_LIGHT"):
+                t["side"] = "ls"
+            elif fa in ("3", "DARK", "FORCEALIGNMENT_DARK"):
+                t["side"] = "ds"
+            if e.get("thumbnailName") and not t["thumb"]:
+                t["thumb"] = e["thumbnailName"]
+            if not t["skillRefs"]:
+                refs = e.get("skillReferenceList") or e.get("skillReference") or e.get("skillList") or []
+                if isinstance(refs, list):
+                    t["skillRefs"] = refs
+            if not t["directAbilityRefs"]:
+                t["directAbilityRefs"] = [
+                    e[k] for k in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef")
+                    if isinstance(e.get(k), str) and e.get(k)
+                ]
+        if not table:
+            raise ValueError("no units found in units data")
+        _units["t"] = table
+        return table
+    except Exception as ex:
+        print(f"[raid hub] unit data unavailable (portraits use guessed names, teams a default side): {ex}")
+        _units["failed_at"] = time.time()
+        return None
+
+
+def _collection_rows(payload, collection_name):
+    """Accept the gamedata repo's {version, data:[...]} format and older named/map wrappers."""
+    if isinstance(payload, list):
+        return payload
+    if not isinstance(payload, dict):
+        return []
+    candidates = (collection_name, "data", "items", "definitions")
+    for key in candidates:
+        value = payload.get(key)
+        if isinstance(value, list):
+            return value
+        if isinstance(value, dict):
+            rows = []
+            for item_id, item in value.items():
+                if isinstance(item, dict):
+                    row = dict(item)
+                    row.setdefault("id", item_id)
+                    rows.append(row)
+            if rows:
+                return rows
+    # Some collection exports are direct id -> definition dictionaries.
+    rows = []
+    for item_id, item in payload.items():
+        if isinstance(item, dict):
+            row = dict(item)
+            row.setdefault("id", item_id)
+            rows.append(row)
+    return rows
+
+
+def _download_gamedata_json(urls, collection_name, compressed=False):
+    last_error = None
+    for url_index, url in enumerate(urls):
+        try:
+            cache_key = f"{collection_name}_{url_index}_" + hashlib.sha256(url.encode("utf-8")).hexdigest()[:12]
+            raw = cached_external_bytes(cache_key, url, ttl=GAMEDATA_CACHE_TTL, timeout=75)
+            try:
+                payload = json.loads(raw)
+            except (ValueError, UnicodeDecodeError):
+                if compressed or url.endswith(".br"):
+                    payload = json.loads(_brotli_decompress(raw))
+                else:
+                    raise
+            rows = _collection_rows(payload, collection_name)
+            if rows:
+                return rows
+            # effectIconPriority is a plain list of strings rather than object rows.
+            if collection_name == "effectIconPriority" and isinstance(payload, list):
+                return payload
+            raise ValueError(f"{collection_name} collection is empty")
+        except Exception as ex:
+            last_error = ex
+    raise RuntimeError(f"Could not load {collection_name}: {last_error}")
+
+
+def _game_asset_urls(icon_name):
+    """Return current SWGOH asset-host URLs with a legacy /textures fallback."""
+    if not icon_name:
+        return []
+    key = str(icon_name).strip()
+    if key.lower().endswith(".png"):
+        key = key[:-4]
+    names = [key] if key.startswith("tex.") else ["tex." + key, key]
+    urls = []
+    for name in names:
+        urls.extend((
+            f"https://game-assets.swgoh.gg/{name}.png",
+            f"https://game-assets.swgoh.gg/textures/{name}.png",
+        ))
+    return list(dict.fromkeys(urls))
+
+
+def _game_icon_filename(icon_name):
+    """Stable, filesystem-safe filename for a game texture identifier."""
+    key = str(icon_name or "").strip()
+    if not key:
+        return None
+    safe = re.sub(r"[^A-Za-z0-9._-]+", "_", key).strip("._-")[:72] or "game-icon"
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+    return f"{safe}-{digest}.png"
+
+
+def _game_icon_path(icon_name):
+    filename = _game_icon_filename(icon_name)
+    return GAME_ICON_CACHE_DIR / filename if filename else None
+
+
+def _cached_game_icon_url(icon_name):
+    path = _game_icon_path(icon_name)
+    if not path or not path.is_file():
+        return None
+    try:
+        with open(path, "rb") as handle:
+            if handle.read(len(PNG_SIGNATURE)) == PNG_SIGNATURE:
+                return f"/raid/icons/{path.name}"
+    except OSError:
+        pass
+    return None
+
+
+def _game_icon_urls(icon_name):
+    """Use local files; suppress remote retries for recently failed icon downloads."""
+    local = _cached_game_icon_url(icon_name)
+    if local:
+        return [local]
+    if _game_icon_failure_is_in_cooldown(icon_name):
+        return []
+    return _game_asset_urls(icon_name)
+
+
+def _cache_one_game_icon(icon_name):
+    """Download one missing PNG and atomically save it to raid/icons/."""
+    destination = _game_icon_path(icon_name)
+    if destination is None:
+        return False
+    if _cached_game_icon_url(icon_name):
+        return True
+
+    urls = _game_asset_urls(icon_name)
+    if not urls:
+        return False
+    try:
+        GAME_ICON_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError as ex:
+        print(f"[raid hub] Cannot create game icon cache: {ex}")
+        return False
+
+    for url in urls:
+        try:
+            response = safe_external_get(url, timeout=(6, 20), stream=True)
+            try:
+                response.raise_for_status()
+                content = _read_response_limited(response, 8 * 1024 * 1024)
+            finally:
+                response.close()
+            # These game texture endpoints serve PNG files. Reject HTML/error
+            # bodies even if a proxy returned HTTP 200.
+            if not content.startswith(PNG_SIGNATURE):
+                continue
+            temp_path = destination.with_suffix(destination.suffix + f".{threading.get_ident()}.tmp")
+            with open(temp_path, "wb") as handle:
+                handle.write(content)
+            os.replace(temp_path, destination)
+            return True
+        except Exception:
+            continue
+    return False
+
+
+def _all_game_icon_keys(asset_data):
+    """Unique icon identifiers across the entire ability and status-effect catalogues."""
+    keys = set()
+    for ability in asset_data.get("abilityCatalog", []) if isinstance(asset_data, dict) else []:
+        if isinstance(ability, dict) and ability.get("icon"):
+            keys.add(str(ability["icon"]))
+    for effect in asset_data.get("effects", []) if isinstance(asset_data, dict) else []:
+        if isinstance(effect, dict):
+            if effect.get("icon"):
+                keys.add(str(effect["icon"]))
+            for alternate in effect.get("alternateIcons", []):
+                if alternate:
+                    keys.add(str(alternate))
+    for unit in asset_data.get("units", {}).values() if isinstance(asset_data, dict) else []:
+        for ability in unit.get("abilities", []) if isinstance(unit, dict) else []:
+            if isinstance(ability, dict) and ability.get("icon"):
+                keys.add(str(ability["icon"]))
+    return sorted(keys)
+
+
+def _apply_cached_icon_urls(asset_data):
+    """Rewrite catalogue references to local files wherever the persistent cache exists."""
+    if not isinstance(asset_data, dict):
+        return asset_data
+    records = list(asset_data.get("abilityCatalog", [])) + list(asset_data.get("effects", []))
+    for unit in asset_data.get("units", {}).values():
+        if isinstance(unit, dict):
+            records.extend(unit.get("abilities", []))
+    for item in records:
+        if isinstance(item, dict):
+            item["iconUrls"] = _game_icon_urls(item.get("icon"))
+            alternates = item.get("alternateIcons", [])
+            item["alternateIconUrls"] = [_game_icon_urls(icon) for icon in alternates if icon]
+    keys = _all_game_icon_keys(asset_data)
+    icon_files = {
+        key: local_url
+        for key in keys
+        for local_url in [_cached_game_icon_url(key)]
+        if local_url
+    }
+    cached = len(icon_files)
+    asset_data["iconFiles"] = icon_files
+    asset_data["iconCache"] = {
+        "directory": "raid/icons",
+        "total": len(keys),
+        "cached": cached,
+        "missing": len(keys) - cached,
+    }
+    return asset_data
+
+
+def warm_game_icon_cache():
+    """Warm icons once and back off persistently for assets that cannot be fetched."""
+    started = time.monotonic()
+    try:
+        assets = build_strategy_assets()
+    except Exception as ex:
+        print(f"[raid hub] Game icon catalogue unavailable; will retry when Strategy opens: {ex}")
+        return dict(_GAME_ICON_CACHE_STATS)
+
+    now = time.time()
+    icon_keys = _all_game_icon_keys(assets)
+    # Files that exist and contain a PNG signature are always authoritative.
+    # Only missing files are considered for a download attempt.
+    missing = [key for key in icon_keys if not _cached_game_icon_url(key)]
+    retryable = [key for key in missing if not _game_icon_failure_is_in_cooldown(key, now)]
+    cooling_down = len(missing) - len(retryable)
+    downloaded = 0
+    failed = 0
+
+    if retryable:
+        print(f"[raid hub] Caching {len(retryable)} missing game ability/status icons...", flush=True)
+        with ThreadPoolExecutor(max_workers=12) as executor:
+            results = executor.map(_cache_one_game_icon, retryable)
+            for completed, (key, success) in enumerate(zip(retryable, results), 1):
+                if success:
+                    downloaded += 1
+                    _GAME_ICON_CACHE_FAILURES.pop(key, None)
+                else:
+                    failed += 1
+                    _GAME_ICON_CACHE_FAILURES[key] = {
+                        "failedAt": int(now),
+                        "reason": "No valid PNG was available from the configured game asset URLs.",
+                    }
+                if completed % 100 == 0 or completed == len(retryable):
+                    print(f"[raid hub] Icon cache: {completed}/{len(retryable)} attempted", flush=True)
+
+    # Remove stale failure entries for icons no longer present in the catalogue,
+    # and clear negative-cache entries if a file has appeared since the last run.
+    active_keys = set(icon_keys)
+    for key in list(_GAME_ICON_CACHE_FAILURES):
+        if key not in active_keys or _cached_game_icon_url(key):
+            _GAME_ICON_CACHE_FAILURES.pop(key, None)
+
+    _save_game_icon_cache_manifest()
+    _apply_cached_icon_urls(assets)
+    cached_after = sum(1 for key in icon_keys if _cached_game_icon_url(key))
+    still_missing = len(icon_keys) - cached_after
+    stats = {
+        "total": len(icon_keys),
+        "cached": cached_after,
+        "downloaded": downloaded,
+        "missing": still_missing,
+        "skipped": cooling_down,
+    }
+    _GAME_ICON_CACHE_STATS.update(stats)
+    _strategy_assets_cache["data"] = assets
+    cooldown_days = GAME_ICON_FAILURE_RETRY_SECONDS // 86400
+    note = f"; {cooling_down} unavailable icon(s) skipped during their {cooldown_days}-day retry cooldown" if cooling_down else ""
+    print(
+        f"[raid hub] Game icon cache ready: {stats['cached']}/{stats['total']} local, "
+        f"{stats['missing']} unavailable{note}, {time.monotonic() - started:.1f}s.",
+        flush=True,
+    )
+    return stats
+
+
+def _ref_id(value):
+    if isinstance(value, str):
+        return value
+    if isinstance(value, dict):
+        for key in ("id", "skillId", "skillReference", "abilityReference", "abilityId"):
+            if isinstance(value.get(key), str):
+                return value[key]
+    return None
+
+
+def _localized_or_pretty(key, localization, fallback_id):
+    if key and localization.get(key):
+        return localization[key]
+    return prettify(fallback_id or key or "Unknown")
+
+
+_strategy_assets_cache = {"data": None, "built_at": 0, "failed_at": 0}
+_STRATEGY_ASSETS_LOCK = threading.Lock()
+STRATEGY_ASSET_CACHE_SECONDS = 21600
+
+# Persistent game-icon cache. The browser receives local /raid/icons URLs after
+# these files have been downloaded once, instead of requesting the game asset
+# host every time a Strategy panel is opened.
+# Persistent data lives outside the application image and is mounted at /data in Docker.
+# Assets that return no usable PNG are retried monthly, not on every app restart.
+GAME_ICON_FAILURE_RETRY_SECONDS = 30 * 24 * 60 * 60
+_GAME_ICON_CACHE_LOCK = threading.RLock()
+_GAME_ICON_CACHE_FAILURES = {}
+_GAME_ICON_CACHE_STATS = {"total": 0, "cached": 0, "downloaded": 0, "missing": 0, "skipped": 0}
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
+
+def _load_game_icon_cache_manifest():
+    """Load persistent negative-cache entries for game assets that failed to download."""
+    try:
+        with GAME_ICON_CACHE_MANIFEST.open("r", encoding="utf-8") as handle:
+            data = json.load(handle)
+        failures = data.get("failed", {}) if isinstance(data, dict) else {}
+        return {
+            str(key): value
+            for key, value in failures.items()
+            if isinstance(key, str) and isinstance(value, dict) and value.get("failedAt")
+        }
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def _save_game_icon_cache_manifest():
+    """Atomically persist failed icon identifiers so the same 404s are not retried every run."""
+    payload = {
+        "version": 1,
+        "updatedAt": int(time.time()),
+        "retryAfterSeconds": GAME_ICON_FAILURE_RETRY_SECONDS,
+        "failed": _GAME_ICON_CACHE_FAILURES,
+    }
+    temp_path = GAME_ICON_CACHE_MANIFEST.with_name(
+        GAME_ICON_CACHE_MANIFEST.name + f".{os.getpid()}.{threading.get_ident()}.tmp"
+    )
+    try:
+        GAME_ICON_CACHE_MANIFEST.parent.mkdir(parents=True, exist_ok=True)
+        with _GAME_ICON_CACHE_LOCK:
+            with temp_path.open("w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False, separators=(",", ":"))
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temp_path, GAME_ICON_CACHE_MANIFEST)
+    except OSError as ex:
+        print(f"[raid hub] Could not save game icon retry manifest: {ex}", flush=True)
+        try:
+            if temp_path.exists():
+                temp_path.unlink()
+        except OSError:
+            pass
+
+
+def _game_icon_failure_is_in_cooldown(icon_name, now=None):
+    """True when a missing icon recently failed and should not be requested again yet."""
+    failure = _GAME_ICON_CACHE_FAILURES.get(str(icon_name or ""))
+    if not isinstance(failure, dict):
+        return False
+    try:
+        failed_at = float(failure.get("failedAt", 0))
+    except (TypeError, ValueError):
+        return False
+    current = time.time() if now is None else now
+    return failed_at > 0 and current - failed_at < GAME_ICON_FAILURE_RETRY_SECONDS
+
+
+# Load the manifest at import time too, so WSGI deployments and API requests
+# also suppress browser-side requests for icons known to be unavailable.
+_ensure_data_directories()
+_GAME_ICON_CACHE_FAILURES.update(_load_game_icon_cache_manifest())
+
+# Persist every successful player and raid lookup on disk. These files survive
+# app restarts; the top-right Refresh control explicitly bypasses them and
+# replaces the stored data with a fresh Comlink lookup.
+_ACCOUNT_DATA_CACHE_LOCK = threading.RLock()
+_ACCOUNT_CACHE_PRUNE_LOCK = threading.Lock()
+_ACCOUNT_CACHE_LAST_PRUNE = 0.0
+
+
+def _store_timed_cache(cache, key, value, max_entries=MAX_MEMORY_CACHE_ENTRIES):
+    """Store a timestamped lookup result while keeping process memory bounded."""
+    cache[key] = (time.time(), value)
+    overflow = len(cache) - max_entries
+    if overflow > 0:
+        oldest = sorted(cache.items(), key=lambda item: item[1][0])[:overflow]
+        for old_key, _ in oldest:
+            cache.pop(old_key, None)
+
+
+def _prune_account_cache(force=False):
+    """Keep persistent player caches bounded by age, profile count and total disk use."""
+    global _ACCOUNT_CACHE_LAST_PRUNE
+    now = time.time()
+    if not force and now - _ACCOUNT_CACHE_LAST_PRUNE < 600:
+        return
+    with _ACCOUNT_CACHE_PRUNE_LOCK:
+        if not force and now - _ACCOUNT_CACHE_LAST_PRUNE < 600:
+            return
+        directories = []
+        try:
+            for directory in ACCOUNT_DATA_CACHE_DIR.iterdir():
+                if directory.is_symlink() or not directory.is_dir() or not re.fullmatch(r"\d{9}", directory.name):
+                    continue
+                latest = directory.stat().st_mtime
+                size = 0
+                try:
+                    for item in directory.iterdir():
+                        if item.is_symlink() or not item.is_file():
+                            continue
+                        stat = item.stat()
+                        latest = max(latest, stat.st_mtime)
+                        size += stat.st_size
+                except OSError:
+                    pass
+                directories.append((latest, size, directory))
+        except OSError:
+            _ACCOUNT_CACHE_LAST_PRUNE = now
+            return
+
+        retained = []
+        total_bytes = 0
+        for modified, size, directory in directories:
+            if now - modified > ACCOUNT_CACHE_TTL:
+                shutil.rmtree(directory, ignore_errors=True)
+            else:
+                retained.append((modified, size, directory))
+                total_bytes += size
+
+        # Keep the newest profiles, then evict the oldest until both caps are met.
+        retained.sort(key=lambda item: item[0], reverse=True)
+        while len(retained) > MAX_ACCOUNT_CACHE_DIRS or total_bytes > MAX_ACCOUNT_CACHE_TOTAL_BYTES:
+            _, size, directory = retained.pop()
+            shutil.rmtree(directory, ignore_errors=True)
+            total_bytes = max(0, total_bytes - size)
+        _ACCOUNT_CACHE_LAST_PRUNE = now
+
+
+def _account_cache_path(kind, code, variant=None):
+    if not re.fullmatch(r"\d{9}", str(code)):
+        raise ValueError("Invalid ally code for account cache")
+    suffix = f"_{variant}" if variant else ""
+    return ACCOUNT_DATA_CACHE_DIR / str(code) / f"{kind}{suffix}.json"
+
+def _read_account_cache(kind, code, variant=None):
+    path = _account_cache_path(kind, code, variant)
+    try:
+        if path.is_symlink() or path.stat().st_size > MAX_ACCOUNT_CACHE_FILE_BYTES:
+            return None
+        with _ACCOUNT_DATA_CACHE_LOCK:
+            with path.open("r", encoding="utf-8") as handle:
+                saved = json.load(handle)
+        if isinstance(saved, dict) and saved.get("version") == 1 and "data" in saved:
+            saved_at = float(saved.get("savedAt") or 0)
+            if not saved_at or time.time() - saved_at > ACCOUNT_CACHE_TTL:
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                return None
+            try:
+                os.utime(path.parent, None)
+            except OSError:
+                pass
+            return saved["data"]
+    except (OSError, ValueError, TypeError):
+        return None
+    return None
+
+def _write_account_cache(kind, code, data, variant=None):
+    path = _account_cache_path(kind, code, variant)
+    payload = {"version": 1, "savedAt": int(time.time()), "data": data}
+    try:
+        serialized = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(serialized) > MAX_ACCOUNT_CACHE_FILE_BYTES:
+            print(f"[raid hub] Skipping oversized {kind} cache for {code}.", flush=True)
+            return False
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with _ACCOUNT_DATA_CACHE_LOCK:
+            _atomic_write(path, serialized)
+        _prune_account_cache()
+        return True
+    except (OSError, TypeError, ValueError) as error:
+        print(f"[raid hub] Could not persist {kind} cache for {code}: {error}", flush=True)
+        try:
+            if 'temp_path' in locals() and temp_path.exists():
+                temp_path.unlink()
+        except OSError:
+            pass
+        return False
+
+
+
+# ---------------------------------------------------------------- visitor refresh quota
+
+_QUOTA_CLEANUP_LOCK = threading.Lock()
+_QUOTA_LAST_CLEANUP = 0.0
+
+
+def _quota_connection():
+    global _QUOTA_LAST_CLEANUP
+    _ensure_data_directories()
+    connection = sqlite3.connect(str(REFRESH_QUOTA_DB), timeout=15, isolation_level=None)
+    connection.execute("PRAGMA busy_timeout=15000")
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS visitor_refresh_quota (
+            visitor_hash TEXT PRIMARY KEY,
+            available INTEGER NOT NULL,
+            next_refill_at REAL,
+            updated_at REAL NOT NULL
+        )
+    """)
+    now = time.time()
+    if now - _QUOTA_LAST_CLEANUP > 3600:
+        with _QUOTA_CLEANUP_LOCK:
+            if now - _QUOTA_LAST_CLEANUP > 3600:
+                connection.execute("DELETE FROM visitor_refresh_quota WHERE updated_at < ?", (now - 400 * 86400,))
+                connection.execute("""
+                    DELETE FROM visitor_refresh_quota
+                    WHERE visitor_hash IN (
+                        SELECT visitor_hash FROM visitor_refresh_quota
+                        ORDER BY updated_at DESC
+                        LIMIT -1 OFFSET 10000
+                    )
+                """)
+                _QUOTA_LAST_CLEANUP = now
+    return connection
+
+
+def _visitor_cookie_value(token):
+    signature = hmac.new(COOKIE_SIGNING_SECRET_BYTES, token.encode("utf-8"), hashlib.sha256).hexdigest()
+    return token + "." + signature
+
+
+def _visitor_identity():
+    """Use a random signed HttpOnly cookie; only its SHA-256 digest is persisted."""
+    value = request.cookies.get(VISITOR_COOKIE_NAME, "")
+    token = ""
+    if "." in value:
+        possible_token, possible_signature = value.rsplit(".", 1)
+        expected = hmac.new(COOKIE_SIGNING_SECRET_BYTES, possible_token.encode("utf-8"), hashlib.sha256).hexdigest()
+        if len(possible_token) >= 32 and hmac.compare_digest(possible_signature, expected):
+            token = possible_token
+    is_new = not bool(token)
+    if is_new:
+        token = secrets.token_urlsafe(32)
+    visitor_hash = hashlib.sha256(token.encode("utf-8")).hexdigest()
+    return visitor_hash, (_visitor_cookie_value(token) if is_new else None)
+
+
+def _quota_payload(available, next_refill_at, now=None):
+    current = time.time() if now is None else now
+    seconds = 0
+    if available < REFRESH_CAPACITY and next_refill_at:
+        seconds = max(0, int(next_refill_at - current + 0.999))
+    return {
+        "available": int(available),
+        "capacity": REFRESH_CAPACITY,
+        "exhausted": int(available) <= 0,
+        "secondsUntilNext": seconds if int(available) <= 0 else 0,
+    }
+
+
+def _refresh_quota(visitor_hash, consume=False):
+    """Atomically refill one token every five minutes and optionally spend one token."""
+    now = time.time()
+    connection = _quota_connection()
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute(
+            "INSERT OR IGNORE INTO visitor_refresh_quota(visitor_hash, available, next_refill_at, updated_at) VALUES (?, ?, NULL, ?)",
+            (visitor_hash, REFRESH_CAPACITY, now),
+        )
+        row = connection.execute(
+            "SELECT available, next_refill_at FROM visitor_refresh_quota WHERE visitor_hash = ?",
+            (visitor_hash,),
+        ).fetchone()
+        available, next_refill_at = int(row[0]), row[1]
+        if available < REFRESH_CAPACITY and next_refill_at is not None and now >= float(next_refill_at):
+            gained = 1 + int((now - float(next_refill_at)) // REFRESH_REFILL_SECONDS)
+            available = min(REFRESH_CAPACITY, available + gained)
+            if available >= REFRESH_CAPACITY:
+                next_refill_at = None
+            else:
+                next_refill_at = float(next_refill_at) + gained * REFRESH_REFILL_SECONDS
+        if consume and available > 0:
+            available -= 1
+            # The refill clock starts only when all five initial tokens have been used.
+            # After that, one token returns every five minutes until the bucket is full.
+            if available == 0 and next_refill_at is None:
+                next_refill_at = now + REFRESH_REFILL_SECONDS
+        connection.execute(
+            "UPDATE visitor_refresh_quota SET available = ?, next_refill_at = ?, updated_at = ? WHERE visitor_hash = ?",
+            (available, next_refill_at, now, visitor_hash),
+        )
+        connection.execute("COMMIT")
+        return _quota_payload(available, next_refill_at, now)
+    except Exception:
+        try:
+            connection.execute("ROLLBACK")
+        except sqlite3.Error:
+            pass
+        raise
+    finally:
+        connection.close()
+
+
+def _refund_refresh(visitor_hash):
+    """Refund a token when the upstream operation fails before returning useful refreshed data."""
+    now = time.time()
+    connection = _quota_connection()
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute(
+            "SELECT available, next_refill_at FROM visitor_refresh_quota WHERE visitor_hash = ?",
+            (visitor_hash,),
+        ).fetchone()
+        if row:
+            available = min(REFRESH_CAPACITY, int(row[0]) + 1)
+            next_refill_at = None if available >= REFRESH_CAPACITY else row[1]
+            connection.execute(
+                "UPDATE visitor_refresh_quota SET available = ?, next_refill_at = ?, updated_at = ? WHERE visitor_hash = ?",
+                (available, next_refill_at, now, visitor_hash),
+            )
+        connection.execute("COMMIT")
+    except Exception:
+        try:
+            connection.execute("ROLLBACK")
+        except sqlite3.Error:
+            pass
+        raise
+    finally:
+        connection.close()
+
+
+def _attach_visitor_cookie(response, cookie_value):
+    if cookie_value:
+        response.set_cookie(
+            VISITOR_COOKIE_NAME, cookie_value, max_age=31536000,
+            httponly=True, secure=COOKIE_SECURE, samesite="Lax", path="/",
+        )
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def _same_origin_mutation():
+    """Reject cross-site browser POSTs; Tailscale may forward the public host separately."""
+    fetch_site = request.headers.get("Sec-Fetch-Site", "").lower()
+    if fetch_site in ("cross-site", "same-site", "none"):
+        return False
+    if fetch_site == "same-origin":
+        return True
+    origin = request.headers.get("Origin")
+    if not origin:
+        return False
+    parsed = urlparse(origin)
+    forwarded_host = request.headers.get("X-Forwarded-Host", "").split(",", 1)[0].strip()
+    expected_host = (forwarded_host or request.host).lower()
+    return parsed.scheme in ("https", "http") and parsed.netloc.lower() == expected_host
+
+
+def _cache_refreshed_account(code, player, raid):
+    _store_timed_cache(_player_cache, code, player)
+    _write_account_cache("player", code, player)
+    names = RAID_NAMES
+    cache_key = (code, tuple(names))
+    _store_timed_cache(_raid_cache, cache_key, raid)
+    variant = hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest()[:16]
+    _write_account_cache("raid", code, raid, variant)
+
+
+STRATEGY_UNITS = (
+    # Carson team core and the characters whose ability icons appear in guide/modifier text.
+    ("Captain Carson Teva", "CARSONTEVA"),
+    ("Rotta the Hutt", "RACCOON"),
+    ("Grogu & Anzellans", "GOPHERANTS"),
+    ("R5-D4", "R5D4"),
+    ("Adelphi Ranger", "ADELPHIRANGER"),
+    ("Stormtrooper Luke", "STORMTROOPERLUKE"),
+    ("Cassian Andor (Undercover)", "CASSIANUNDERCOVER"),
+    ("IG-90", "IG90"),
+    ("Zuckuss", "ZUCKUSS"),
+    ("The Mandalorian and Grogu", "MANDOGROGU"),
+    ("Darth Jar Jar", "DARTHJARJAR"),
+    ("Major Partagaz", "MAJORPARTAGAZ"),
+    ("Maul (Hate-Fueled)", "MAULHATEFUELED"),
+    ("Kleya Marki", "KLEYAMARKI"),
+    ("Vel Sartha", "VELSARTHA"),
+    ("Cinta Kaz", "CINTAKAZ"),
+    ("Starkiller (Luke Concept)", "STARKILLERLUKECONCEPT"),
+    ("Zeb Orrelios (New Republic Pilot)", "ZEBORRELIOSNEWREPUBLICPILOT"),
+    ("Mara Jade Skywalker", "MARAJADESKYWALKER"),
+    ("Yoda & Chewie", "YODACHEWBACCA"),
+    ("Colonel Ward", "COLONELWARD"),
+)
+STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5]
+STRATEGY_EFFECT_TYPE_OVERRIDES = {
+    "ontherun": "debuff",
+    "bleed": "debuff",
+    "expose": "debuff",
+}
+
+
+def _strategy_effect_type(row, display_name):
+    """Preserve status metadata from game data and fill known SWGoH effect types."""
+    if isinstance(row, dict):
+        for key in ("statusType", "effectType", "effectCategory", "category", "type"):
+            value = row.get(key)
+            if isinstance(value, str):
+                normalized = value.strip().lower()
+                if any(token in normalized for token in ("debuff", "negative", "harmful")):
+                    return "debuff"
+                if any(token in normalized for token in ("buff", "positive", "beneficial")):
+                    return "buff"
+        if row.get("isDebuff") is True:
+            return "debuff"
+        if row.get("isBuff") is True:
+            return "buff"
+    normalized_name = re.sub(r"[^a-z0-9]+", "", str(display_name or "").lower())
+    return STRATEGY_EFFECT_TYPE_OVERRIDES.get(normalized_name, "")
+
+
+def build_strategy_assets():
+    """Return API-derived ability and status-effect icon catalogues for Strategy guides and modifiers."""
+    now = time.time()
+    if _strategy_assets_cache["data"] and now - _strategy_assets_cache["built_at"] < STRATEGY_ASSET_CACHE_SECONDS:
+        return _strategy_assets_cache["data"]
+    if now - _strategy_assets_cache["failed_at"] < 60:
+        return _strategy_assets_cache.get("data") or {"units": {}, "effects": [], "effectIconPriority": [], "warnings": ["Game data is temporarily unavailable."]}
+
+    warnings = []
+    skills = get_skill_catalog()
+    if not skills:
+        warnings.append("Skill definitions could not be loaded.")
+
+    try:
+        ability_rows = _download_gamedata_json([GAMEDATA_ABILITIES, GAMEDATA_ABILITIES + ".br"], "ability")
+    except Exception as ex:
+        ability_rows = []
+        warnings.append(f"Ability definitions unavailable: {ex}")
+    ability_by_id = {str(row.get("id")): row for row in ability_rows if isinstance(row, dict) and row.get("id")}
+
+    try:
+        effect_rows = _download_gamedata_json([GAMEDATA_EFFECTS, GAMEDATA_EFFECTS[:-3]], "effect", compressed=True)
+    except Exception as ex:
+        effect_rows = []
+        warnings.append(f"Status-effect definitions unavailable: {ex}")
+
+    try:
+        priority_rows = _download_gamedata_json([GAMEDATA_EFFECT_PRIORITY], "effectIconPriority")
+        if priority_rows and isinstance(priority_rows[0], dict):
+            priority_rows = [row.get("persistentIcon") or row.get("id") for row in priority_rows if isinstance(row, dict)]
+    except Exception as ex:
+        priority_rows = []
+        warnings.append(f"Effect icon priority list unavailable: {ex}")
+
+    try:
+        localization = get_localization()
+    except Exception as ex:
+        localization = {}
+        warnings.append(f"English game localization unavailable: {ex}")
+
+    unit_table = get_unit_table() or {}
+    try:
+        name_index = unit_name_index()
+    except Exception:
+        name_index = {}
+
+    units = {}
+    for display_name, fallback_base in STRATEGY_UNITS:
+        matched = name_index.get(norm_name(display_name)) or []
+        base_id = next((base for base in matched if base in unit_table), None) or (matched[0] if matched else fallback_base)
+        unit_def = unit_table.get(base_id) or unit_table.get(fallback_base) or {}
+        refs = list(unit_def.get("skillRefs") or [])
+        direct_refs = list(unit_def.get("directAbilityRefs") or [])
+        abilities = []
+        seen_ability_ids = set()
+
+        for ref in refs:
+            skill_id = _ref_id(ref)
+            skill = skills.get(skill_id, {}) if skill_id else (ref if isinstance(ref, dict) else {})
+            ability_id = skill.get("abilityReference") or skill.get("abilityRef") or skill.get("abilityId")
+            if not ability_id and isinstance(ref, dict):
+                ability_id = ref.get("abilityReference") or ref.get("abilityRef") or ref.get("abilityId")
+            ability = ability_by_id.get(str(ability_id), {}) if ability_id else {}
+            if not ability:
+                continue
+            ability_id = str(ability.get("id") or ability_id)
+            if ability_id in seen_ability_ids:
+                continue
+            seen_ability_ids.add(ability_id)
+            name_key = ability.get("nameKey") or skill.get("nameKey")
+            icon_key = ability.get("icon") or ability.get("iconName")
+            abilities.append({
+                "id": ability_id,
+                "name": _localized_or_pretty(name_key, localization, ability_id),
+                "nameKey": name_key,
+                "skillId": skill.get("id") or skill_id,
+                "skillType": skill.get("skillType"),
+                "icon": icon_key,
+                "iconUrls": _game_asset_urls(icon_key),
+            })
+
+        # Unit definitions also carry direct refs for basic/leader/unique abilities.
+        for ability_id in direct_refs:
+            ability = ability_by_id.get(str(ability_id), {})
+            if not ability or str(ability_id) in seen_ability_ids:
+                continue
+            seen_ability_ids.add(str(ability_id))
+            name_key = ability.get("nameKey")
+            icon_key = ability.get("icon") or ability.get("iconName")
+            abilities.append({
+                "id": str(ability_id),
+                "name": _localized_or_pretty(name_key, localization, ability_id),
+                "nameKey": name_key,
+                "skillId": None,
+                "skillType": None,
+                "icon": icon_key,
+                "iconUrls": _game_asset_urls(icon_key),
+            })
+        units[display_name] = {"baseId": base_id, "abilities": abilities}
+
+    ability_skill_types = {}
+    for skill in skills.values():
+        if not isinstance(skill, dict):
+            continue
+        ability_ref = skill.get("abilityReference") or skill.get("abilityRef") or skill.get("abilityId")
+        skill_type = skill.get("skillType")
+        if ability_ref and skill_type:
+            ability_skill_types.setdefault(str(ability_ref), set()).add(str(skill_type))
+
+    ability_catalog = []
+    seen_catalog_abilities = set()
+    for row in ability_rows:
+        if not isinstance(row, dict):
+            continue
+        ability_id = str(row.get("id") or "")
+        icon_key = row.get("icon") or row.get("iconName")
+        if not ability_id or not icon_key or ability_id in seen_catalog_abilities:
+            continue
+        seen_catalog_abilities.add(ability_id)
+        name_key = row.get("nameKey")
+        ability_catalog.append({
+            "id": ability_id,
+            "name": _localized_or_pretty(name_key, localization, ability_id),
+            "nameKey": name_key,
+            "skillTypes": sorted(ability_skill_types.get(ability_id, set())),
+            "icon": str(icon_key),
+            "iconUrls": _game_icon_urls(icon_key),
+        })
+
+    effects = []
+    seen_effect_icons = set()
+    for row in effect_rows:
+        if not isinstance(row, dict):
+            continue
+        icon_key = row.get("persistentIcon") or row.get("icon")
+        if not icon_key:
+            continue
+        icon_key = str(icon_key)
+        dedupe_key = (str(row.get("id") or ""), icon_key)
+        if dedupe_key in seen_effect_icons:
+            continue
+        seen_effect_icons.add(dedupe_key)
+        name_key = row.get("nameKey") or row.get("descKey")
+        effect_id = str(row.get("id") or icon_key)
+        effect_name = _localized_or_pretty(name_key, localization, effect_id)
+        alternate_icons = []
+        for alternate in (row.get("persistentIcon"), row.get("icon")):
+            if alternate and str(alternate) != icon_key and str(alternate) not in alternate_icons:
+                alternate_icons.append(str(alternate))
+        effects.append({
+            "id": effect_id,
+            "name": effect_name,
+            "nameKey": name_key,
+            "icon": icon_key,
+            "alternateIcons": alternate_icons,
+            "iconUrls": _game_icon_urls(icon_key),
+            "statusType": _strategy_effect_type(row, effect_name),
+        })
+
+    result = {
+        "units": units,
+        "abilityCatalog": ability_catalog,
+        "effects": effects,
+        "effectIconPriority": [str(value) for value in priority_rows if value],
+        "warnings": warnings,
+    }
+    # Keep complete catalogues for six hours, but never let a transient partial
+    # download (for example a failed effect.json.br request) poison that cache.
+    complete_catalogue = bool(ability_rows and effect_rows and all(
+        units.get(name, {}).get("abilities") for name, _ in STRATEGY_REQUIRED_UNITS
+    ))
+    if complete_catalogue:
+        _strategy_assets_cache.update({"data": result, "built_at": now, "failed_at": 0})
+    else:
+        _strategy_assets_cache.update({"data": result, "built_at": now - STRATEGY_ASSET_CACHE_SECONDS, "failed_at": now})
+    return result
+
+
+def build_raid(code, names):
+    raw = get_player_raw(code)
+    ztable = get_zeta_table()
+    utable = get_unit_table() or {}
+    roster = {}
+    for u in raw.get("rosterUnit") or []:
+        base = str(u.get("definitionId", "")).split(":")[0]
+        rel = (u.get("relic") or {}).get("currentTier") or 0
+        roster[base] = {
+            "stars": u.get("currentRarity") or 0,
+            "level": u.get("currentLevel") or 0,
+            "gear": u.get("currentTier") or 0,
+            "relic": rel - 2 if rel >= 2 else 0,     # comlink: relic tier 2 = R0, 3 = R1 ...
+            "zetas": count_zetas(u, ztable) if ztable else {"have": 0, "total": 0},
+        }
+    idx = unit_name_index()
+    units, unmatched = {}, []
+    for name in names:
+        key = norm_name(name)
+        ids = idx.get(key)
+        if not ids:
+            close = difflib.get_close_matches(key, list(idx), n=1, cutoff=0.88)
+            ids = idx.get(close[0]) if close else None
+        if not ids:
+            unmatched.append(name)
+            units[name] = {"name": name, "owned": False, "stars": 0, "gear": 0, "relic": 0, "icons": []}
+            continue
+        # several ids can share a name (e.g. a PvE-only twin): prefer the one the player owns, then a real player unit
+        base = next((i for i in ids if i in roster), None) or next((i for i in ids if i in utable), ids[0])
+        r = roster.get(base)
+        units[name] = {
+            "name": name, "baseId": base, "owned": r is not None,
+            "stars": r["stars"] if r else 0, "level": r["level"] if r else 0, "gear": r["gear"] if r else 0, "relic": r["relic"] if r else 0,
+            "icons": unit_urls(base, utable.get(base, {}).get("thumb")),
+            "zetas": r["zetas"] if r else {"have": 0, "total": 0},
+            "side": utable.get(base, {}).get("side"),
+        }
+    return {"units": units, "unmatched": unmatched, "zetaData": ztable is not None}
+
+
+# ---------------------------------------------------------------- routes and response hardening
+@app.after_request
+def add_security_headers(response):
+    nonce = getattr(g, "csp_nonce", None)
+    script_source = f"'self' 'nonce-{nonce}'" if nonce else "'self'"
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), usb=()")
+    response.headers.setdefault(
+        "Content-Security-Policy",
+        "default-src 'self'; "
+        f"script-src {script_source}; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "img-src 'self' https://game-assets.swgoh.gg https://swgoh.gg data: blob:; "
+        "font-src 'self' https://fonts.gstatic.com data:; "
+        "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+    )
+    if COOKIE_SECURE:
+        response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+    if request.path.startswith("/api/") or request.path == "/":
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/healthz")
+def healthz():
+    return "ok", 200, {"Cache-Control": "no-store"}
+
+
+@app.route("/")
+def index():
+    nonce = secrets.token_urlsafe(24)
+    g.csp_nonce = nonce
+    html = (PROJECT_DIR / "index.html").read_text(encoding="utf-8")
+    html, count = re.subn(r"<script(\s|>)", lambda match: f'<script nonce="{nonce}"' + match.group(1), html, count=1, flags=re.I)
+    if count != 1:
+        return "Application entry point is not configured correctly.", 500
+    return make_response(html)
+
+
+@app.route("/leagues/<name>")
+def league_file(name):
+    if not re.fullmatch(r"[a-z]+\.png", name):
+        return "Not found", 404
+    return send_from_directory(str(LEAGUE_ASSETS_DIR), name, max_age=86400)
+
+
+@app.route("/raid/icons/<name>")
+def game_icon_file(name):
+    if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}\.png", name) or name.startswith("."):
+        return "Not found", 404
+    return send_from_directory(str(GAME_ICON_CACHE_DIR), name, max_age=86400)
+
+
+@app.route("/raid/<path:name>")
+def raid_file(name):
+    # Explicit public allowlist: the cache manifest, account data and other private files are never served.
+    if name in {"icon_lg.png", "icon_sm.png", "tier_badge.png"}:
+        return send_from_directory(str(RAID_ASSETS_DIR), name, max_age=86400)
+    match = re.fullmatch(r"(frames|targets)/([A-Za-z0-9._-]+\.png)", name)
+    if match:
+        return send_from_directory(str(RAID_ASSETS_DIR / match.group(1)), match.group(2), max_age=86400)
+    if name == "strategy/important_modifiers.json":
+        return send_from_directory(str(RAID_ASSETS_DIR / "strategy"), "important_modifiers.json", max_age=300)
+    return "Not found", 404
+
+
+@app.route("/api/raid/<code>")
+def api_raid(code):
+    if not re.fullmatch(r"\d{9}", code):
+        return jsonify(error="Ally code must be 9 digits."), 400
+    supplied_names = request.args.getlist("n")
+    if supplied_names and tuple(supplied_names) != RAID_NAMES:
+        return jsonify(error="Invalid raid roster request."), 400
+    names = RAID_NAMES
+    cache_key = (code, tuple(names))
+    hit = _raid_cache.get(cache_key)
+    if hit and time.time() - hit[0] < CACHE_SECONDS:
+        return jsonify(hit[1])
+    variant = hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest()[:16]
+    saved = _read_account_cache("raid", code, variant)
+    if saved is not None:
+        _store_timed_cache(_raid_cache, cache_key, saved)
+        return jsonify(saved)
+    if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+    try:
+        try:
+            result = build_raid(code, names)
+        except requests.exceptions.ConnectionError:
+            return jsonify(error="The game data service is temporarily unavailable."), 502
+        except Exception as e:
+            print(f"[raid hub] Raid lookup failed: {type(e).__name__}: {e}", flush=True)
+            return jsonify(error="Raid lookup failed. Please try again later."), 502
+    finally:
+        LOOKUP_SLOTS.release()
+    _store_timed_cache(_raid_cache, cache_key, result)
+    _write_account_cache("raid", code, result, variant)
+    return jsonify(result)
+
+
+@app.route("/api/strategy/assets")
+def api_strategy_assets():
+    """Game-data-backed ability and status-effect icon catalogue for Strategy guidance."""
+    if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        return jsonify({"units": {}, "effects": [], "effectIconPriority": [], "warnings": ["The server is busy. Please try again shortly."]}), 503, {"Retry-After": "5"}
+    try:
+        # Avoid duplicate large catalogue builds when multiple visitors open Strategy together.
+        with _STRATEGY_ASSETS_LOCK:
+            result = _apply_cached_icon_urls(build_strategy_assets())
+        return jsonify(result)
+    except Exception as e:
+        print(f"[raid hub] Strategy asset catalogue unavailable: {type(e).__name__}: {e}", flush=True)
+        return jsonify({"units": {}, "effects": [], "effectIconPriority": [], "warnings": ["Strategy assets are temporarily unavailable."]}), 502
+    finally:
+        LOOKUP_SLOTS.release()
+
+
+@app.route("/api/player/<code>")
+def api_player(code):
+    if not re.fullmatch(r"\d{9}", code):
+        return jsonify(error="Ally code must be 9 digits."), 400
+    hit = _player_cache.get(code)
+    if hit and time.time() - hit[0] < CACHE_SECONDS:
+        return jsonify(hit[1])
+    saved = _read_account_cache("player", code)
+    if saved is not None:
+        _store_timed_cache(_player_cache, code, saved)
+        return jsonify(saved)
+    if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+    try:
+        try:
+            result = build_player(code)
+        except requests.ConnectionError:
+            return jsonify(error="The game data service is temporarily unavailable."), 502
+        except requests.HTTPError as e:
+            if e.response is not None and e.response.status_code in (400, 404, 500):
+                return jsonify(error="No player found."), 404
+            print(f"[raid hub] Player lookup failed: {type(e).__name__}", flush=True)
+            return jsonify(error="The player lookup failed. Please try again later."), 502
+        except Exception as e:
+            print(f"[raid hub] Player lookup failed: {type(e).__name__}: {e}", flush=True)
+            return jsonify(error="The player lookup failed. Please try again later."), 502
+    finally:
+        LOOKUP_SLOTS.release()
+    _store_timed_cache(_player_cache, code, result)
+    _write_account_cache("player", code, result)
+    return jsonify(result)
+
+
+@app.route("/api/refresh/quota", methods=["GET"])
+def api_refresh_quota():
+    visitor_hash, cookie_value = _visitor_identity()
+    try:
+        quota = _refresh_quota(visitor_hash)
+    except Exception as e:
+        print(f"[raid hub] Refresh quota storage failed: {type(e).__name__}: {e}", flush=True)
+        response = make_response(jsonify(error="Refresh availability is temporarily unavailable."), 503)
+        return _attach_visitor_cookie(response, cookie_value)
+    response = make_response(jsonify(quota))
+    return _attach_visitor_cookie(response, cookie_value)
+
+
+@app.route("/api/refresh/<code>", methods=["POST"])
+def api_refresh(code):
+    if not re.fullmatch(r"\d{9}", code):
+        return jsonify(error="Ally code must be 9 digits."), 400
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or body.get("names") != list(RAID_NAMES):
+        return jsonify(error="Invalid refresh request."), 400
+
+    visitor_hash, cookie_value = _visitor_identity()
+    try:
+        quota = _refresh_quota(visitor_hash, consume=True)
+    except Exception as e:
+        print(f"[raid hub] Refresh quota storage failed: {type(e).__name__}: {e}", flush=True)
+        response = make_response(jsonify(error="Refresh availability is temporarily unavailable."), 503)
+        return _attach_visitor_cookie(response, cookie_value)
+
+    if quota["available"] <= 0:
+        response = make_response(jsonify(error="All refreshes have been used. Wait for the next refresh token.", quota=quota), 429)
+        response.headers["Retry-After"] = str(max(1, quota["secondsUntilNext"]))
+        return _attach_visitor_cookie(response, cookie_value)
+
+    if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        _refund_refresh(visitor_hash)
+        quota = _refresh_quota(visitor_hash)
+        response = make_response(jsonify(error="The server is busy. Your refresh token has been returned.", quota=quota), 503)
+        response.headers["Retry-After"] = "5"
+        return _attach_visitor_cookie(response, cookie_value)
+    try:
+        try:
+            player = build_player(code)
+            raid_result = build_raid(code, RAID_NAMES)
+            _cache_refreshed_account(code, player, raid_result)
+        finally:
+            LOOKUP_SLOTS.release()
+        quota = _refresh_quota(visitor_hash)
+        response = make_response(jsonify({"player": player, "raid": raid_result, "quota": quota}))
+        return _attach_visitor_cookie(response, cookie_value)
+    except requests.HTTPError as e:
+        _refund_refresh(visitor_hash)
+        status = 404 if e.response is not None and e.response.status_code in (400, 404) else 502
+        message = "No player found." if status == 404 else "The game data service is temporarily unavailable."
+        quota = _refresh_quota(visitor_hash)
+        response = make_response(jsonify(error=message, quota=quota), status)
+        return _attach_visitor_cookie(response, cookie_value)
+    except Exception as e:
+        _refund_refresh(visitor_hash)
+        print(f"[raid hub] Refresh failed: {type(e).__name__}: {e}", flush=True)
+        quota = _refresh_quota(visitor_hash)
+        response = make_response(jsonify(error="The refresh failed. Your refresh token has been returned." , quota=quota), 502)
+        return _attach_visitor_cookie(response, cookie_value)
+
+
+# There is intentionally no /api/raw route in the public build.
+
+
+if __name__ == "__main__":
+    _ensure_data_directories()
+    print(f"Raid Hub preparing on 127.0.0.1:{PORT} (Comlink: {COMLINK})", flush=True)
+    warm_game_icon_cache()
+    print("[raid hub] Server ready.", flush=True)
+    app.run(host="127.0.0.1", port=PORT, debug=False)
