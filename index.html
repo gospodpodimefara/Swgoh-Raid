@@ -990,6 +990,17 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' to call everyone to assist. Otherwise, use any available ability.', ', за да извикаш всички на асистенция. В противен случай използвай всяка налична способност.'],
   [' the current kill-order target to call everyone to assist. Otherwise, use any available ability.', ' текущата цел според реда за унищожаване, за да извикаш всички на асистенция. В противен случай използвай всяка налична способност.'],
   ['Follow the kill order shown above.', 'Следвай реда за унищожаване, показан по-горе.'],
+  ['Cassian must take the first turn and be fast.', 'Cassian трябва да вземе първия ход и да бъде бърз.'],
+  [' For the easiest battle, ', ' За най-лесна битка, '],
+  [' should ideally take the second turn. This ensures ', ' в идеалния случай трябва да вземе втория ход. Това гарантира, че '],
+  [' is applied before the rest of the team\'s first attacks.', ' е приложен преди останалата част от отбора да нанесе първите си атаки.'],
+  ['If ', 'Ако '],
+  [' has been applied, use ', ' е приложен, използвай '],
+  [' to apply ', ' за да приложиш '],
+  ['This gives ', 'Това дава на '],
+  [' a bonus turn; he then uses ', ' бонус ход; след това той използва '],
+  [' to spread ', ' за да разпространи '],
+  [" After Stormtrooper Luke's Mass Assist, the Core should be dead or nearly dead, and all Arms should be in the red.", ' След Mass Assist на Stormtrooper Luke, Core трябва да е унищожен или почти унищожен, а всички Arms трябва да са в червено.'],
   ['Focus entirely on ', 'Съсредоточи се изцяло върху '],
   [' Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.', ' Игнорирай всички останали противници, докато Core не бъде победен веднъж. След това следвай показания по-горе ред за унищожаване.'],
   ['Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.', 'Редът на ходовете е важен и се различава според Tier, затова изискванията за Speed трябва да се коригират съответно.'],
@@ -2112,6 +2123,7 @@ const DEFAULT_DROID_KILL_ORDER = ['arm1', 'arm3', 'arm2', 'arm4', 'head2', 'head
 const CARSON_KILL_ORDER = ['arm1', 'head1', 'arm3', 'arm4', 'head2', 'arm2'];
 const REBEL_CASSIAN_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm1', 'arm4', 'head', 'core', 'arm2'];
+const REBEL_BOTH_LUKES_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -2193,6 +2205,7 @@ function strategyRebelsVariant(units, eff, plan) {
   const selectedName = strategyKey(info.compName);
   if (selectedName === strategyKey('Cassian lead') || info.compIndex === 0) return 'cassian';
   if (selectedName === strategyKey('Stormtrooper lead') || info.compIndex === 1) return 'luke';
+  if (selectedName === strategyKey('Stormtrooper lead + Starkiller') || info.compIndex === 2) return 'both-lukes';
   return '';
 }
 
@@ -2402,7 +2415,9 @@ function strategyGuidePanelsHTML(assets, variant) {
 function strategyRebelGuidePanelsHTML(assets, variant) {
   // Inline target icons must match the kill-order numbering for the selected Rebel lineup,
   // not the fixed numbering used by the New Republic: Carson guide.
-  const rebelKillOrder = variant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER : REBEL_LUKE_KILL_ORDER;
+  const rebelKillOrder = variant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+    : variant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
+    : REBEL_LUKE_KILL_ORDER;
   const rebelTargetIconMap = strategyTargetIconsForOrder(rebelKillOrder);
   const core = strategyTargetBadge('Core', 'core', rebelTargetIconMap);
   const head = strategyTargetBadge('Head', 'head', rebelTargetIconMap);
@@ -2427,6 +2442,28 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
       <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
       <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Focus entirely on ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
+    </ul></section>`;
+    return setup + opening + everyTurn;
+  }
+
+  if (variant === 'both-lukes') {
+    const sharedFate = strategyEffectBadge(assets, 'Shared Fate', 'DEB', 'debuff');
+    const kleyaSpecial2 = strategyAbilityBadge(assets, 'Kleya Marki', 'I Know What I Want', 'Special 2', 'SP2');
+    const cassianSpecial2 = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
+    const starkillerSpecial1 = strategyAbilityBadge(assets, 'Starkiller (Luke Concept)', 'Son of the Suns', 'Special 1', 'SP1');
+    const stormtrooperSpecial1 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Short for a Stormtrooper', 'Special 1', 'SP1');
+    const stormtrooperSpecial2 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Where Could He Be?', 'Special 2', 'SP2');
+    const cassianBasic = strategyAbilityBadgeById(assets, 'Cassian Andor (Undercover)', 'basicability_cassianundercover', 'Basic', 'AB', 'https://game-assets.swgoh.gg/textures/tex.ability_cassianundercover_basic.png', 'Clem');
+
+    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy"><strong>Cassian must take the first turn and be fast.</strong> For the easiest battle, <strong data-i18n-ignore>Starkiller (Luke Concept)</strong> should ideally take the second turn. This ensures ${sharedFate} is applied before the rest of the team's first attacks.</p></section>`;
+    const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial2} on ${core} to apply ${undermine}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial2} on ${core}, targeting <strong data-i18n-ignore>Kleya</strong>.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller (Luke Concept):</strong> Use ${starkillerSpecial1} on ${core} to apply ${sharedFate}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper Luke:</strong> If ${sharedFate} has been applied, use ${stormtrooperSpecial2} on ${core}. Otherwise, use ${stormtrooperSpecial1} on <strong data-i18n-ignore>Cassian</strong>. This gives <strong data-i18n-ignore>Cassian</strong> a bonus turn; he then uses ${cassianBasic} on ${head} to spread ${undermine}.</div></div>
+    </div></section>`;
+    const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
+      <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After Stormtrooper Luke's Mass Assist, the Core should be dead or nearly dead, and all Arms should be in the red.</div></li>
     </ul></section>`;
     return setup + opening + everyTurn;
   }
@@ -2536,7 +2573,11 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
     ? strategyGuidePanelsHTML(assets, carsonVariant)
     : strategyRebelGuidePanelsHTML(assets, rebelVariant);
   const rebelTargetIconMap = rebelVariant
-    ? strategyTargetIconsForOrder(rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER : REBEL_LUKE_KILL_ORDER)
+    ? strategyTargetIconsForOrder(
+        rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+        : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
+        : REBEL_LUKE_KILL_ORDER
+      )
     : null;
   const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, rebelTargetIconMap);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
@@ -2568,6 +2609,7 @@ function strategyHTML(units, eff, plan) {
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
   const killOrder = carsonSelected ? CARSON_KILL_ORDER
     : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+    : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
     : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
     : DEFAULT_DROID_KILL_ORDER;
   const killOrderLabel = killOrder.map((target, i) => `${i + 1} ${STRATEGY_TARGET_POSITIONS[target].label}`).join(', ');
