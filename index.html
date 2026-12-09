@@ -971,7 +971,48 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Setup', 'Подготовка'],
   ['Opening', 'Начало'],
   ['Every Turn', 'Всеки ход'],
+  ['Everyone else:', 'Всички останали:'],
   ['Important Modifiers', 'Важни модификатори'],
+
+  // Rebel team strategy copy. These are deliberately phrase-specific because
+  // icon badges split the sentences into separate text nodes. Game names and
+  // effect/ability labels remain English inside their own data-i18n-ignore spans.
+  ['Cassian must take the first turn', 'Cassian трябва да вземе първия ход'],
+  [', but must not take it before the ', ', но не трябва да го вземе преди '],
+  [' has taken its second turn. ', ' да е направил втория си ход. '],
+  ['Starkiller should ideally go second.', 'В идеалния случай Starkiller трябва да ходи втори.'],
+  [' This ensures ', ' Това гарантира, че '],
+  [' is active before the rest of the team makes their first attacks.', ' е активен, преди останалата част от отбора да нанесе първите си удари.'],
+  ['This allows Starkiller to avoid marks, cleanses the team and grants everyone ', 'Това позволява на Starkiller да избегне маркирането, премахва дебъфите от отбора и дава на всички '],
+  [', targeting ', ', като целта е '],
+  ['. Applies ', '. Прилага '],
+  [', causing everyone to take 20% of the damage dealt to the Core.', ', така че всички понасят 20% от щетите, нанесени на Core.'],
+  ['If everyone has ', 'Ако всички имат '],
+  [', use ', ', използвай '],
+  [' to call everyone to assist. Otherwise, use any available ability.', ', за да извикаш всички на асистенция. В противен случай използвай всяка налична способност.'],
+  [' the current kill-order target to call everyone to assist. Otherwise, use any available ability.', ' текущата цел според реда за унищожаване, за да извикаш всички на асистенция. В противен случай използвай всяка налична способност.'],
+  ['Follow the kill order shown above.', 'Следвай реда за унищожаване, показан по-горе.'],
+  ['Focus entirely on ', 'Съсредоточи се изцяло върху '],
+  [' Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.', ' Игнорирай всички останали противници, докато Core не бъде победен веднъж. След това следвай показания по-горе ред за унищожаване.'],
+  ['Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.', 'Редът на ходовете е важен и се различава според Tier, затова изискванията за Speed трябва да се коригират съответно.'],
+  ['Ideally, Luke takes his turn immediately after the second turn of ', 'В идеалния случай Luke трябва да вземе хода си веднага след втория ход на '],
+  ['. This puts everyone under ', '. Това поставя всички под '],
+  [" for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.", ' за бонус ход. Избягвай Head да ходи веднага след първия ход на Luke, тъй като това прави битката значително по-трудна; може да се наложи Luke да бъде малко по-бавен.'],
+  ['While under ', 'Докато е под '],
+  [' with Luke as leader, each character deals 3 instances of damage instead of 1.', ' с Luke като лидер, всеки герой нанася щети 3 пъти вместо 1.'],
+  ['Counterattacks against ', 'Контраатаките срещу '],
+  [' reduce the cooldown of ', ' намаляват времето за презареждане на '],
+  [', occasionally requiring a restart.', ', което понякога налага рестартиране.'],
+  ['. If it does not apply ', '. Ако не приложи '],
+  [', restart.', ', рестартирай.'],
+  ['If most allies have ', 'Ако повечето съюзници имат '],
+  ['Otherwise, use ', 'В противен случай използвай '],
+  [' if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ', ', ако Detonation stacks на Core са над прага за текущия Tier. Ако не са, използвай я върху текущата или следващата цел според реда за унищожаване. Фактът, че всеки герой прекарва по един ход под '],
+  [', as described in Setup, improves your chances of winning.', ', както е описано в „Подготовка“, увеличава шансовете ти за успех.'],
+  ['Core Detonation thresholds:', 'Прагове на Detonation за Core:'],
+  [' Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.', ' Tier 1: над 35 · Tier 2: над 30 · Tier 3: над 25 · Tier 4–6: над 20. При Tier 0 и Tier 7 пропусни прага за Core и вместо това използвай Special 2 върху текущата или следващата цел според реда за унищожаване.'],
+  ['When ', 'Когато '],
+  [' is active on ', ' е активен върху '],
   ['Rotta needs very high Offense to take down the arms. This team is heavily RNG-dependent.', 'Rotta се нуждае от много висока Offense, за да унищожи Detonator Arms. Успехът на този отбор зависи силно от RNG.'],
   ['Mod ', 'Постави модификации на '],
   [' for maximum Speed. He must take the first turn.', ' за максимална Speed. Той трябва да вземе първия ход.'],
@@ -986,7 +1027,6 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [', always target a bleeding arm for ', ', винаги атакувай кървящо рамо за '],
   ['. Prefer ', '. Предпочитай '],
   ['If the ', 'Ако '],
-  [' has ', ' има '],
   [', keep targeting it. This applies 6 ', ', продължавай да го атакуваш. Това прилага 6 '],
   [', rapidly consuming ', ', като бързо изразходва '],
   [' stacks.', ' stacks.'],
@@ -2221,7 +2261,8 @@ function strategyIconFrame(item, label, fallback) {
 
 function strategyAbilityBadge(assets, unitName, abilityName, slot, fallback, iconHint) {
   const ability = strategyFindAbility(assets, unitName, abilityName, iconHint);
-  return `<span class="sg-ability">${strategyIconFrame(ability, `${unitName}: ${abilityName}`, fallback)}<span data-i18n-ignore>${esc(slot)} · ${esc(abilityName)}</span></span>`;
+  // Match the Carson guide convention: show the game icon followed only by its slot.
+  return `<span class="sg-ability">${strategyIconFrame(ability, `${unitName}: ${abilityName}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
 }
 
 const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
@@ -2270,7 +2311,13 @@ function strategyInlineAbilityType(assets, unitName, type) {
     return types.some(value => value.includes(wanted)) && a.iconUrls && a.iconUrls.length;
   });
   if (!found.length) return strategyInlineIcon(null, `${unitName}: ${type}`, type === 'special' ? 'SP' : 'AB', 'ability', type === 'special' ? 'Special' : 'Basic');
-  return found.map(ability => strategyInlineIcon(ability, `${unitName}: ${ability.name || type}`, type === 'special' ? 'SP' : 'AB', 'ability', ability.name || (type === 'special' ? 'Special' : 'Basic'))).join(' ');
+  return found.map(ability => strategyInlineIcon(
+    ability,
+    `${unitName}: ${ability.name || type}`,
+    type === 'special' ? 'SP' : 'AB',
+    'ability',
+    type === 'basic' ? 'Basic' : (ability.name || (type === 'special' ? 'Special' : 'Basic'))
+  )).join(' ');
 }
 
 const CARSON_TARGET_KILL_ICONS = Object.freeze({ arm1: 1, head1: 2, arm3: 3, arm4: 4, head2: 5, arm2: 6, core: 2, head: 5 });
@@ -2314,7 +2361,7 @@ function strategyGuidePanelsHTML(assets, variant) {
   }
   const turns = [`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Rotta:</strong> If a Detonator Arm has ${bleed}, always target a bleeding arm for <span class="sg-bonus">+50% Offense</span> and <span class="sg-bonus">+30% Turn Meter</span>. Prefer ${leftArm}.</div></li>`];
   if (variant === 0 || variant === 1) {
-    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu &amp; R5-D4:</strong> If the ${core} has ${onTheRun}, keep targeting it. This applies 6 ${expose}, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
+    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu &amp; R5-D4:</strong> When ${onTheRun} is active on ${core}, keep targeting it. This applies 6 ${expose}, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
   }
   if (variant === 0) {
     const adelphi = strategyAbilityBadge(assets, 'Adelphi Ranger', "Sentinel's Strike", 'Special 1', 'SP1', 'adelphiranger_special01');
@@ -2363,11 +2410,12 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const cassianSpecial = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
     const lukeSpecial1 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Short for a Stormtrooper', 'Special 1', 'SP1');
     const lukeSpecial2 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Where Could He Be?', 'Special 2', 'SP2');
+    const cassianBasic = strategyInlineAbilityType(assets, 'Cassian Andor (Undercover)', 'basic');
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy">
       <p>Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.</p>
-      <p>Ideally, Luke takes his turn immediately after the ${head}'s second turn. This puts everyone under ${stealth} for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.</p>
+      <p>Ideally, Luke takes his turn immediately after the second turn of ${head}. This puts everyone under ${stealth} for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.</p>
       <p>While under ${stealth} with Luke as leader, each character deals 3 instances of damage instead of 1.</p>
-      <p>Counterattacks against ${arm2} reduce the cooldown of <strong>Lob Explosive</strong>, occasionally requiring a restart.</p>
+      <p>Counterattacks against ${arm2} reduce the cooldown of <strong data-i18n-ignore>Lob Explosive</strong>, occasionally requiring a restart.</p>
     </div></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
       <div class="sg-step"><div class="sg-step-copy"><strong>1. Kleya:</strong> Use ${kleyaSpecial} on ${arm3}. If it does not apply ${undermine}, restart.</div></div>
@@ -2376,7 +2424,7 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const thresholds = `<p class="sg-copy sg-tier-thresholds"><strong>Core Detonation thresholds:</strong> Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.</p>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
       <li class="sg-step"><div class="sg-step-copy"><strong>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
-      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use Basic on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
       <li class="sg-step"><div class="sg-step-copy"><strong>Everyone else:</strong> Follow the kill order shown above.</div></li>
     </ul>${thresholds}</section>`;
     return setup + opening + everyTurn;

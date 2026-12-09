@@ -679,7 +679,7 @@ def get_unit_table():
                 continue
             t = table.setdefault(str(base), {
                 "side": None, "thumb": None, "char": e.get("combatType") == 1,
-                "skillRefs": [], "directAbilityRefs": [],
+                "skillRefs": [], "directAbilityRefs": {},
             })
             fa = str(e.get("forceAlignment", "")).upper()
             if fa in ("2", "LIGHT", "FORCEALIGNMENT_LIGHT"):
@@ -693,10 +693,13 @@ def get_unit_table():
                 if isinstance(refs, list):
                     t["skillRefs"] = refs
             if not t["directAbilityRefs"]:
-                t["directAbilityRefs"] = [
-                    e[k] for k in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef")
+                # These references live directly on the units definition, not in
+                # the skill collection. In particular, Basic attacks are exposed
+                # as units.basicAttackRef and therefore have no skillType field.
+                t["directAbilityRefs"] = {
+                    k: e[k] for k in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef")
                     if isinstance(e.get(k), str) and e.get(k)
-                ]
+                }
         if not table:
             raise ValueError("no units found in units data")
         _units["t"] = table
@@ -1469,7 +1472,12 @@ def build_strategy_assets():
         base_id = next((base for base in matched if base in unit_table), None) or (matched[0] if matched else fallback_base)
         unit_def = unit_table.get(base_id) or unit_table.get(fallback_base) or {}
         refs = list(unit_def.get("skillRefs") or [])
-        direct_refs = list(unit_def.get("directAbilityRefs") or [])
+        direct_refs = unit_def.get("directAbilityRefs") or {}
+        if isinstance(direct_refs, dict):
+            direct_ref_items = list(direct_refs.items())
+        else:
+            # Backward compatibility for any previously cached legacy unit table.
+            direct_ref_items = [("", ref) for ref in direct_refs]
         abilities = []
         seen_ability_ids = set()
 
@@ -1499,9 +1507,19 @@ def build_strategy_assets():
             })
 
         # Unit definitions also carry direct refs for basic/leader/unique abilities.
-        for ability_id in direct_refs:
+        # Comlink's units.basicAttackRef points straight to ability.id; it is not
+        # represented by a skill row, so it must be tagged as Basic here.
+        for ref_name, ability_id in direct_ref_items:
             ability = ability_by_id.get(str(ability_id), {})
-            if not ability or str(ability_id) in seen_ability_ids:
+            if not ability:
+                continue
+            direct_skill_type = "basic" if ref_name == "basicAttackRef" else None
+            if str(ability_id) in seen_ability_ids:
+                if direct_skill_type:
+                    existing = next((item for item in abilities if item.get("id") == str(ability_id)), None)
+                    if existing:
+                        existing["skillType"] = direct_skill_type
+                        existing["skillTypes"] = sorted(set(existing.get("skillTypes") or []) | {direct_skill_type})
                 continue
             seen_ability_ids.add(str(ability_id))
             name_key = ability.get("nameKey")
@@ -1511,7 +1529,8 @@ def build_strategy_assets():
                 "name": _localized_or_pretty(name_key, localization, ability_id),
                 "nameKey": name_key,
                 "skillId": None,
-                "skillType": None,
+                "skillType": direct_skill_type,
+                "skillTypes": [direct_skill_type] if direct_skill_type else [],
                 "icon": icon_key,
                 "iconUrls": _game_asset_urls(icon_key),
             })
