@@ -2321,8 +2321,13 @@ function strategyInlineAbilityType(assets, unitName, type) {
 }
 
 const CARSON_TARGET_KILL_ICONS = Object.freeze({ arm1: 1, head1: 2, arm3: 3, arm4: 4, head2: 5, arm2: 6, core: 2, head: 5 });
-function strategyTargetBadge(target, targetKind) {
-  const lockOnNumber = CARSON_TARGET_KILL_ICONS[targetKind];
+function strategyTargetIconsForOrder(order) {
+  return Object.freeze(Object.fromEntries((order || []).map((target, index) => [target, index + 1])));
+}
+function strategyTargetBadge(target, targetKind, targetIconMap = null) {
+  const lockOnNumber = targetIconMap && Object.prototype.hasOwnProperty.call(targetIconMap, targetKind)
+    ? targetIconMap[targetKind]
+    : CARSON_TARGET_KILL_ICONS[targetKind];
   const icon = targetKind === 'allArms'
     ? `<svg class="sg-target-icon sg-target-icon-generic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="3" fill="currentColor"/><path d="M24 2v10M24 36v10M2 24h10M36 24h10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`
     : lockOnNumber
@@ -2376,10 +2381,14 @@ function strategyGuidePanelsHTML(assets, variant) {
 }
 
 function strategyRebelGuidePanelsHTML(assets, variant) {
-  const core = strategyTargetBadge('Core', 'core');
-  const head = strategyTargetBadge('Head', 'head');
-  const arm2 = strategyTargetBadge('Arm 2', 'arm2');
-  const arm3 = strategyTargetBadge('Arm 3', 'arm3');
+  // Inline target icons must match the kill-order numbering for the selected Rebel lineup,
+  // not the fixed numbering used by the New Republic: Carson guide.
+  const rebelKillOrder = variant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER : REBEL_LUKE_KILL_ORDER;
+  const rebelTargetIconMap = strategyTargetIconsForOrder(rebelKillOrder);
+  const core = strategyTargetBadge('Core', 'core', rebelTargetIconMap);
+  const head = strategyTargetBadge('Head', 'head', rebelTargetIconMap);
+  const arm2 = strategyTargetBadge('Arm 2', 'arm2', rebelTargetIconMap);
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', rebelTargetIconMap);
   const undermine = strategyEffectBadge(assets, 'Undermine', 'DEB', 'debuff');
 
   if (variant === 'cassian') {
@@ -2444,7 +2453,7 @@ function strategyModifiersMatch(entry, members) {
   if (none.some(name => memberSet.has(strategyKey(name)))) return false;
   return !!(any.length || all.length || entry.always);
 }
-function strategyModifierPartHTML(assets, part) {
+function strategyModifierPartHTML(assets, part, targetIconMap = null) {
   if (part.text != null) {
     const copy = esc(part.text);
     if (part.tone === 'positive') return `<span class="sg-mod-stat-positive">${copy}</span>`;
@@ -2461,7 +2470,7 @@ function strategyModifierPartHTML(assets, part) {
   }
   if (part.ability) return strategyInlineAbility(assets, part.unit || '', part.ability, part.display || part.name);
   if (part.abilityType) return strategyInlineAbilityType(assets, part.unit || '', part.abilityType);
-  if (part.target) return strategyTargetBadge(part.label || part.target, part.target);
+  if (part.target) return strategyTargetBadge(part.label || part.target, part.target, targetIconMap);
   return '';
 }
 function strategyModifierLane(entry) {
@@ -2479,24 +2488,24 @@ function strategyModifierLane(entry) {
       return null;
   }
 }
-function strategyModifierEntryHTML(assets, entry, lane) {
+function strategyModifierEntryHTML(assets, entry, lane, targetIconMap = null) {
   const sourceParts = [...(entry.parts || [])];
   const leadingTarget = sourceParts[0] && sourceParts[0].target ? sourceParts.shift() : null;
   const label = leadingTarget
-    ? strategyTargetBadge(entry.label || leadingTarget.label || leadingTarget.target, leadingTarget.target)
+    ? strategyTargetBadge(entry.label || leadingTarget.label || leadingTarget.target, leadingTarget.target, targetIconMap)
     : `<strong data-i18n-ignore>${esc(entry.label || '')}</strong>`;
-  const parts = sourceParts.map(part => strategyModifierPartHTML(assets, part)).join('');
+  const parts = sourceParts.map(part => strategyModifierPartHTML(assets, part, targetIconMap)).join('');
   return `<div class="sg-mod-entry is-${lane}">${label}<span class="sg-mod-entry-copy">${parts}</span></div>`;
 }
-function strategyImportantModifiersHTML(assets, modifierData, members) {
+function strategyImportantModifiersHTML(assets, modifierData, members, targetIconMap = null) {
   const tierBlocks = [];
   for (const tierData of (modifierData && Array.isArray(modifierData.tiers) ? modifierData.tiers : [])) {
     const entries = (tierData.entries || []).filter(entry => strategyModifiersMatch(entry, members));
     const buffs = entries.filter(entry => strategyModifierLane(entry) === 'buff');
     const debuffs = entries.filter(entry => strategyModifierLane(entry) === 'debuff');
     if (!buffs.length && !debuffs.length) continue;
-    const buffHtml = buffs.length ? `<div class="sg-mod-group sg-mod-buffs"><h4>Buffs</h4>${buffs.map(entry => strategyModifierEntryHTML(assets, entry, 'buff')).join('')}</div>` : '';
-    const debuffHtml = debuffs.length ? `<div class="sg-mod-group sg-mod-debuffs"><h4>Debuffs</h4>${debuffs.map(entry => strategyModifierEntryHTML(assets, entry, 'debuff')).join('')}</div>` : '';
+    const buffHtml = buffs.length ? `<div class="sg-mod-group sg-mod-buffs"><h4>Buffs</h4>${buffs.map(entry => strategyModifierEntryHTML(assets, entry, 'buff', targetIconMap)).join('')}</div>` : '';
+    const debuffHtml = debuffs.length ? `<div class="sg-mod-group sg-mod-debuffs"><h4>Debuffs</h4>${debuffs.map(entry => strategyModifierEntryHTML(assets, entry, 'debuff', targetIconMap)).join('')}</div>` : '';
     const tierNumber = Number(tierData.tier);
     tierBlocks.push(`<section class="sg-mod-tier"><h4 class="sg-mod-tier-title"><span class="badge sg-mod-tier-badge" aria-label="Tier ${tierNumber}"><img src="raid/tier_badge.png" alt=""><span class="n">${tierNumber}</span></span></h4>${buffHtml}${debuffHtml}</section>`);
   }
@@ -2507,7 +2516,10 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
   const guide = carsonVariant >= 0 && carsonVariant <= 2
     ? strategyGuidePanelsHTML(assets, carsonVariant)
     : strategyRebelGuidePanelsHTML(assets, rebelVariant);
-  const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members);
+  const rebelTargetIconMap = rebelVariant
+    ? strategyTargetIconsForOrder(rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER : REBEL_LUKE_KILL_ORDER)
+    : null;
+  const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, rebelTargetIconMap);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
   return `<div class="strategy-content strategy-guide" aria-label="Strategy content"><div class="sg-grid">${guide}${modifiers}</div></div>`;
 }
