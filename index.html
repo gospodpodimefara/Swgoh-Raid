@@ -158,6 +158,7 @@ button { font-family: inherit; }
 .sg-step-copy { min-width:0; color:rgba(244,241,232,.93); font:500 16px/1.52 var(--font-body); }
 .sg-step-copy p { margin:5px 0 0; }
 .sg-tier-thresholds { margin-top:14px; padding-top:11px; border-top:1px solid rgba(255,255,255,.16); }
+.sg-tier-warning { margin:0 0 12px; padding:9px 11px; border:1px solid rgba(255,87,87,.48); border-left:4px solid #ff5757; border-radius:6px; background:rgba(110,15,20,.2); color:#ff8f8f; font:800 14px/1.45 var(--font-body); }
 .sg-ability, .sg-effect { display:inline-flex; align-items:center; gap:8px; margin:3px 4px 3px 0; vertical-align:middle; color:#f6edda; font:700 14px/1.25 var(--font-body); }
 .sg-icon-frame { position:relative; display:grid; place-items:center; box-sizing:border-box; width:36px; height:36px; padding:2px; flex:none; overflow:hidden; border:2px solid rgba(255,227,163,.6); border-radius:5px; background:rgba(0,0,0,.55); }
 .sg-ability .sg-icon-frame { border-color:rgba(255,227,163,.7); }
@@ -1016,10 +1017,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [', restart.', ', рестартирай.'],
   ['If most allies have ', 'Ако повечето съюзници имат '],
   ['Otherwise, use ', 'В противен случай използвай '],
-  [' if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ', ', ако Detonation stacks на Core са над прага за текущия Tier. Ако не са, използвай я върху текущата или следващата цел според реда за унищожаване. Фактът, че всеки герой прекарва по един ход под '],
-  [', as described in Setup, improves your chances of winning.', ', както е описано в „Подготовка“, увеличава шансовете ти за успех.'],
-  ['Core Detonation thresholds:', 'Прагове на Detonation за Core:'],
-  [' Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.', ' Tier 1: над 35 · Tier 2: над 30 · Tier 3: над 25 · Tier 4–6: над 20. При Tier 0 и Tier 7 пропусни прага за Core и вместо това използвай Special 2 върху текущата или следващата цел според реда за унищожаване.'],
+  [', as described in Setup, improves your chances of winning.', ', както е описано в „Подготовка“, това подобрява шансовете ти за победа.'],
+  ['ONLY WORKS AT TIERS 6 AND 7. Anything below Tier 6 will fail because it lacks the Tier 6 buffs: +25% Max Health and Max Protection, and +50% Offense.', 'РАБОТИ САМО НА TIER 6 И TIER 7. Всичко под Tier 6 ще се провали, защото не получава бонусите от Tier 6: +25% Max Health и Max Protection и +50% Offense.'],
+  [' on ', ' върху '],
+  [' if its Detonation stacks are above ', ', ако Detonation stacks са над '],
+  ['. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ', '. Ако не са, използвай я върху текущата или следващата цел според реда за унищожаване, в зависимост от ситуацията. Когато всеки герой прекара по един ход под '],
+  [' on the current or next kill-order target, depending on the situation. Having every character spend a turn under ', ' върху текущата или следващата цел според реда за унищожаване, в зависимост от ситуацията. Когато всеки герой прекара по един ход под '],
+  [' Having every character spend a turn under ', ' Когато всеки герой прекара по един ход под '],
   ['When ', 'Когато '],
   [' is active on ', ' е активен върху '],
   ['Rotta needs very high Offense to take down the arms. This team is heavily RNG-dependent.', 'Rotta се нуждае от много висока Offense, за да унищожи Detonator Arms. Успехът на този отбор зависи силно от RNG.'],
@@ -2412,7 +2416,7 @@ function strategyGuidePanelsHTML(assets, variant) {
   return setup + opening + everyTurn;
 }
 
-function strategyRebelGuidePanelsHTML(assets, variant) {
+function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
   // Inline target icons must match the kill-order numbering for the selected Rebel lineup,
   // not the fixed numbering used by the New Republic: Carson guide.
   const rebelKillOrder = variant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
@@ -2455,12 +2459,12 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const stormtrooperSpecial2 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Where Could He Be?', 'Special 2', 'SP2');
     const cassianBasic = strategyAbilityBadgeById(assets, 'Cassian Andor (Undercover)', 'basicability_cassianundercover', 'Basic', 'AB', 'https://game-assets.swgoh.gg/textures/tex.ability_cassianundercover_basic.png', 'Clem');
 
-    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy"><strong>Cassian must take the first turn and be fast.</strong> For the easiest battle, <strong data-i18n-ignore>Starkiller (Luke Concept)</strong> should ideally take the second turn. This ensures ${sharedFate} is applied before the rest of the team's first attacks.</p></section>`;
+    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-tier-warning">ONLY WORKS AT TIERS 6 AND 7. Anything below Tier 6 will fail because it lacks the Tier 6 buffs: +25% Max Health and Max Protection, and +50% Offense.</p><p class="sg-copy"><strong>Cassian must take the first turn and be fast.</strong> For the easiest battle, <strong data-i18n-ignore>Starkiller (Luke Concept)</strong> should ideally take the second turn. This ensures ${sharedFate} is applied before the rest of the team's first attacks.</p></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial2} on ${core} to apply ${undermine}.</div></div>
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial2} on ${core}, targeting <strong data-i18n-ignore>Kleya</strong>.</div></div>
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller (Luke Concept):</strong> Use ${starkillerSpecial1} on ${core} to apply ${sharedFate}.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper Luke:</strong> If ${sharedFate} has been applied, use ${stormtrooperSpecial2} on ${core}. Otherwise, use ${stormtrooperSpecial1} on <strong data-i18n-ignore>Cassian</strong>. This gives <strong data-i18n-ignore>Cassian</strong> a bonus turn; he then uses ${cassianBasic} on ${head} to spread ${undermine}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper Luke:</strong> If ${sharedFate} has been applied, use ${stormtrooperSpecial2} on ${core}. Otherwise, use ${stormtrooperSpecial1} on <strong data-i18n-ignore>Cassian</strong>. This gives <strong data-i18n-ignore>Cassian</strong> a bonus turn; he then uses ${cassianBasic} on ${core} to spread ${undermine}.</div></div>
     </div></section>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
       <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After Stormtrooper Luke's Mass Assist, the Core should be dead or nearly dead, and all Arms should be in the red.</div></li>
@@ -2486,12 +2490,17 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial} on ${arm3}. If it does not apply ${undermine}, restart.</div></div>
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial} on <strong data-i18n-ignore>Cinta</strong>, targeting ${arm3}.</div></div>
     </div></section>`;
-    const thresholds = `<p class="sg-copy sg-tier-thresholds"><strong>Core Detonation thresholds:</strong> Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.</p>`;
+    const tier = Number(teamTier);
+    const coreThresholdByTier = { 1: 35, 2: 30, 3: 25, 4: 20, 5: 20, 6: 20 };
+    const coreThreshold = coreThresholdByTier[tier];
+    const lukeSpecial2Instruction = Number.isFinite(tier) && Object.prototype.hasOwnProperty.call(coreThresholdByTier, tier)
+      ? `Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above ${coreThreshold}. If they are not, use it on the current or next kill-order target, depending on the situation.`
+      : `Otherwise, use ${lukeSpecial2} on the current or next kill-order target, depending on the situation.`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
-      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. ${lukeSpecial2Instruction} Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
       <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
       <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above.</div></li>
-    </ul>${thresholds}</section>`;
+    </ul></section>`;
     return setup + opening + everyTurn;
   }
 
@@ -2571,7 +2580,7 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
 function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant) {
   const guide = carsonVariant >= 0 && carsonVariant <= 2
     ? strategyGuidePanelsHTML(assets, carsonVariant)
-    : strategyRebelGuidePanelsHTML(assets, rebelVariant);
+    : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
   const rebelTargetIconMap = rebelVariant
     ? strategyTargetIconsForOrder(
         rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
