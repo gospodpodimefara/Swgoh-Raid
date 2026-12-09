@@ -157,6 +157,7 @@ button { font-family: inherit; }
 .sg-step { display:block; min-width:0; }
 .sg-step-copy { min-width:0; color:rgba(244,241,232,.93); font:500 16px/1.52 var(--font-body); }
 .sg-step-copy p { margin:5px 0 0; }
+.sg-tier-thresholds { margin-top:14px; padding-top:11px; border-top:1px solid rgba(255,255,255,.16); }
 .sg-ability, .sg-effect { display:inline-flex; align-items:center; gap:8px; margin:3px 4px 3px 0; vertical-align:middle; color:#f6edda; font:700 14px/1.25 var(--font-body); }
 .sg-icon-frame { position:relative; display:grid; place-items:center; box-sizing:border-box; width:36px; height:36px; padding:2px; flex:none; overflow:hidden; border:2px solid rgba(255,227,163,.6); border-radius:5px; background:rgba(0,0,0,.55); }
 .sg-ability .sg-icon-frame { border-color:rgba(255,227,163,.7); }
@@ -1679,7 +1680,6 @@ const ALT_TEAMS = {
   rebels: [
     { name: 'Cassian lead', members: [CAS, KLE, VEL, CIN, SK], best: true },
     { name: 'Stormtrooper lead', members: [ST, KLE, VEL, CIN, CAS] },
-    { name: 'Cassian lead + Stormtrooper', members: [CAS, KLE, VEL, CIN, ST] },
     { name: 'Stormtrooper lead + Starkiller', members: [ST, KLE, VEL, CAS, SK], minTier: 6, tag: 'Best at T6/T7', note: 'Best comp at Tier 6/7 only. Does not work below Tier 6.' }
   ],
   sith: [
@@ -2064,10 +2064,16 @@ const STRATEGY_TARGET_POSITIONS = {
   arm2: { label: 'Arm 2', x: 47.14, y: 45.23 },
   arm4: { label: 'Arm 4', x: 78.61, y: 48.12 },
   head2: { label: 'Head 2', x: 65.09, y: 19.50 },
-  head1: { label: 'Head 1', x: 38.53, y: 12.96 }
+  head1: { label: 'Head 1', x: 38.53, y: 12.96 },
+  // The Droid Destruction target diagram uses the existing Head 1 position for Core
+  // and Head 2 for Head. The numbered lock-on PNGs remain overlaid in kill-order sequence.
+  core: { label: 'Core', x: 38.53, y: 12.96 },
+  head: { label: 'Head', x: 65.09, y: 19.50 }
 };
 const DEFAULT_DROID_KILL_ORDER = ['arm1', 'arm3', 'arm2', 'arm4', 'head2', 'head1'];
 const CARSON_KILL_ORDER = ['arm1', 'head1', 'arm3', 'arm4', 'head2', 'arm2'];
+const REBEL_CASSIAN_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
+const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm1', 'arm4', 'head', 'core', 'arm2'];
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -2142,6 +2148,14 @@ function strategyCarsonVariant(units, eff, plan) {
   const ctx = altContext('carson', units, eff, plan);
   const selected = pickedSel('carson', ctx);
   return typeof selected === 'number' ? selected : -1;
+}
+function strategyRebelsVariant(units, eff, plan) {
+  if (strategy.teamId !== 'rebels' || strategy.soloName) return '';
+  const info = strategySelectedTeamInfo(units, eff, plan);
+  const selectedName = strategyKey(info.compName);
+  if (selectedName === strategyKey('Cassian lead') || info.compIndex === 0) return 'cassian';
+  if (selectedName === strategyKey('Stormtrooper lead') || info.compIndex === 1) return 'luke';
+  return '';
 }
 
 function ensureStrategyAssets() {
@@ -2259,7 +2273,7 @@ function strategyInlineAbilityType(assets, unitName, type) {
   return found.map(ability => strategyInlineIcon(ability, `${unitName}: ${ability.name || type}`, type === 'special' ? 'SP' : 'AB', 'ability', ability.name || (type === 'special' ? 'Special' : 'Basic'))).join(' ');
 }
 
-const CARSON_TARGET_KILL_ICONS = Object.freeze({ arm1: 1, head1: 2, arm3: 3, arm4: 4, head2: 5, arm2: 6, core: 2 });
+const CARSON_TARGET_KILL_ICONS = Object.freeze({ arm1: 1, head1: 2, arm3: 3, arm4: 4, head2: 5, arm2: 6, core: 2, head: 5 });
 function strategyTargetBadge(target, targetKind) {
   const lockOnNumber = CARSON_TARGET_KILL_ICONS[targetKind];
   const icon = targetKind === 'allArms'
@@ -2312,6 +2326,63 @@ function strategyGuidePanelsHTML(assets, variant) {
   turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order. Once the Left Detonator Arm falls, the Core gains ${onTheRun}.</div></li>`);
   const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">${turns.join('')}</ul></section>`;
   return setup + opening + everyTurn;
+}
+
+function strategyRebelGuidePanelsHTML(assets, variant) {
+  const core = strategyTargetBadge('Core', 'core');
+  const head = strategyTargetBadge('Head', 'head');
+  const arm2 = strategyTargetBadge('Arm 2', 'arm2');
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3');
+  const undermine = strategyEffectBadge(assets, 'Undermine', 'DEB', 'debuff');
+
+  if (variant === 'cassian') {
+    const sharedFate = strategyEffectBadge(assets, 'Shared Fate', 'DEB', 'debuff');
+    const callToAction = strategyEffectBadge(assets, 'Call to Action', 'BUFF', 'buff');
+    const varianSkye = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
+    const sonOfTheSuns = strategyAbilityBadge(assets, 'Starkiller (Luke Concept)', 'Son of the Suns', 'Special 1', 'SP1');
+    const kleyaSpecial = strategyAbilityBadge(assets, 'Kleya Marki', 'I Know What I Want', 'Special 1', 'SP1');
+    const cassianBasic = strategyInlineAbilityType(assets, 'Cassian Andor (Undercover)', 'basic');
+
+    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy"><strong>Cassian must take the first turn</strong>, but must not take it before the ${head} has taken its second turn. <strong>Starkiller should ideally go second.</strong> This ensures ${sharedFate} is active before the rest of the team makes their first attacks.</p></section>`;
+    const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
+      <div class="sg-step"><div class="sg-step-copy"><strong>1. Cassian:</strong> Use ${varianSkye} on <strong data-i18n-ignore>Starkiller</strong>, targeting ${core}. This allows Starkiller to avoid marks, cleanses the team and grants everyone ${callToAction}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong>2. Starkiller:</strong> Use ${sonOfTheSuns} on ${core}. Applies ${sharedFate}, causing everyone to take 20% of the damage dealt to the Core.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong>3. Kleya:</strong> Use ${kleyaSpecial} on ${core}.</div></div>
+    </div></section>`;
+    const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
+      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Everyone else:</strong> Focus entirely on ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
+    </ul></section>`;
+    return setup + opening + everyTurn;
+  }
+
+  if (variant === 'luke') {
+    const stealth = strategyEffectBadge(assets, 'Stealth', 'BUFF', 'buff');
+    const buffImmunity = strategyEffectBadge(assets, 'Buff Immunity', 'DEB', 'debuff');
+    const kleyaSpecial = strategyAbilityBadge(assets, 'Kleya Marki', 'I Know What I Want', 'Special 1', 'SP1');
+    const cassianSpecial = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
+    const lukeSpecial1 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Short for a Stormtrooper', 'Special 1', 'SP1');
+    const lukeSpecial2 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Where Could He Be?', 'Special 2', 'SP2');
+    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy">
+      <p>Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.</p>
+      <p>Ideally, Luke takes his turn immediately after the ${head}'s second turn. This puts everyone under ${stealth} for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.</p>
+      <p>While under ${stealth} with Luke as leader, each character deals 3 instances of damage instead of 1.</p>
+      <p>Counterattacks against ${arm2} reduce the cooldown of <strong>Lob Explosive</strong>, occasionally requiring a restart.</p>
+    </div></section>`;
+    const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
+      <div class="sg-step"><div class="sg-step-copy"><strong>1. Kleya:</strong> Use ${kleyaSpecial} on ${arm3}. If it does not apply ${undermine}, restart.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong>2. Cassian:</strong> Use ${cassianSpecial} on <strong data-i18n-ignore>Cinta</strong>, targeting ${arm3}.</div></div>
+    </div></section>`;
+    const thresholds = `<p class="sg-copy sg-tier-thresholds"><strong>Core Detonation thresholds:</strong> Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.</p>`;
+    const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
+      <li class="sg-step"><div class="sg-step-copy"><strong>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use Basic on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Everyone else:</strong> Follow the kill order shown above.</div></li>
+    </ul>${thresholds}</section>`;
+    return setup + opening + everyTurn;
+  }
+
+  return '';
 }
 
 function strategyModifiersMatch(entry, members) {
@@ -2384,8 +2455,10 @@ function strategyImportantModifiersHTML(assets, modifierData, members) {
   if (!tierBlocks.length) return '';
   return `<section class="sg-panel sg-wide sg-important-modifiers"><h3 class="sg-heading">Important Modifiers</h3>${tierBlocks.join('')}</section>`;
 }
-function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant) {
-  const guide = carsonVariant >= 0 && carsonVariant <= 2 ? strategyGuidePanelsHTML(assets, carsonVariant) : '';
+function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant) {
+  const guide = carsonVariant >= 0 && carsonVariant <= 2
+    ? strategyGuidePanelsHTML(assets, carsonVariant)
+    : strategyRebelGuidePanelsHTML(assets, rebelVariant);
   const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
   return `<div class="strategy-content strategy-guide" aria-label="Strategy content"><div class="sg-grid">${guide}${modifiers}</div></div>`;
@@ -2412,8 +2485,12 @@ function strategyHTML(units, eff, plan) {
   if (!def) return '';
   const teamInfo = strategySelectedTeamInfo(units, eff, plan);
   const carsonVariant = strategyCarsonVariant(units, eff, plan);
+  const rebelVariant = strategyRebelsVariant(units, eff, plan);
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
-  const killOrder = carsonSelected ? CARSON_KILL_ORDER : DEFAULT_DROID_KILL_ORDER;
+  const killOrder = carsonSelected ? CARSON_KILL_ORDER
+    : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+    : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
+    : DEFAULT_DROID_KILL_ORDER;
   const killOrderLabel = killOrder.map((target, i) => `${i + 1} ${STRATEGY_TARGET_POSITIONS[target].label}`).join(', ');
   const factions = RAID_TEAMS.map(d => strategyFactionHTML(d, units, eff, plan)).join('');
   const showPicker = strategy.altOpen || strategy.altClosing;
@@ -2432,7 +2509,7 @@ function strategyHTML(units, eff, plan) {
             <div class="strategy-selected-actions"><button type="button" class="strategy-alt-toggle" data-strategy-alt-toggle aria-expanded="${strategy.altOpen ? 'true' : 'false'}">Alternative Teams</button></div>
             <button type="button" class="strategy-close" data-strategy-close aria-label="Close strategy">×</button>
           </div>
-          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant)}
+          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant)}
         </div>
       </section>
       ${showPicker ? `<aside class="strategy-picker" aria-label="Choose an alternative team"><div class="strategy-picker-head"><span>CHOOSE A TEAM</span><button type="button" class="strategy-picker-back" data-strategy-alt-close>Back</button></div><div class="strategy-factions">${factions}</div></aside>` : ''}
