@@ -692,14 +692,15 @@ def get_unit_table():
                 refs = e.get("skillReferenceList") or e.get("skillReference") or e.get("skillList") or []
                 if isinstance(refs, list):
                     t["skillRefs"] = refs
-            if not t["directAbilityRefs"]:
-                # These references live directly on the units definition, not in
-                # the skill collection. In particular, Basic attacks are exposed
-                # as units.basicAttackRef and therefore have no skillType field.
-                t["directAbilityRefs"] = {
-                    k: e[k] for k in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef")
-                    if isinstance(e.get(k), str) and e.get(k)
-                }
+            # These references live directly on the units definition, not in
+            # the skill collection. In particular, Basic attacks are exposed as
+            # units.basicAttackRef -> ability.id and have no skillType row.
+            # Merge refs across duplicate unit definitions instead of depending
+            # on whichever variant happened to be encountered first.
+            for key in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef"):
+                reference_id = _ref_id(e.get(key))
+                if reference_id:
+                    t["directAbilityRefs"].setdefault(key, reference_id)
         if not table:
             raise ValueError("no units found in units data")
         _units["t"] = table
@@ -859,6 +860,39 @@ def _cache_one_game_icon(icon_name):
     return False
 
 
+_STRATEGY_BASIC_ICON_RETRY_SECONDS = 10 * 60
+_STRATEGY_BASIC_ICON_LAST_ATTEMPT = {}
+
+
+def _ensure_strategy_basic_icon_cache():
+    """Retry explicitly required Basic textures even when generic icon failures are in cooldown."""
+    overrides = globals().get("STRATEGY_BASIC_ABILITY_OVERRIDES", {})
+    now = time.time()
+    manifest_changed = False
+    for unit_name, override in overrides.items():
+        icon_name = (override or {}).get("icon")
+        if not icon_name or _cached_game_icon_url(icon_name):
+            continue
+        last_attempt = _STRATEGY_BASIC_ICON_LAST_ATTEMPT.get(icon_name, 0)
+        if now - last_attempt < _STRATEGY_BASIC_ICON_RETRY_SECONDS:
+            continue
+        _STRATEGY_BASIC_ICON_LAST_ATTEMPT[icon_name] = now
+        if _cache_one_game_icon(icon_name):
+            _GAME_ICON_CACHE_FAILURES.pop(icon_name, None)
+            print(f"[raid hub] Required Basic icon cached for {unit_name}: {icon_name}", flush=True)
+        else:
+            # This specific texture is visibly required by the Rebel guide, so
+            # retry it on a shorter schedule than the general catalogue cooldown.
+            _GAME_ICON_CACHE_FAILURES[icon_name] = {
+                "failedAt": int(now),
+                "reason": "Required Strategy Basic icon could not be cached from the verified game texture URL.",
+            }
+            print(f"[raid hub] Required Basic icon is not cached for {unit_name}: {icon_name}; browser fallback remains enabled.", flush=True)
+        manifest_changed = True
+    if manifest_changed:
+        _save_game_icon_cache_manifest()
+
+
 def _all_game_icon_keys(asset_data):
     """Unique icon identifiers across the entire ability and status-effect catalogues."""
     keys = set()
@@ -919,6 +953,7 @@ def warm_game_icon_cache():
         print(f"[raid hub] Game icon catalogue unavailable; will retry when Strategy opens: {ex}")
         return dict(_GAME_ICON_CACHE_STATS)
 
+    _ensure_strategy_basic_icon_cache()
     now = time.time()
     icon_keys = _all_game_icon_keys(assets)
     # Files that exist and contain a PNG signature are always authoritative.
@@ -979,10 +1014,15 @@ def warm_game_icon_cache():
 def _ref_id(value):
     if isinstance(value, str):
         return value
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return str(value)
     if isinstance(value, dict):
         for key in ("id", "skillId", "skillReference", "abilityReference", "abilityId"):
-            if isinstance(value.get(key), str):
-                return value[key]
+            candidate = value.get(key)
+            if isinstance(candidate, str):
+                return candidate
+            if isinstance(candidate, (int, float)) and not isinstance(candidate, bool):
+                return str(candidate)
     return None
 
 
@@ -1394,6 +1434,16 @@ STRATEGY_UNITS = (
     ("Colonel Ward", "COLONELWARD"),
 )
 STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5]
+# Verified from Comlink's units.basicAttackRef -> ability.id relationship and
+# SWGOH.GG's Clem ability record. This fallback guarantees the guide can show
+# Cassian's Basic icon even if a unit variant omits the direct reference row.
+STRATEGY_BASIC_ABILITY_OVERRIDES = {
+    "Cassian Andor (Undercover)": {
+        "id": "basicability_cassianundercover",
+        "name": "Clem",
+        "icon": "tex.ability_cassianundercover_basic",
+    },
+}
 STRATEGY_EFFECT_TYPE_OVERRIDES = {
     "ontherun": "debuff",
     "bleed": "debuff",
@@ -1534,6 +1584,42 @@ def build_strategy_assets():
                 "icon": icon_key,
                 "iconUrls": _game_asset_urls(icon_key),
             })
+        # Comlink exposes Basic as a direct units.basicAttackRef -> ability.id
+        # link, not as a skillType row. Cassian's Basic (Clem) is also pinned by
+        # its verified game-data ability ID as a fallback, so the guide never
+        # relies on guessing a skillType that Comlink does not provide.
+        basic_override = STRATEGY_BASIC_ABILITY_OVERRIDES.get(display_name)
+        if basic_override:
+            basic_ref = _ref_id(direct_refs.get("basicAttackRef")) if isinstance(direct_refs, dict) else None
+            basic_id = basic_ref or basic_override["id"]
+            basic_record = ability_by_id.get(str(basic_id)) or ability_by_id.get(basic_override["id"]) or {}
+            basic_icon = basic_record.get("icon") or basic_record.get("iconName") or basic_override["icon"]
+            basic_name_key = basic_record.get("nameKey")
+            basic_name = _localized_or_pretty(basic_name_key, localization, basic_override["name"]) if basic_name_key else basic_override["name"]
+            basic_item = next((item for item in abilities if str(item.get("id")) == str(basic_id)), None)
+            if basic_item is None:
+                basic_item = next((item for item in abilities if str(item.get("id")) == basic_override["id"]), None)
+            if basic_item is None:
+                basic_item = {
+                    "id": str(basic_id),
+                    "name": basic_name,
+                    "nameKey": basic_name_key,
+                    "skillId": None,
+                    "skillType": "basic",
+                    "skillTypes": ["basic"],
+                    "icon": basic_icon,
+                    "iconUrls": _game_asset_urls(basic_icon),
+                }
+                abilities.append(basic_item)
+            else:
+                basic_item.update({
+                    "name": basic_name,
+                    "skillType": "basic",
+                    "skillTypes": sorted(set(basic_item.get("skillTypes") or []) | {"basic"}),
+                    "icon": basic_icon,
+                })
+                basic_item.setdefault("iconUrls", _game_asset_urls(basic_icon))
+
         units[display_name] = {"baseId": base_id, "abilities": abilities}
 
     ability_skill_types = {}
@@ -1764,6 +1850,7 @@ def api_strategy_assets():
     try:
         # Avoid duplicate large catalogue builds when multiple visitors open Strategy together.
         with _STRATEGY_ASSETS_LOCK:
+            _ensure_strategy_basic_icon_cache()
             result = _apply_cached_icon_urls(build_strategy_assets())
         return jsonify(result)
     except Exception as e:

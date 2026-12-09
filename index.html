@@ -2265,6 +2265,27 @@ function strategyAbilityBadge(assets, unitName, abilityName, slot, fallback, ico
   return `<span class="sg-ability">${strategyIconFrame(ability, `${unitName}: ${abilityName}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
 }
 
+function strategyAbilityBadgeById(assets, unitName, abilityId, slot, fallback, verifiedIconUrl, displayName) {
+  const unitAbilities = assets && assets.units && assets.units[unitName] ? assets.units[unitName].abilities || [] : [];
+  const catalogue = assets && Array.isArray(assets.abilityCatalog) ? assets.abilityCatalog : [];
+  const wanted = strategyKey(abilityId);
+  const ability = unitAbilities.find(item => strategyKey(item.id) === wanted)
+    || catalogue.find(item => strategyKey(item.id) === wanted)
+    || null;
+  // Basic attacks are direct units.basicAttackRef -> ability.id references in Comlink,
+  // not skill rows. Keep this verified texture as a final URL fallback in case the
+  // API's unit ability list or persistent icon cache has no entry for the Basic.
+  const sourceUrls = (ability && Array.isArray(ability.iconUrls) ? ability.iconUrls : []).filter(Boolean);
+  const localUrls = sourceUrls.filter(url => String(url).startsWith('/raid/icons/'));
+  const iconUrls = [
+    ...localUrls,
+    verifiedIconUrl,
+    ...sourceUrls.filter(url => !localUrls.includes(url) && url !== verifiedIconUrl)
+  ].filter(Boolean);
+  const resolved = { ...(ability || {}), id: abilityId, name: displayName || (ability && ability.name) || slot, iconUrls };
+  return `<span class="sg-ability">${strategyIconFrame(resolved, `${unitName}: ${displayName || slot}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
+}
+
 const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
   ontherun: 'debuff', bleed: 'debuff', expose: 'debuff', undermine: 'debuff', vulnerable: 'debuff',
   daze: 'debuff', overheat: 'debuff', buffimmunity: 'debuff',
@@ -2397,17 +2418,17 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const varianSkye = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
     const sonOfTheSuns = strategyAbilityBadge(assets, 'Starkiller (Luke Concept)', 'Son of the Suns', 'Special 1', 'SP1');
     const kleyaSpecial = strategyAbilityBadge(assets, 'Kleya Marki', 'I Know What I Want', 'Special 1', 'SP1');
-    const cassianBasic = strategyInlineAbilityType(assets, 'Cassian Andor (Undercover)', 'basic');
+    const cassianBasic = strategyAbilityBadgeById(assets, 'Cassian Andor (Undercover)', 'basicability_cassianundercover', 'Basic', 'AB', 'https://game-assets.swgoh.gg/textures/tex.ability_cassianundercover_basic.png', 'Clem');
 
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy"><strong>Cassian must take the first turn</strong>, but must not take it before the ${head} has taken its second turn. <strong>Starkiller should ideally go second.</strong> This ensures ${sharedFate} is active before the rest of the team makes their first attacks.</p></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-      <div class="sg-step"><div class="sg-step-copy"><strong>1. Cassian:</strong> Use ${varianSkye} on <strong data-i18n-ignore>Starkiller</strong>, targeting ${core}. This allows Starkiller to avoid marks, cleanses the team and grants everyone ${callToAction}.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong>2. Starkiller:</strong> Use ${sonOfTheSuns} on ${core}. Applies ${sharedFate}, causing everyone to take 20% of the damage dealt to the Core.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong>3. Kleya:</strong> Use ${kleyaSpecial} on ${core}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${varianSkye} on <strong data-i18n-ignore>Starkiller</strong>, targeting ${core}. This allows Starkiller to avoid marks, cleanses the team and grants everyone ${callToAction}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller:</strong> Use ${sonOfTheSuns} on ${core}. Applies ${sharedFate}, causing everyone to take 20% of the damage dealt to the Core.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial} on ${core}.</div></div>
     </div></section>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
-      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
-      <li class="sg-step"><div class="sg-step-copy"><strong>Everyone else:</strong> Focus entirely on ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Focus entirely on ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
     </ul></section>`;
     return setup + opening + everyTurn;
   }
@@ -2419,7 +2440,7 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
     const cassianSpecial = strategyAbilityBadge(assets, 'Cassian Andor (Undercover)', 'Varian Skye', 'Special 2', 'SP2');
     const lukeSpecial1 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Short for a Stormtrooper', 'Special 1', 'SP1');
     const lukeSpecial2 = strategyAbilityBadge(assets, 'Stormtrooper Luke', 'Where Could He Be?', 'Special 2', 'SP2');
-    const cassianBasic = strategyInlineAbilityType(assets, 'Cassian Andor (Undercover)', 'basic');
+    const cassianBasic = strategyAbilityBadgeById(assets, 'Cassian Andor (Undercover)', 'basicability_cassianundercover', 'Basic', 'AB', 'https://game-assets.swgoh.gg/textures/tex.ability_cassianundercover_basic.png', 'Clem');
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy">
       <p>Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.</p>
       <p>Ideally, Luke takes his turn immediately after the second turn of ${head}. This puts everyone under ${stealth} for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.</p>
@@ -2427,14 +2448,14 @@ function strategyRebelGuidePanelsHTML(assets, variant) {
       <p>Counterattacks against ${arm2} reduce the cooldown of <strong data-i18n-ignore>Lob Explosive</strong>, occasionally requiring a restart.</p>
     </div></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-      <div class="sg-step"><div class="sg-step-copy"><strong>1. Kleya:</strong> Use ${kleyaSpecial} on ${arm3}. If it does not apply ${undermine}, restart.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong>2. Cassian:</strong> Use ${cassianSpecial} on <strong data-i18n-ignore>Cinta</strong>, targeting ${arm3}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial} on ${arm3}. If it does not apply ${undermine}, restart.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial} on <strong data-i18n-ignore>Cinta</strong>, targeting ${arm3}.</div></div>
     </div></section>`;
     const thresholds = `<p class="sg-copy sg-tier-thresholds"><strong>Core Detonation thresholds:</strong> Tier 1: above 35 · Tier 2: above 30 · Tier 3: above 25 · Tiers 4–6: above 20. At Tiers 0 and 7, ignore the Core threshold and use Special 2 on the current or next kill-order target instead.</p>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
-      <li class="sg-step"><div class="sg-step-copy"><strong>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
-      <li class="sg-step"><div class="sg-step-copy"><strong>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
-      <li class="sg-step"><div class="sg-step-copy"><strong>Everyone else:</strong> Follow the kill order shown above.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above the threshold for the current tier. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on the current kill-order target to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above.</div></li>
     </ul>${thresholds}</section>`;
     return setup + opening + everyTurn;
   }
