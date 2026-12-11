@@ -458,6 +458,8 @@ button { font-family: inherit; }
 .gate-level { color: #fff; font-weight: 800; }
 .gate-names { color: #fff; font-weight: 700; }
 .alt-unavailable { display: block; color: #ff8585; font: 800 11px var(--font-display); letter-spacing: .04em; }
+.used-elsewhere-ref { text-decoration-line: underline; text-decoration-style: solid; text-decoration-color: #ff9a67; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.used-elsewhere-member .mn2 { text-decoration: none; }
 .team-filler-note { display: block; color: var(--muted); font: 600 11px/1.3 var(--font-body); }
 .fallback-warning { display: block; margin: 2px 0 5px; padding: 7px 9px; border: 1px solid rgba(255,91,91,.72); border-left: 5px solid #ff5b5b; border-radius: 7px; background: rgba(110,15,20,.25); color: #ffe4e4; }
 .fallback-warning b { display: block; margin-bottom: 4px; color: #ff9b9b; font: 800 10px var(--font-display); letter-spacing: .1em; }
@@ -1788,10 +1790,9 @@ const ALT_TEAMS = {
   ],
   glnr: [
     { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
-    { name: 'Mando · New Republic', dynamic: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
-      candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2, mandoFullOnlyIfCarsonDropped: true },
-    { name: 'Mando · 3-character', members: ['The Mandalorian and Grogu', GRO, ZEB], maxTier: 0, highEffortOnly: true, mandoThreeOnly: true,
-      note: 'Tier 0 only · 300,000 points. This uses Grogu and Zeb from Carson’s overlapping lineups, so Carson must switch to a non-overlapping variant and may score significantly less.' }
+    // One adaptive New Republic option: normally a full five, or the Tier 0 three-man fallback in High Effort when Carson must remain in the five-attempt plan.
+    { name: 'Mando · New Republic', dynamic: true, mandoAdaptive: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
+      candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2 }
   ],
   carson: [
     { name: 'Adelphi', members: [CAR, ROT, GRO, R5, ADE], best: true, note: 'Best team, but takes units from the Mando squad. Best even if Mando is not activated.' },
@@ -1817,7 +1818,7 @@ function altEval(a, units, ctx) {
   if (a.dynamic) {
     const required = a.required || [];
     const excludedNames = ctx.excludedNames || new Set();
-    const fillCount = a.fillCount == null ? 4 : a.fillCount;
+    const fillCount = ctx.fillCount == null ? (a.fillCount == null ? 4 : a.fillCount) : Math.max(0, ctx.fillCount);
     const candidates = (a.candidates || NR_POOL).filter(n =>
       !required.includes(n) && !excludedNames.has(n) && units[n] && units[n].owned &&
       memberTier(units[n]) >= 0 &&
@@ -1870,7 +1871,8 @@ function altEval(a, units, ctx) {
   const incomplete = members.some(m => typeof m !== 'string') || (a.dynamic && members.length < requiredDynamicSize);
   const tierNames = a.tierMembers || real;
   const tier = (incomplete || miss.length) ? -1 : Math.min(...tierNames.map(n => memberTier(U(n))));
-  const cap = tier < 0 ? -1 : a.maxTier == null ? tier : Math.min(tier, a.maxTier);
+  const maxTier = ctx.maxTier == null ? a.maxTier : ctx.maxTier;
+  const cap = tier < 0 ? -1 : maxTier == null ? tier : Math.min(tier, maxTier);
   return { members, real, tier, cap, miss, incomplete, U, allowsOverlap: !!dynamicAllowsOverlap, low: tier >= 0 && a.minTier != null && tier < a.minTier };
 }
 const altAvail = (a, e) => e.tier >= 0 && !e.low;
@@ -1888,11 +1890,8 @@ function altContext(id, units, eff, plan) {
   });
   const carsonSelected = plan.some(x => x.kind === 'team' && x.r.t.id === 'carson');
   const mandoMode = r && r.mandoMode ? r.mandoMode : (eff === 'low' ? (carsonSelected ? 'none' : 'full') : (carsonSelected ? 'three' : 'full'));
-  const list = (ALT_TEAMS[id] || []).filter(a => {
-    if (a.mandoThreeOnly) return eff === 'high' && mandoMode === 'three' && carsonSelected;
-    if (a.mandoFullOnlyIfCarsonDropped) return mandoMode === 'full';
-    return true;
-  });
+  // Mando always has exactly two alternatives. The second row changes between its full five and Tier-0 three-character fallback.
+  const list = [...(ALT_TEAMS[id] || [])];
   if (r && r.temporaryFallback) {
     list.push({
       name: 'Temporary fallback',
@@ -1905,7 +1904,12 @@ function altContext(id, units, eff, plan) {
   const evs = list.map(a => {
     const threeFill = r && r.compName === a.name && r.three ? r.three.fill : null;
     const fillMembers = r && r.compName === a.name && Array.isArray(r.compFillMembers) ? r.compFillMembers : null;
-    const e = altEval(a, units, { usedElsewhere, threeFill, fillMembers, soloKeys });
+    const adaptiveThree = id === 'glnr' && !!a.mandoAdaptive && mandoMode === 'three';
+    const e = altEval(a, units, {
+      usedElsewhere, threeFill, fillMembers, soloKeys,
+      ...(adaptiveThree ? { fillCount: 0, fillMembers: [], maxTier: 0 } : {})
+    });
+    e.mandoThree = adaptiveThree;
     e.blocked = !e.allowsOverlap && e.real.some(n => usedElsewhere.has(keyOf(units, n)));
     return e;
   });
@@ -1941,21 +1945,25 @@ const altBtnHTML = id => altCount(id) ? `<button type="button" class="altbtn${ra
 const strategyBtnHTML = (id, soloName = '') => `<button type="button" class="strategy-launch" data-strategy="${esc(id)}"${soloName ? ` data-strategy-solo="${esc(soloName)}"` : ''} title="Open strategy for this team">Strategy</button>`;
 const teamActionsHTML = (id, soloName = '') => `${altBtnHTML(id)}${strategyBtnHTML(id, soloName)}`;
 
-function miniCard(m, units, def) {
+function miniCard(m, units, def, usedElsewhere = null) {
   if (typeof m !== 'string') return `<div class="mc-w" title="${esc(m.any)}"><div class="mc"><div class="qm">?</div></div><div class="mn2">${esc(m.any)}</div><div class="ms2">G12+</div></div>`;
   const u = units[m] || { name: m, owned: false };
-  return `<div class="mc-w${u.owned ? '' : ' locked'}" title="${esc(m)}: ${stateText(u)}"><div class="mc"><div style="position:relative">${cardHTML({ ...u, name: m }, def, u.icons || [])}</div></div><div class="mn2"><span${typeof m === 'string' ? ' data-i18n-ignore' : ''}>${esc(m)}</span></div></div>`;
+  const used = !!(usedElsewhere && usedElsewhere.has(keyOf(units, m)));
+  const name = used ? `<span class="used-elsewhere-ref" data-i18n-ignore>${esc(m)}</span>` : `<span data-i18n-ignore>${esc(m)}</span>`;
+  const title = `${esc(m)}: ${stateText(u)}${used ? ' · used elsewhere' : ''}`;
+  return `<div class="mc-w${u.owned ? '' : ' locked'}${used ? ' used-elsewhere-member' : ''}" title="${title}"><div class="mc"><div style="position:relative">${cardHTML({ ...u, name: m }, def, u.icons || [])}</div></div><div class="mn2">${name}</div></div>`;
 }
 function altRowHTML(def, a, e, i, on, eff, units, ctx) {
   const av = altAvail(a, e) && !e.blocked, best = ctx.bestIdx === i;
   const pts = av ? ptsOf(shownOf(e.cap, eff, def.id)) : 0;
   const suboptimal = on && pts < ctx.mx, recommended = best && !on && !a.temporaryFallback;
-  const chip = e.blocked ? ['bad', 'Unavailable · used elsewhere'] : !av ? ['bad', 'Unavailable · 0 pts'] : [pts < ctx.mx ? 'bad' : '', `Tier ${shownOf(e.cap, eff, def.id)} · ${fmtNum(pts)}`];
+  const chip = e.blocked ? ['bad', '<span class="used-elsewhere-ref">Unavailable · used elsewhere</span>'] : !av ? ['bad', 'Unavailable · 0 pts'] : [pts < ctx.mx ? 'bad' : '', `Tier ${shownOf(e.cap, eff, def.id)} · ${fmtNum(pts)}`];
   const label = altDisplayName(a);
   const position = a.temporaryFallback ? 'FALLBACK' : `${ORD[i] || (i + 1) + 'th'}${best ? ' · BEST' : ''}`;
+  const adaptiveTag = e.mandoThree ? '<span class="ar-tag">3-MAN · TIER 0 ONLY</span>' : '';
   return `<div class="ar${av ? ' avail' : ''}${best && !a.temporaryFallback ? ' best' : ''}${a.temporaryFallback ? ' temporary-fallback' : ''}${on ? ' on' : ''}${suboptimal ? ' suboptimal' : ''}${recommended ? ' recommended' : ''}" data-pick="${i}" role="button" tabindex="0" aria-label="${esc(label)}${av ? '' : ', unavailable, zero points'}" title="${esc(label)}">
-    <div class="ar-h"><span class="ar-l">${position}</span><span class="ar-n" data-i18n-ignore>${esc(label)}</span>${a.temporaryFallback ? '<span class="ar-tag">TEMPORARY</span>' : (a.tag ? `<span class="ar-tag">${esc(a.tag)}</span>` : '')}<span class="ar-t ${chip[0]}">${chip[1]}</span></div>
-    <div class="ar-crew">${e.members.map(m => miniCard(m, units, def)).join('')}</div></div>`;
+    <div class="ar-h"><span class="ar-l">${position}</span><span class="ar-n" data-i18n-ignore>${esc(label)}</span>${adaptiveTag}${a.temporaryFallback ? '<span class="ar-tag">TEMPORARY</span>' : (a.tag ? `<span class="ar-tag">${esc(a.tag)}</span>` : '')}<span class="ar-t ${chip[0]}">${chip[1]}</span></div>
+    <div class="ar-crew">${e.members.map(m => miniCard(m, units, def, ctx.usedElsewhere)).join('')}</div></div>`;
 }
 function soloRowHTML(x, on, def, units, best) {
   const label = soloTitle(x.s);
@@ -2503,15 +2511,15 @@ function strategyGuidePanelsHTML(assets, variant) {
   return setup + opening + everyTurn;
 }
 
-function strategyMandoGuidePanelsHTML(assets, teamInfo) {
+function strategyMandoGuidePanelsHTML(assets, teamInfo, targetIconMap = strategyTargetIconsForOrder(MANDO_KILL_ORDER)) {
   const mandoSpecial1 = strategyAbilityBadge(assets, 'The Mandalorian and Grogu', 'The Old Protect the Young', 'Special 1', 'SP1');
   const onTheRun = strategyEffectBadge(assets, 'On the Run', 'DEB', 'debuff');
   const expose = strategyEffectBadge(assets, 'Expose', 'DEB', 'debuff');
   const roleNames = strategyMandoRoleNames(teamInfo && teamInfo.members);
   const roleNamesHTML = strategyMandoRoleNamesHTML(roleNames);
-  const core = strategyTargetBadge('Core', 'core');
-  const arm3 = strategyTargetBadge('Arm 3', 'arm3');
-  const arm4 = strategyTargetBadge('Arm 4', 'arm4');
+  const core = strategyTargetBadge('Core', 'core', targetIconMap);
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
+  const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetIconMap);
 
   const roleOpening = roleNames.length
     ? ` This allows ${roleNamesHTML} to apply ${expose} to the ${core}.`
@@ -2693,11 +2701,6 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
   return `<section class="sg-panel sg-wide sg-important-modifiers"><h3 class="sg-heading">Important Modifiers</h3>${tierBlocks.join('')}</section>`;
 }
 function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant) {
-  const guide = mandoVariant
-    ? strategyMandoGuidePanelsHTML(assets, teamInfo)
-    : carsonVariant >= 0 && carsonVariant <= 2
-      ? strategyGuidePanelsHTML(assets, carsonVariant)
-      : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
   const strategyTargetIconMap = mandoVariant
     ? strategyTargetIconsForOrder(MANDO_KILL_ORDER)
     : rebelVariant
@@ -2707,6 +2710,11 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
           : REBEL_LUKE_KILL_ORDER
         )
       : null;
+  const guide = mandoVariant
+    ? strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap)
+    : carsonVariant >= 0 && carsonVariant <= 2
+      ? strategyGuidePanelsHTML(assets, carsonVariant)
+      : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
   const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, strategyTargetIconMap);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
   return `<div class="strategy-content strategy-guide" aria-label="Strategy content"><div class="sg-grid">${guide}${modifiers}</div></div>`;
@@ -3008,7 +3016,7 @@ function bestReadyTeamTier(id, units, eff, options = {}) {
   } : resolved;
   let best = evalTeam(availableDef, units).best.tier;
   (ALT_TEAMS[id] || []).forEach(a => {
-    if (a.altOnly || a.lowTier || (a.mandoThreeOnly && (eff !== 'high' || options.excludeMandoThree))) return;
+    if (a.altOnly || a.lowTier) return;
     if (a.highEffortOnly && eff !== 'high') return;
     if (a.dynamic && options.excludeDynamic) return;
     if (a.members && a.members.some(n => excluded.has(n))) return;
@@ -3040,9 +3048,12 @@ const ptsOf = t => t < 0 ? 0 : TIER_INFO[t].pts;
 const keyOf = (units, n) => (units[n] && units[n].baseId) || n;
 function planRaid(units, eff) {
   const mandoFullTier = bestReadyTeamTier('glnr', units, eff, { excludeMandoThree: true });
-  const mandoThreeDef = (ALT_TEAMS.glnr || []).find(a => a.mandoThreeOnly);
-  const mandoThreeEval = mandoThreeDef && eff === 'high' ? altEval(mandoThreeDef, units) : null;
-  const mandoThreeReady = !!(mandoThreeEval && altAvail(mandoThreeDef, mandoThreeEval));
+  const mandoAdaptiveDef = (ALT_TEAMS.glnr || []).find(a => a.mandoAdaptive);
+  // The same second Mando option can collapse to its required core for a Tier 0 / 300k High Effort attempt.
+  const mandoThreeEval = mandoAdaptiveDef && eff === 'high'
+    ? altEval(mandoAdaptiveDef, units, { fillCount: 0, fillMembers: [], maxTier: 0 })
+    : null;
+  const mandoThreeReady = !!(mandoThreeEval && altAvail(mandoAdaptiveDef, mandoThreeEval));
   const mandoRankTier = eff === 'high' ? Math.max(mandoFullTier, mandoThreeReady ? 0 : -1) : mandoFullTier;
   // In High Effort, evaluate Carson after reserving Grogu and Zeb for Mando's shared core.
   // If his best remaining variant falls to sixth, break the Carson group apart for a full Mando-NR squad.
@@ -3100,7 +3111,20 @@ function planRaid(units, eff) {
     (ALT_TEAMS[t.id] || []).forEach(a => {
       if (a.altOnly) return;
       if (a.dynamic) {
-        if (t.id === 'glnr' && mandoMode !== 'full') return;
+        if (t.id === 'glnr' && a.mandoAdaptive && mandoMode === 'three') {
+          const e = altEval(a, units, { excludedNames: excluded, fillCount: 0, fillMembers: [], maxTier: 0 });
+          if (!altAvail(a, e)) return;
+          const ev = {
+            U: e.U,
+            best: { members: e.real, tier: 0, rank: 0 },
+            ideal: { members: e.real, tier: 0, rank: 0 },
+            bench: [...t.def.leaders, ...t.def.core, ...t.def.alts].filter(n => !e.real.includes(n)),
+            short: false
+          };
+          push(ev, 0, a.name, '', null, { mandoThree: true, fillMembers: [] });
+          return;
+        }
+        if (t.id === 'glnr' && a.mandoAdaptive && mandoMode !== 'full') return;
         const required = a.required || [];
         const availableFillers = (a.candidates || NR_POOL).filter(n =>
           !required.includes(n) && !excluded.has(n) && units[n] && units[n].owned && memberTier(units[n]) >= 0 &&
@@ -3126,20 +3150,6 @@ function planRaid(units, eff) {
           };
           push(ev, e.cap, a.name, a.note, null, { fillMembers });
         });
-        return;
-      }
-      if (a.mandoThreeOnly) {
-        if (eff !== 'high' || mandoMode !== 'three' || !a.members || a.members.some(m => typeof m !== 'string' || excluded.has(m))) return;
-        const e = altEval(a, units);
-        if (!altAvail(a, e)) return;
-        const ev = {
-          U: e.U,
-          best: { members: e.real, tier: 0, rank: 0 },
-          ideal: { members: e.real, tier: 0, rank: 0 },
-          bench: [...t.def.leaders, ...t.def.core, ...t.def.alts].filter(n => !e.real.includes(n)),
-          short: false
-        };
-        push(ev, 0, a.name, a.note, null, { mandoThree: true });
         return;
       }
       if (a.highEffortOnly && eff !== 'high') return;
@@ -3389,7 +3399,7 @@ function adviceHTML(r) {
   if (r.shown < r.tier) p.push(`<b>Low effort:</b> this team is deliberately played at Tier ${r.shown}, one tier below its maximum of Tier ${r.tier}.`);
   if (r.compNote && !r.temporaryFallback && !hardReq) p.push(`<i>${esc(r.compNote)}</i>`);
   if (r.mandoThree) {
-    p.push(`<b>Tier 0 only · 300,000 points.</b> This three-character Mando attempt is selected only when Carson also remains among the five attempts. The shared Grogu and Zeb slots prevent Carson from using its overlapping lineups.`);
+    p.push(`<b>Tier 0 only · 300,000 points.</b> This is the three-character version of the New Republic Mando option. It uses Grogu and Zeb, so Carson must use a non-overlapping variant and may score significantly less.`);
   } else if (r.three) {
     p.push(`<b>Tier 1</b> works with ${r.three.core.map(esc).join(', ')} plus two spare units at Gear 12+.`);
     const nextMembers = [...r.three.core, ...r.three.fill].filter(n => memberTier(U(n)) < 2);
