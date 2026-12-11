@@ -973,20 +973,25 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Everyone else:', 'Всички останали:'],
   ['Important Modifiers', 'Важни модификатори'],
 
-  // New Republic: Mando strategy. Character names, role names and effect names remain English.
-  [' should be the main target whenever it has Detonation stacks. Ignore everything else while it has stacks. Defeating it twice wins most battles. Sometimes, ', ' трябва да бъде основната цел, когато има Detonation stacks. Игнорирай всичко останало, докато има stacks. В повечето случаи победата идва след второто му унищожаване. Понякога '],
-  [' and ', ' и '],
+  // New Republic: Mando strategy. Unit names, effect names and ability labels stay English.
+  ['Whenever the ', 'Винаги когато '],
+  [' has Detonation stacks, it is the main target. Ignore everything else until it is destroyed. Defeating it twice wins most battles. Sometimes, the ', ' има Detonation stacks, той е основната цел. Игнорирай всичко останало, докато не бъде унищожен. В повечето случаи победата идва след второто му унищожаване. Понякога, '],
+  [' and the ', ' и '],
   [' may need extra damage.', ' може да се нуждаят от допълнителни щети.'],
-  [' to all enemies. This allows Healers and Supports to apply ', ' върху всички противници. Това позволява на Healers и Supports да наложат '],
-  [' onto ', ' върху '],
-  [' After ', ' След '],
-  [' While ', ' Докато '],
-  [' has Detonation stacks, focus it. Each ability calls a mass assist and applies 6 ', ' има Detonation stacks, фокусирай се върху него. Всяка способност извиква масова асистенция и налага 6 '],
-  [' onto it, rapidly draining the stacks.', ' върху него, като бързо изчерпва stacks.'],
-  [' is defeated for the first time, focus ', ' бъде унищожено за първи път, насочи се към '],
-  [' until ', ' докато '],
-  [' returns with Detonation stacks. Then switch back to ', ' се появи отново с Detonation stacks. След това отново се насочи към '],
-  ['; the Healer and Support mass assists should finish it quickly.', '; масовите асистенции от Healers и Supports би трябвало бързо да го довършат.'],
+  [' to inflict ', ' да наложи '],
+  [' on all enemies. This allows ', ' върху всички противници. Това позволява на '],
+  [' to apply ', ' да прилагат '],
+  [' to the ', ' върху '],
+  ['While the ', 'Докато '],
+  [' has Detonation stacks, focus on the ', ' има Detonation stacks, фокусирай се върху '],
+  ['. Each of their abilities calls a mass assist and applies 6 ', '. Всяка от способностите им извиква масова асистенция и прилага 6 '],
+  [', rapidly draining its stacks.', ', като бързо изчерпва неговите stacks.'],
+  ['After the ', 'След като '],
+  [' is defeated for the first time, focus on the ', ' бъде унищожено за първи път, фокусирай се върху '],
+  [' until the ', ' докато '],
+  [' returns with Detonation stacks. Then switch back to the ', ' се появи отново с Detonation stacks. След това отново се насочи към '],
+  ['; the mass assists from ', '; масовите асистенции от '],
+  [' should finish it quickly.', ' трябва бързо да го довършат.'],
 
   // Rebel team strategy copy. These are deliberately phrase-specific because
   // icon badges split the sentences into separate text nodes. Game names and
@@ -1032,6 +1037,12 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Otherwise, use ', 'В противен случай използвай '],
   [', as described in Setup, improves your chances of winning.', ', както е описано в „Подготовка“, това подобрява шансовете ти за победа.'],
   ['ONLY WORKS AT TIERS 6 AND 7. Anything below Tier 6 will fail because it lacks the Tier 6 buffs: +25% Max Health and Max Protection, and +50% Offense.', 'РАБОТИ САМО НА TIER 6 И TIER 7. Всичко под Tier 6 ще се провали, защото не получава бонусите от Tier 6: +25% Max Health и Max Protection и +50% Offense.'],
+  [' on the ', ' върху '],
+  ['targeting the ', 'като целта е '],
+  ['Focus entirely on the ', 'Фокусирай се изцяло върху '],
+  ['focus on the ', 'фокусирай се върху '],
+  [' is active on the ', ' е активен върху '],
+  [' or the ', ' или върху '],
   [' on ', ' върху '],
   [' if its Detonation stacks are above ', ', ако Detonation stacks са над '],
   ['. If they are not, use it on the current or next kill-order target, depending on the situation. Having every character spend a turn under ', '. Ако не са, използвай я върху текущата или следващата цел според реда за унищожаване, в зависимост от ситуацията. Когато всеки герой прекара по един ход под '],
@@ -1047,6 +1058,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' and ', ' и '],
   [' for 1 turn.', ' за 1 ход.'],
   ['This applies ', 'Това прилага '],
+  ['R5-D4 applies 6 ', 'R5-D4 прилага 6 '],
   ['. It applies ', '. Прилага '],
   [' and calls a mass assist. Rotta attacks again; the Bleed grants him ', ' и извиква масова асистенция. Rotta атакува отново; Bleed му дава '],
   ['If a Detonator Arm has ', 'Ако някое Detonator Arm има '],
@@ -1054,6 +1066,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['. Prefer ', '. Предпочитай '],
   ['If the ', 'Ако '],
   [', keep targeting it. This applies 6 ', ', продължавай да го атакуваш. Това прилага 6 '],
+  [' to the Core, rapidly consuming ', ' върху Core, като бързо изразходва '],
   [', rapidly consuming ', ', като бързо изразходва '],
   [' stacks.', ' stacks.'],
   ['Use ', 'Използвай '],
@@ -1124,6 +1137,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Tier 0–1 only, up to 450,000 points. Partagaz, Dedra and KX plus any 2 uncommitted spare units at Gear 12+ make the only ISB specialist lineup that can reach Tier 1.', 'Само за Tier 0–1, до 450 000 точки. Partagaz, Dedra и KX плюс произволни две свободни единици на Gear 12+ образуват единствения специализиран ISB състав, който може да достигне Tier 1.'],
   ['Tier 0 only. These three can run the lower tier without any filler characters.', 'Само за Tier 0. Тези трима могат да се справят на по-ниския Tier без допълнителни герои.'],
   ['Works at every tier.', 'Работи на всеки Tier.'],
+  ['This 3-character lineup takes Grogu and Zeb away from the Carson squad, making the Carson team unusable or significantly harder to run.', 'Този отбор от 3 героя отнема Grogu и Zeb от състава на Carson, което прави отбора на Carson неизползваем или значително по-труден за използване.'],
   ['Best team, but takes units from the Mando squad. Best even if Mando is not activated.', 'Най-добрият отбор, но използва единици от Mando отряда. Остава най-добрият дори ако Mando не е активиран.'],
   ['Slightly worse, still works. Also takes units from the Mando squad.', 'Малко по-слаб, но все пак работи. Също използва единици от Mando отряда.'],
   ['Works but is an RNG fest. Not recommended if Mando is not available.', 'Работи, но успехът зависи изключително много от RNG. Не се препоръчва, ако Mando не е наличен.'],
@@ -1742,7 +1756,7 @@ const NR_POOL = ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'Mara
 const ST = 'Stormtrooper Luke', CAS = 'Cassian Andor (Undercover)', KLE = 'Kleya Marki', VEL = 'Vel Sartha', CIN = 'Cinta Kaz', SK = 'Starkiller (Luke Concept)';
 const GRO = 'Grogu & Anzellans', ZEB = 'Zeb Orrelios (New Republic Pilot)', R5 = 'R5-D4', ROT = 'Rotta the Hutt', ADE = 'Adelphi Ranger', COL = 'Colonel Ward', CAR = 'Captain Carson Teva';
 const MAUL = 'Maul (Hate-Fueled)', STC = 'Stormtrooper (Concept)', CMD = 'Snowtrooper Commander', PAR = 'Major Partagaz', DED = 'Dedra Meero', KX = 'KX Security Droid';
-// Grogu is the fixed Healer; R5-D4 and Colonel Ward are the Support fillers, preferred only when tier and relic are tied.
+// In the Mando New Republic filler pool, R5-D4 and Colonel Ward are the only Healer/Support candidates; Grogu is required and Chewie is excluded from this alternate lineup. Prefer Support fillers only when tier and relic are tied.
 const MANDO_NR_SUPPORT_PRIORITY = Object.freeze({ 'R5-D4': 0, 'Colonel Ward': 0 });
 const ALT_TEAMS = {
   rebels: [
@@ -1774,7 +1788,8 @@ const ALT_TEAMS = {
     { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
     { name: 'Mando · New Republic', dynamic: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
       candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2,
-      note: 'Mando, Grogu and Zeb are fixed. The final two slots go to the highest-relic available New Republic characters; Support units win ties.' }
+      threeManWhenOwned: CAR, allowOverlapWhenOwned: CAR, noteWhenOwned: CAR,
+      noteWhenOwnedText: 'This 3-character lineup takes Grogu and Zeb away from the Carson squad, making the Carson team unusable or significantly harder to run.' }
   ],
   carson: [
     { name: 'Adelphi', members: [CAR, ROT, GRO, R5, ADE], best: true, note: 'Best team, but takes units from the Mando squad. Best even if Mando is not activated.' },
@@ -1800,10 +1815,13 @@ function altEval(a, units, ctx) {
   if (a.dynamic) {
     const required = a.required || [];
     const excludedNames = ctx.excludedNames || new Set();
+    const carsonIsOwned = !!(a.threeManWhenOwned && memberTier(units[a.threeManWhenOwned]) >= 0);
+    const allowOverlap = !!(carsonIsOwned && a.allowOverlapWhenOwned);
+    const fillCount = carsonIsOwned && a.threeManWhenOwned ? 0 : (a.fillCount == null ? 4 : a.fillCount);
     const candidates = (a.candidates || NR_POOL).filter(n =>
       !required.includes(n) && !excludedNames.has(n) && units[n] && units[n].owned &&
       memberTier(units[n]) >= 0 &&
-      !(ctx.usedElsewhere && ctx.usedElsewhere.has(keyOf(units, n))) &&
+      (allowOverlap || !(ctx.usedElsewhere && ctx.usedElsewhere.has(keyOf(units, n)))) &&
       !(ctx.soloKeys && ctx.soloKeys.has(keyOf(units, n)))
     ).sort((x, y) => {
       const tierDiff = memberTier(units[y]) - memberTier(units[x]);
@@ -1813,7 +1831,9 @@ function altEval(a, units, ctx) {
       const roleDiff = (MANDO_NR_SUPPORT_PRIORITY[x] ?? 1) - (MANDO_NR_SUPPORT_PRIORITY[y] ?? 1);
       return roleDiff || (a.candidates || NR_POOL).indexOf(x) - (a.candidates || NR_POOL).indexOf(y);
     });
-    members = [a.leader, ...required, ...candidates.slice(0, a.fillCount == null ? 4 : a.fillCount)];
+    members = [a.leader, ...required, ...candidates.slice(0, fillCount)];
+    var dynamicTargetSize = carsonIsOwned && a.threeManWhenOwned ? 1 + required.length : 1 + required.length + fillCount;
+    var dynamicAllowsOverlap = allowOverlap;
   } else {
     let fill = null;
     if (slots) {
@@ -1845,11 +1865,12 @@ function altEval(a, units, ctx) {
     const relicNeed = a.relicRequirements && a.relicRequirements[n];
     return memberTier(u) < tierNeed || (gearNeed != null && (!u.owned || u.gear < gearNeed)) || (relicNeed != null && (!u.owned || u.relic < relicNeed));
   });
-  const incomplete = members.some(m => typeof m !== 'string') || (a.dynamic && members.length < 5);
+  const requiredDynamicSize = a.dynamic ? (typeof dynamicTargetSize === 'number' ? dynamicTargetSize : 5) : 0;
+  const incomplete = members.some(m => typeof m !== 'string') || (a.dynamic && members.length < requiredDynamicSize);
   const tierNames = a.tierMembers || real;
   const tier = (incomplete || miss.length) ? -1 : Math.min(...tierNames.map(n => memberTier(U(n))));
   const cap = tier < 0 ? -1 : a.maxTier == null ? tier : Math.min(tier, a.maxTier);
-  return { members, real, tier, cap, miss, incomplete, U, low: tier >= 0 && a.minTier != null && tier < a.minTier };
+  return { members, real, tier, cap, miss, incomplete, U, allowsOverlap: !!dynamicAllowsOverlap, low: tier >= 0 && a.minTier != null && tier < a.minTier };
 }
 const altAvail = (a, e) => e.tier >= 0 && !e.low;
 function attemptMembers(x) {
@@ -1877,7 +1898,7 @@ function altContext(id, units, eff, plan) {
   const evs = list.map(a => {
     const threeFill = r && r.compName === a.name && r.three ? r.three.fill : null;
     const e = altEval(a, units, { usedElsewhere, threeFill, soloKeys });
-    e.blocked = e.real.some(n => usedElsewhere.has(keyOf(units, n)));
+    e.blocked = !e.allowsOverlap && e.real.some(n => usedElsewhere.has(keyOf(units, n)));
     return e;
   });
   const pts = evs.map((e, i) => altAvail(list[i], e) && !e.blocked ? ptsOf(shownOf(e.cap, eff, id)) : 0);
@@ -2240,6 +2261,27 @@ function strategyCarsonVariant(units, eff, plan) {
 function strategyMandoVariant() {
   return strategy.teamId === 'glnr' && !strategy.soloName;
 }
+
+// Only these four roster units count for Mando's Healer/Support instructions.
+// Resolve the labels from the actual members shown in the selected Mando lineup.
+const MANDO_HEALER_SUPPORT_LABELS = Object.freeze({
+  'Grogu & Anzellans': 'Grogu',
+  'Yoda & Chewie': 'Chewie',
+  'Colonel Ward': 'Colonel Ward',
+  'R5-D4': 'R5'
+});
+const MANDO_HEALER_SUPPORT_ORDER = Object.freeze([
+  'Grogu & Anzellans', 'Colonel Ward', 'R5-D4', 'Yoda & Chewie'
+]);
+function strategyMandoRoleNames(teamMembers) {
+  const memberSet = new Set(Array.isArray(teamMembers) ? teamMembers : []);
+  return MANDO_HEALER_SUPPORT_ORDER
+    .filter(unitName => memberSet.has(unitName))
+    .map(unitName => MANDO_HEALER_SUPPORT_LABELS[unitName]);
+}
+function strategyMandoRoleNamesHTML(names) {
+  return names.length ? `<span data-i18n-ignore>${names.map(esc).join(' &amp; ')}</span>` : '';
+}
 function strategyRebelsVariant(units, eff, plan) {
   if (strategy.teamId !== 'rebels' || strategy.soloName) return '';
   const info = strategySelectedTeamInfo(units, eff, plan);
@@ -2433,42 +2475,50 @@ function strategyGuidePanelsHTML(assets, variant) {
   } else {
     const grogu = strategyAbilityBadge(assets, 'Grogu & Anzellans', 'Strapped In', 'Special 2', 'SP2', 'gopherants_special02');
     opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu:</strong> Use ${grogu} on ${core}. This applies ${onTheRun}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu:</strong> Use ${grogu} on the ${core}. This applies ${onTheRun}.</div></div>
       <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Rotta:</strong> Use ${rotta} on ${leftArm}. It applies ${bleed} and calls a mass assist. Rotta attacks again; the Bleed grants him <span class="sg-bonus">+50% Offense</span> and <span class="sg-bonus">+30% Turn Meter</span>.</div></div>
     </div></section>`;
   }
   const turns = [`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Rotta:</strong> If a Detonator Arm has ${bleed}, always target a bleeding arm for <span class="sg-bonus">+50% Offense</span> and <span class="sg-bonus">+30% Turn Meter</span>. Prefer ${leftArm}.</div></li>`];
   if (variant === 0 || variant === 1) {
-    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu &amp; R5-D4:</strong> When ${onTheRun} is active on ${core}, keep targeting it. This applies 6 ${expose}, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
+    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Grogu &amp; R5-D4:</strong> When ${onTheRun} is active on the ${core}, keep targeting it. This applies 6 ${expose} to the Core, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
   }
   if (variant === 0) {
     const adelphi = strategyAbilityBadge(assets, 'Adelphi Ranger', "Sentinel's Strike", 'Special 1', 'SP1', 'adelphiranger_special01');
-    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Adelphi Ranger:</strong> Use ${adelphi} first to call the mass assist. Target ${leftArm} or ${core}, depending on the situation.</div></li>`);
+    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Adelphi Ranger:</strong> Use ${adelphi} first to call the mass assist. Target ${leftArm} or the ${core}, depending on the situation.</div></li>`);
   }
   if (variant === 2) {
-    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Colonel Ward &amp; R5-D4:</strong> Once the Left Detonator Arm falls and the ${core} gains ${onTheRun}, keep targeting the Core. R5-D4 applies 6 ${expose}, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
+    turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Colonel Ward &amp; R5-D4:</strong> Once the Left Detonator Arm falls and the ${core} gains ${onTheRun}, keep targeting the Core. R5-D4 applies 6 ${expose} to the Core, rapidly consuming <strong class="sg-effect-text">Detonation stacks</strong>.</div></li>`);
   }
   turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order. Once the Left Detonator Arm falls, the Core gains ${onTheRun}.</div></li>`);
   const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">${turns.join('')}</ul></section>`;
   return setup + opening + everyTurn;
 }
 
-function strategyMandoGuidePanelsHTML(assets) {
+function strategyMandoGuidePanelsHTML(assets, teamInfo) {
   const mandoSpecial1 = strategyAbilityBadge(assets, 'The Mandalorian and Grogu', 'The Old Protect the Young', 'Special 1', 'SP1');
   const onTheRun = strategyEffectBadge(assets, 'On the Run', 'DEB', 'debuff');
   const expose = strategyEffectBadge(assets, 'Expose', 'DEB', 'debuff');
-  const targetMap = strategyTargetIconsForOrder(MANDO_KILL_ORDER);
-  const core = strategyTargetBadge('Core', 'core', targetMap);
-  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetMap);
-  const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetMap);
+  const roleNames = strategyMandoRoleNames(teamInfo && teamInfo.members);
+  const roleNamesHTML = strategyMandoRoleNamesHTML(roleNames);
+  const core = strategyTargetBadge('Core', 'core');
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3');
+  const arm4 = strategyTargetBadge('Arm 4', 'arm4');
 
-  const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy">${core} should be the main target whenever it has Detonation stacks. Ignore everything else while it has stacks. Defeating it twice wins most battles. Sometimes, ${arm3} and ${arm4} may need extra damage.</p></section>`;
+  const roleOpening = roleNames.length
+    ? ` This allows ${roleNamesHTML} to apply ${expose} to the ${core}.`
+    : '';
+  const roleEveryTurn = roleNames.length
+    ? `<li class="sg-step"><div class="sg-step-copy"><strong>${roleNamesHTML}:</strong> While the ${core} has Detonation stacks, focus on the ${core}. Each of their abilities calls a mass assist and applies 6 ${expose} to the ${core}, rapidly draining its stacks.</div></li>`
+    : '';
+  const roleFinish = roleNames.length ? `; the mass assists from ${roleNamesHTML} should finish it quickly.` : '.';
+  const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy">Whenever the ${core} has Detonation stacks, it is the main target. Ignore everything else until it is destroyed. Defeating it twice wins most battles. Sometimes, the ${arm3} and the ${arm4} may need extra damage.</p></section>`;
   const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Mando:</strong> Use ${mandoSpecial1} to apply ${onTheRun} to all enemies. This allows Healers and Supports to apply ${expose} onto ${core}.</div></div>
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Mando:</strong> Use ${mandoSpecial1} to inflict ${onTheRun} on all enemies.${roleOpening}</div></div>
   </div></section>`;
   const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
-    <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Healers &amp; Supports:</strong> While ${core} has Detonation stacks, focus it. Each ability calls a mass assist and applies 6 ${expose} onto it, rapidly draining the stacks.</div></li>
-    <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After ${core} is defeated for the first time, focus ${arm3} and ${arm4} until ${core} returns with Detonation stacks. Then switch back to ${core}; the Healer and Support mass assists should finish it quickly.</div></li>
+    ${roleEveryTurn}
+    <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After the ${core} is defeated for the first time, focus on the ${arm3} and the ${arm4} until the ${core} returns with Detonation stacks. Then switch back to the ${core}${roleFinish}</div></li>
   </ul></section>`;
   return setup + opening + everyTurn;
 }
@@ -2496,13 +2546,13 @@ function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
 
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy"><strong>Cassian must take the first turn.</strong> <strong>Starkiller should ideally go second.</strong> This ensures ${sharedFate} is active before the rest of the team makes their first attacks.</p></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${varianSkye} on <strong data-i18n-ignore>Starkiller</strong>, targeting ${core}. This allows Starkiller to avoid marks, cleanses the team and grants everyone ${callToAction}.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller:</strong> Use ${sonOfTheSuns} on ${core}. Applies ${sharedFate}, causing everyone to take 20% of the damage dealt to the Core.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial} on ${core}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${varianSkye} on <strong data-i18n-ignore>Starkiller</strong>, targeting the ${core}. This allows Starkiller to avoid marks, cleanses the team and grants everyone ${callToAction}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller:</strong> Use ${sonOfTheSuns} on the ${core}. Applies ${sharedFate}, causing everyone to take 20% of the damage dealt to the Core.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial} on the ${core}.</div></div>
     </div></section>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
-      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
-      <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Focus entirely on ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> If everyone has ${undermine}, use ${cassianBasic} on the ${core} to call everyone to assist. Otherwise, use any available ability.</div></li>
+      <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Focus entirely on the ${core}. Ignore all other enemies until the Core has been defeated once. Afterwards, follow the kill order shown above.</div></li>
     </ul></section>`;
     return setup + opening + everyTurn;
   }
@@ -2518,10 +2568,10 @@ function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
 
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-tier-warning">ONLY WORKS AT TIERS 6 AND 7. Anything below Tier 6 will fail because it lacks the Tier 6 buffs: +25% Max Health and Max Protection, and +50% Offense.</p><p class="sg-copy"><strong>Cassian must take the first turn and be fast.</strong> For the easiest battle, <strong data-i18n-ignore>Starkiller (Luke Concept)</strong> should ideally take the second turn. This ensures ${sharedFate} is applied before the rest of the team's first attacks.</p></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial2} on ${core} to apply ${undermine}.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial2} on ${core}, targeting <strong data-i18n-ignore>Kleya</strong>.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller (Luke Concept):</strong> Use ${starkillerSpecial1} on ${core} to apply ${sharedFate}.</div></div>
-      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper Luke:</strong> If ${sharedFate} has been applied, use ${stormtrooperSpecial2} on ${core}. Otherwise, use ${stormtrooperSpecial1} on <strong data-i18n-ignore>Cassian</strong>. This gives <strong data-i18n-ignore>Cassian</strong> a bonus turn; he then uses ${cassianBasic} on ${core} to spread ${undermine}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Kleya:</strong> Use ${kleyaSpecial2} on the ${core} to apply ${undermine}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Cassian:</strong> Use ${cassianSpecial2} on the ${core}, targeting <strong data-i18n-ignore>Kleya</strong>.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Starkiller (Luke Concept):</strong> Use ${starkillerSpecial1} on the ${core} to apply ${sharedFate}.</div></div>
+      <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper Luke:</strong> If ${sharedFate} has been applied, use ${stormtrooperSpecial2} on the ${core}. Otherwise, use ${stormtrooperSpecial1} on <strong data-i18n-ignore>Cassian</strong>. This gives <strong data-i18n-ignore>Cassian</strong> a bonus turn; he then uses ${cassianBasic} on the ${core} to spread ${undermine}.</div></div>
     </div></section>`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
       <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After Stormtrooper Luke's Mass Assist, the Core should be dead or nearly dead, and all Arms should be in the red.</div></li>
@@ -2551,7 +2601,7 @@ function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
     const coreThresholdByTier = { 1: 35, 2: 30, 3: 25, 4: 20, 5: 20, 6: 20 };
     const coreThreshold = coreThresholdByTier[tier];
     const lukeSpecial2Instruction = Number.isFinite(tier) && Object.prototype.hasOwnProperty.call(coreThresholdByTier, tier)
-      ? `Otherwise, use ${lukeSpecial2} on ${core} if its Detonation stacks are above ${coreThreshold}. If they are not, use it on the current or next kill-order target, depending on the situation.`
+      ? `Otherwise, use ${lukeSpecial2} on the ${core} if its Detonation stacks are above ${coreThreshold}. If they are not, use it on the current or next kill-order target, depending on the situation.`
       : `Otherwise, use ${lukeSpecial2} on the current or next kill-order target, depending on the situation.`;
     const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
       <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Luke:</strong> If most allies have ${buffImmunity}, use ${lukeSpecial1}. ${lukeSpecial2Instruction} Having every character spend a turn under ${stealth}, as described in Setup, improves your chances of winning.</div></li>
@@ -2636,7 +2686,7 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
 }
 function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant) {
   const guide = mandoVariant
-    ? strategyMandoGuidePanelsHTML(assets)
+    ? strategyMandoGuidePanelsHTML(assets, teamInfo)
     : carsonVariant >= 0 && carsonVariant <= 2
       ? strategyGuidePanelsHTML(assets, carsonVariant)
       : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
@@ -3021,7 +3071,9 @@ function planRaid(units, eff) {
           bench: [...t.def.leaders, ...t.def.core, ...t.def.alts].filter(n => !e.real.includes(n)),
           short: false
         };
-        push(ev, e.cap, a.name, a.note, null);
+        const dynamicNote = a.noteWhenOwned && memberTier(units[a.noteWhenOwned]) >= 0
+          ? a.noteWhenOwnedText : a.note;
+        push(ev, e.cap, a.name, dynamicNote, null);
         return;
       }
       if (!a.members || a.members.some(m => typeof m !== 'string' || excluded.has(m))) return;
@@ -3368,7 +3420,9 @@ function altAdviceHTML(a, e, av, eff, def) {
     const lim = e.real.filter(n => memberTier(U(n)) === e.tier);
     if (lim.length) p.push(tierGateHTML(e.cap + 1, lim, U, def));
   }
-  if (a.note && !a.temporaryFallback && !hardReq) p.push(`<i>${esc(a.note)}</i>`);
+  const conditionalNote = a.noteWhenOwned && memberTier(U(a.noteWhenOwned)) >= 0
+    ? a.noteWhenOwnedText : a.note;
+  if (conditionalNote && !a.temporaryFallback && !hardReq) p.push(`<i>${esc(conditionalNote)}</i>`);
   return p.map(t => `<p>${t}</p>`).join('');
 }
 function altTeamHTML(r, units, eff, av) {
