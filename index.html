@@ -875,8 +875,6 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Low effort', 'Ниско усилие'],
   ['High effort', 'Високо усилие'],
   ['Effort level', 'Ниво на усилие'],
-  ['Skips the Mandalorian squad; Carson runs his pre-Mando team', 'Пропуска отряда на Mandalorian; Carson използва отбора си отпреди Mando.'],
-  ["Mandalorian GL squad plus Carson's Mando team", 'Mandalorian GL отряд плюс Mando отбора на Carson.'],
   ['no playable teams', 'няма използваеми отбори'],
   ['same', 'същото'],
   [' of 5 teams', ' от 5 отбора'],
@@ -1715,7 +1713,7 @@ const RAID_TEAMS = [
   { id: 'rebels', side: 'ls', name: 'Rebels', leaders: ['Stormtrooper Luke', 'Cassian Andor (Undercover)'], core: ['Kleya Marki', 'Vel Sartha', 'Cinta Kaz', 'Starkiller (Luke Concept)'], alts: [] },
   { id: 'bh', side: 'ds', name: 'Bunny Hunters', leaders: ['IG-90'], core: ['Asajj Ventress (Dark Disciple)', '4-LOM', 'Zuckuss', 'Jaxxon'], alts: ['Mercenary Guard Droid (B1)'] },
   { id: 'isb', side: 'ds', name: 'ISB & Empire', leaders: ['Major Partagaz'], core: ['Dedra Meero', 'KX Security Droid', 'Snowtrooper Commander'], alts: ['Stormtrooper (Concept)', 'Maul (Hate-Fueled)'] },
-  { id: 'glnr', side: 'ls', name: 'New Republic: Mando', only: 'high', leaders: ['The Mandalorian and Grogu'], core: ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'Mara Jade Skywalker', 'Yoda & Chewie'], alts: [] },
+  { id: 'glnr', side: 'ls', name: 'New Republic: Mando', leaders: ['The Mandalorian and Grogu'], core: ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'Mara Jade Skywalker', 'Yoda & Chewie'], alts: [] },
   { id: 'carson', side: 'ls', name: 'New Republic: Carson', leaders: ['Captain Carson Teva'], alts: [],
     by: { low:  { core: ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'R5-D4', 'Rotta the Hutt'] },
           high: { core: ['R5-D4', 'Rotta the Hutt', 'Colonel Ward', 'Adelphi Ranger'] } } }
@@ -1729,6 +1727,8 @@ const NR_POOL = ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'Mara
 const ST = 'Stormtrooper Luke', CAS = 'Cassian Andor (Undercover)', KLE = 'Kleya Marki', VEL = 'Vel Sartha', CIN = 'Cinta Kaz', SK = 'Starkiller (Luke Concept)';
 const GRO = 'Grogu & Anzellans', ZEB = 'Zeb Orrelios (New Republic Pilot)', R5 = 'R5-D4', ROT = 'Rotta the Hutt', ADE = 'Adelphi Ranger', COL = 'Colonel Ward', CAR = 'Captain Carson Teva';
 const MAUL = 'Maul (Hate-Fueled)', STC = 'Stormtrooper (Concept)', CMD = 'Snowtrooper Commander', PAR = 'Major Partagaz', DED = 'Dedra Meero', KX = 'KX Security Droid';
+// Grogu is the fixed Healer; R5-D4 and Colonel Ward are the Support fillers, preferred only when tier and relic are tied.
+const MANDO_NR_SUPPORT_PRIORITY = Object.freeze({ 'R5-D4': 0, 'Colonel Ward': 0 });
 const ALT_TEAMS = {
   rebels: [
     { name: 'Cassian lead', members: [CAS, KLE, VEL, CIN, SK], best: true },
@@ -1756,7 +1756,10 @@ const ALT_TEAMS = {
     { name: 'Partagaz · Dedra · KX', members: [PAR, DED, KX], need: 0, maxTier: 0, lowTier: true, note: 'Tier 0 only. These three can run the lower tier without any filler characters.' }
   ],
   glnr: [
-    { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' }
+    { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
+    { name: 'Mando · New Republic', dynamic: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
+      candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2,
+      note: 'Mando, Grogu and Zeb are fixed. The final two slots go to the highest-relic available New Republic characters; Support units win ties.' }
   ],
   carson: [
     { name: 'Adelphi', members: [CAR, ROT, GRO, R5, ADE], best: true, note: 'Best team, but takes units from the Mando squad. Best even if Mando is not activated.' },
@@ -1780,7 +1783,22 @@ function altEval(a, units, ctx) {
   const slots = (a.members ? a.members.filter(m => typeof m !== 'string').length : 0) + (a.fillerCount || 0);
   let members;
   if (a.dynamic) {
-    members = [a.leader, ...NR_POOL.filter(n => units[n] && units[n].owned && !(ctx.usedElsewhere && ctx.usedElsewhere.has(keyOf(units, n)))).sort((x, y) => memberTier(units[y]) - memberTier(units[x])).slice(0, 4)];
+    const required = a.required || [];
+    const excludedNames = ctx.excludedNames || new Set();
+    const candidates = (a.candidates || NR_POOL).filter(n =>
+      !required.includes(n) && !excludedNames.has(n) && units[n] && units[n].owned &&
+      memberTier(units[n]) >= 0 &&
+      !(ctx.usedElsewhere && ctx.usedElsewhere.has(keyOf(units, n))) &&
+      !(ctx.soloKeys && ctx.soloKeys.has(keyOf(units, n)))
+    ).sort((x, y) => {
+      const tierDiff = memberTier(units[y]) - memberTier(units[x]);
+      if (tierDiff) return tierDiff;
+      const relicDiff = (units[y].relic || 0) - (units[x].relic || 0);
+      if (relicDiff) return relicDiff;
+      const roleDiff = (MANDO_NR_SUPPORT_PRIORITY[x] ?? 1) - (MANDO_NR_SUPPORT_PRIORITY[y] ?? 1);
+      return roleDiff || (a.candidates || NR_POOL).indexOf(x) - (a.candidates || NR_POOL).indexOf(y);
+    });
+    members = [a.leader, ...required, ...candidates.slice(0, a.fillCount == null ? 4 : a.fillCount)];
   } else {
     let fill = null;
     if (slots) {
@@ -2875,6 +2893,18 @@ function evalTeam(def, units) {
   return { best, ideal, U, bench: everyone.filter(n => !best.members.includes(n)), short: best.members.length < 5 };
 }
 
+function bestReadyTeamTier(id, units, eff) {
+  const def = RAID_TEAMS.find(d => d.id === id);
+  if (!def) return -1;
+  let best = evalTeam(resolveDef(def, eff), units).best.tier;
+  (ALT_TEAMS[id] || []).forEach(a => {
+    if (a.altOnly || a.lowTier) return;
+    const e = altEval(a, units);
+    if (altAvail(a, e)) best = Math.max(best, e.cap);
+  });
+  return best;
+}
+
 /* ---- short teams -------------------------------------------------------------------------------
    THREE_MAN: Tier 1 only. These three at Gear 12+ plus ANY two spare Gear 12+ units make a full Tier 1 team.
    SOLOS: Tier 0 only. A single Gear 13+ unit counts as a whole team (Zuckuss also needs 4 spare units).
@@ -2896,7 +2926,18 @@ const SOLOS = [
 const ptsOf = t => t < 0 ? 0 : TIER_INFO[t].pts;
 const keyOf = (units, n) => (units[n] && units[n].baseId) || n;
 function planRaid(units, eff) {
-  const defs = RAID_TEAMS.map((d, i) => ({ id: d.id, i, def: resolveDef(d, eff), skipped: !!d.only && d.only !== eff }));
+  const mandoTier = bestReadyTeamTier('glnr', units, eff);
+  const carsonTier = bestReadyTeamTier('carson', units, eff);
+  const mandoReady = mandoTier >= 0;
+  const mandoShown = mandoReady ? shownTier({ tier: mandoTier }, eff) : -1;
+  const carsonShown = carsonTier >= 0 ? shownTier({ tier: carsonTier }, eff) : -1;
+  const mandoReplacesCarson = eff === 'low' && mandoReady && ptsOf(mandoShown) > ptsOf(carsonShown);
+  const defs = RAID_TEAMS.map((d, i) => {
+    let skipped = !!d.only && d.only !== eff;
+    if (d.id === 'glnr') skipped = !mandoReady || (eff === 'low' && !mandoReplacesCarson);
+    if (d.id === 'carson' && eff === 'low' && mandoReplacesCarson) skipped = true;
+    return { id: d.id, i, def: resolveDef(d, eff), skipped };
+  });
   const soloKeys = new Set(SOLOS.map(s => keyOf(units, s.name)));
   const eligible = s => {
     const u = units[s.name];
@@ -2925,7 +2966,21 @@ function planRaid(units, eff) {
     /* Fixed, hand-picked five-member comps participate in the same ranking as the generated team.
        A comp is invalid when one of its members has already been committed to a solo attempt. */
     (ALT_TEAMS[t.id] || []).forEach(a => {
-      if (a.altOnly || !a.members || a.members.some(m => typeof m !== 'string' || excluded.has(m))) return;
+      if (a.altOnly) return;
+      if (a.dynamic) {
+        const e = altEval(a, units, { excludedNames: excluded });
+        if (!altAvail(a, e)) return;
+        const ev = {
+          U: e.U,
+          best: { members: e.real, tier: e.cap, rank: 0 },
+          ideal: { members: e.real, tier: e.cap, rank: 0 },
+          bench: [...t.def.leaders, ...t.def.core, ...t.def.alts].filter(n => !e.real.includes(n)),
+          short: false
+        };
+        push(ev, e.cap, a.name, a.note, null);
+        return;
+      }
+      if (!a.members || a.members.some(m => typeof m !== 'string' || excluded.has(m))) return;
       if (a.lowTier) {
         const core = a.members;
         if (new Set(core.map(n => keyOf(units, n))).size !== core.length) return;
@@ -2993,13 +3048,14 @@ function planRaid(units, eff) {
   }
 
   const groupOptions = defs.map(t => {
-    const solos = SOLOS.filter(s => s.team === t.id && eligible(s));
+    const solos = SOLOS.filter(s => s.team === t.id && eligible(s) && !(mandoReplacesCarson && s.name === ROT));
     const opts = [{ attempts: [], used: new Set(), score: 0, soloCount: 0 }];
     const limit = 1 << solos.length;
     for (let mask = 0; mask < limit; mask++) {
       if (!mask) {
         if (t.skipped) continue;
         const teams = teamCandidates(t, new Set());
+        if (t.id === 'glnr' && mandoReady && teams.length) opts.length = 0; // Mando is mandatory whenever a valid Mando squad is available.
         teams.forEach(r => {
           const members = r.three ? r.three.core : r.ev.best.members;
           const used = new Set(members.map(n => keyOf(units, n)));
@@ -3031,6 +3087,10 @@ function planRaid(units, eff) {
           opts.push({ attempts, used, score: ptsOf(r.shown) + chosen.length * ptsOf(0), soloCount: chosen.length });
         });
       }
+    }
+    if (t.id === 'glnr' && mandoReady) {
+      const withMando = opts.filter(o => o.attempts.some(x => x.kind === 'team' && x.r.t.id === 'glnr'));
+      if (withMando.length) opts.splice(0, opts.length, ...withMando);
     }
     return opts;
   });
@@ -3392,7 +3452,7 @@ function renderRaid() {
     const um = raid.data.unmatched || [];
     refs.raidBox.innerHTML = `<div class="raid-head">
       ${scoreHTML(sLow, sHigh, eff)}
-      <div class="effort" role="group" aria-label="Effort level"><button type="button" data-eff="low" class="${eff === 'low' ? 'on' : ''}" title="Skips the Mandalorian squad; Carson runs his pre-Mando team">LOW EFFORT</button><button type="button" data-eff="high" class="${eff === 'high' ? 'on' : ''}" title="Mandalorian GL squad plus Carson's Mando team">HIGH EFFORT</button></div></div>
+      <div class="effort" role="group" aria-label="Effort level"><button type="button" data-eff="low" class="${eff === 'low' ? 'on' : ''}" aria-label="Low effort">LOW EFFORT</button><button type="button" data-eff="high" class="${eff === 'high' ? 'on' : ''}" aria-label="High effort">HIGH EFFORT</button></div></div>
       ${teams}
       ${raid.data.zetaData === false ? '<div class="warn">Zeta data could not be loaded, so zetas are not shown.</div>' : ''}
       ${um.length ? `<div class="warn">Could not match these names to game units: ${um.map(esc).join(', ')}</div>` : ''}`;
