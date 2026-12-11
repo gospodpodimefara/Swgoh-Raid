@@ -20,6 +20,8 @@ import sqlite3
 import shutil
 import threading
 import time
+import uuid
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -67,7 +69,13 @@ UA = {"User-Agent": "SWGOH-Raid-Hub/1.0 (+self-hosted guild planning tool)"}
 LEAGUE_NAMES = ("CARBONITE", "BRONZIUM", "CHROMIUM", "AURODIUM", "KYBER")
 REFRESH_CAPACITY = 5
 REFRESH_REFILL_SECONDS = 300
-VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"
+VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"  # functional refresh-quota cookie; not used for analytics
+ACTIVITY_CONSENT_COOKIE_NAME = "__Host-raid_hub_activity_consent"
+ACTIVITY_VISITOR_COOKIE_NAME = "__Host-raid_hub_activity_visitor"
+ACTIVITY_SESSION_COOKIE_NAME = "__Host-raid_hub_activity_session"
+ACTIVITY_LOG_PATH = DATA_DIR / "security" / "activity.jsonl"
+ACTIVITY_VISITOR_MAX_AGE = 365 * 24 * 60 * 60
+_ACTIVITY_WRITE_LOCK = threading.Lock()
 MAX_JSON_CACHE_BYTES = 160 * 1024 * 1024
 MAX_COMLINK_RESPONSE_BYTES = 64 * 1024 * 1024
 GAMEDATA_CACHE_TTL = 6 * 60 * 60
@@ -1383,6 +1391,149 @@ def _attach_visitor_cookie(response, cookie_value):
     return response
 
 
+def _activity_signed_cookie_value(cookie_name, token):
+    message = f"{cookie_name}:{token}".encode("utf-8")
+    signature = hmac.new(COOKIE_SIGNING_SECRET_BYTES, message, hashlib.sha256).hexdigest()
+    return token + "." + signature
+
+
+def _activity_read_signed_token(cookie_name):
+    value = request.cookies.get(cookie_name, "")
+    if "." not in value:
+        return None
+    token, signature = value.rsplit(".", 1)
+    if len(token) < 32 or len(token) > 160:
+        return None
+    expected = hmac.new(
+        COOKIE_SIGNING_SECRET_BYTES,
+        f"{cookie_name}:{token}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return token if hmac.compare_digest(signature, expected) else None
+
+
+def _activity_context(*, create=False, allow_without_consent=False):
+    """Return pseudonymous visitor/session hashes; never reads or records network addresses."""
+    if not allow_without_consent and request.cookies.get(ACTIVITY_CONSENT_COOKIE_NAME) != "1":
+        return None
+
+    visitor_token = _activity_read_signed_token(ACTIVITY_VISITOR_COOKIE_NAME)
+    session_token = _activity_read_signed_token(ACTIVITY_SESSION_COOKIE_NAME)
+    visitor_cookie = None
+    session_cookie = None
+    new_session = False
+
+    if create and not visitor_token:
+        visitor_token = secrets.token_urlsafe(32)
+        visitor_cookie = _activity_signed_cookie_value(ACTIVITY_VISITOR_COOKIE_NAME, visitor_token)
+        new_session = True
+    if create and not session_token:
+        session_token = secrets.token_urlsafe(32)
+        session_cookie = _activity_signed_cookie_value(ACTIVITY_SESSION_COOKIE_NAME, session_token)
+        new_session = True
+
+    if not visitor_token or not session_token:
+        return None
+
+    return {
+        "visitor_id": hashlib.sha256(visitor_token.encode("utf-8")).hexdigest(),
+        "session_id": hashlib.sha256(session_token.encode("utf-8")).hexdigest(),
+        "visitor_cookie": visitor_cookie,
+        "session_cookie": session_cookie,
+        "new_session": new_session,
+    }
+
+
+def _attach_activity_cookies(response, context):
+    if context:
+        if context.get("visitor_cookie"):
+            response.set_cookie(
+                ACTIVITY_VISITOR_COOKIE_NAME, context["visitor_cookie"],
+                max_age=ACTIVITY_VISITOR_MAX_AGE, httponly=True,
+                secure=COOKIE_SECURE, samesite="Lax", path="/",
+            )
+        if context.get("session_cookie"):
+            # No Max-Age/Expires: this is a browser-session cookie.
+            response.set_cookie(
+                ACTIVITY_SESSION_COOKIE_NAME, context["session_cookie"],
+                httponly=True, secure=COOKIE_SECURE, samesite="Lax", path="/",
+            )
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+def _write_activity_event(context, event, *, ally_code=None, account_name=None, result=None, role=None):
+    """Append one allowlisted JSON event. Failure never interrupts the player's normal request."""
+    if not context:
+        return False
+    if event not in {
+        "site_entry", "account_search", "account_saved", "account_selected", "account_present",
+        "raid_readiness_check", "account_refresh",
+    }:
+        return False
+
+    now = datetime.now(timezone.utc)
+    record = {
+        "schema_version": 1,
+        "event_id": uuid.uuid4().hex,
+        "event": event,
+        "timestamp_utc": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+        "timestamp_unix": now.timestamp(),
+        "visitor_id": context["visitor_id"],
+        "session_id": context["session_id"],
+    }
+    if isinstance(ally_code, str) and re.fullmatch(r"\d{9}", ally_code):
+        record["ally_code"] = ally_code
+    if isinstance(account_name, str) and account_name.strip():
+        record["account_name"] = account_name.strip()[:100]
+    if result in {"success", "not_found", "busy", "upstream_error", "invalid_data"}:
+        record["result"] = result
+    if role in {"main", "alt"}:
+        record["role"] = role
+
+    try:
+        ACTIVITY_LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        line = (json.dumps(record, ensure_ascii=False, separators=(",", ":")) + "\n").encode("utf-8")
+        with _ACTIVITY_WRITE_LOCK:
+            flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(str(ACTIVITY_LOG_PATH), flags, 0o600)
+            try:
+                os.fchmod(fd, 0o600)
+                os.write(fd, line)
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        return True
+    except OSError as exc:
+        print(f"[raid hub] Activity log write failed: {type(exc).__name__}", flush=True)
+        return False
+
+
+def _record_browser_activity(expected_action, event, *, ally_code=None, account_name=None, result=None, role=None):
+    """Record only explicit same-origin UI actions with an opted-in analytics identity."""
+    if request.headers.get("X-RaidHub-Activity") != expected_action:
+        return False
+    context = _activity_context(create=False)
+    if not context:
+        return False
+    return _write_activity_event(
+        context, event, ally_code=ally_code, account_name=account_name,
+        result=result, role=role,
+    )
+
+
+def _known_account_name(code):
+    """Get a previously retrieved Comlink player name without making another upstream request."""
+    cached = _player_cache.get(code)
+    if cached and isinstance(cached[1], dict):
+        return cached[1].get("name")
+    try:
+        saved = _read_account_cache("player", code)
+        return saved.get("name") if isinstance(saved, dict) else None
+    except Exception:
+        return None
+
+
 def _same_origin_mutation():
     """Reject cross-site browser POSTs; Tailscale may forward the public host separately."""
     fetch_site = request.headers.get("Sec-Fetch-Site", "").lower()
@@ -1808,10 +1959,93 @@ def raid_file(name):
     return "Not found", 404
 
 
+@app.route("/api/activity/consent", methods=["POST"])
+def api_activity_consent():
+    """Persist an explicit anonymous-analytics choice; no event is collected on decline."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or type(body.get("enabled")) is not bool:
+        return jsonify(error="Invalid analytics preference."), 400
+
+    enabled = body["enabled"]
+    context = None
+    if enabled:
+        context = _activity_context(create=True, allow_without_consent=True)
+        if context and context.get("new_session"):
+            _write_activity_event(context, "site_entry")
+    response = make_response(jsonify({
+        "enabled": enabled,
+        "new_session": bool(enabled and context and context.get("new_session")),
+    }))
+    response.set_cookie(
+        ACTIVITY_CONSENT_COOKIE_NAME, "1" if enabled else "0",
+        max_age=ACTIVITY_VISITOR_MAX_AGE, httponly=False,
+        secure=COOKIE_SECURE, samesite="Lax", path="/",
+    )
+    if enabled:
+        _attach_activity_cookies(response, context)
+    else:
+        response.delete_cookie(ACTIVITY_VISITOR_COOKIE_NAME, path="/", secure=COOKIE_SECURE, httponly=True, samesite="Lax")
+        response.delete_cookie(ACTIVITY_SESSION_COOKIE_NAME, path="/", secure=COOKIE_SECURE, httponly=True, samesite="Lax")
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.route("/api/activity/session", methods=["POST"])
+def api_activity_session():
+    """Start a new browser session only after analytics consent has already been saved."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    if request.cookies.get(ACTIVITY_CONSENT_COOKIE_NAME) != "1":
+        return jsonify({"enabled": False}), 200, {"Cache-Control": "no-store"}
+    context = _activity_context(create=True)
+    new_session = bool(context and context.get("new_session"))
+    response = make_response(jsonify({"enabled": bool(context), "new_session": new_session}))
+    if new_session:
+        _write_activity_event(context, "site_entry")
+    return _attach_activity_cookies(response, context)
+
+
+@app.route("/api/activity/account", methods=["POST"])
+def api_activity_account():
+    """Record a Main/Alt save or switch; accepts only a validated Ally Code and role."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    if request.headers.get("X-RaidHub-Activity") != "account-use":
+        return jsonify(error="Request rejected."), 403
+    context = _activity_context(create=False)
+    if not context:
+        return jsonify({"recorded": False}), 200, {"Cache-Control": "no-store"}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="Invalid account activity."), 400
+    code = body.get("ally_code")
+    role = body.get("role")
+    action = body.get("action")
+    if not isinstance(code, str) or not re.fullmatch(r"\d{9}", code) or role not in {"main", "alt"} or action not in {"saved", "selected", "present"}:
+        return jsonify(error="Invalid account activity."), 400
+    # A browser may already have this Main/Alt account saved even after the
+    # server-side player cache expires. Preserve the observed Ally Code link;
+    # a later Comlink response can add or update the display name.
+    account_name = _known_account_name(code)
+    event = {"saved": "account_saved", "selected": "account_selected", "present": "account_present"}[action]
+    _write_activity_event(context, event, ally_code=code, account_name=account_name, role=role, result="success")
+    return jsonify({"recorded": True}), 200, {"Cache-Control": "no-store"}
+
+
 @app.route("/api/raid/<code>")
 def api_raid(code):
     if not re.fullmatch(r"\d{9}", code):
         return jsonify(error="Ally code must be 9 digits."), 400
+
+    def record(outcome, profile=None):
+        _record_browser_activity(
+            "readiness-check", "raid_readiness_check", ally_code=code,
+            account_name=(profile.get("name") if isinstance(profile, dict) else _known_account_name(code)),
+            result=outcome, role=request.headers.get("X-RaidHub-Account-Role"),
+        )
+
     supplied_names = request.args.getlist("n")
     if supplied_names and tuple(supplied_names) != RAID_NAMES:
         return jsonify(error="Invalid raid roster request."), 400
@@ -1819,26 +2053,32 @@ def api_raid(code):
     cache_key = (code, tuple(names))
     hit = _raid_cache.get(cache_key)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
+        record("success")
         return jsonify(hit[1])
     variant = hashlib.sha256("\n".join(names).encode("utf-8")).hexdigest()[:16]
     saved = _read_account_cache("raid", code, variant)
     if saved is not None:
         _store_timed_cache(_raid_cache, cache_key, saved)
+        record("success")
         return jsonify(saved)
     if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        record("busy")
         return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
     try:
         try:
             result = build_raid(code, names)
         except requests.exceptions.ConnectionError:
+            record("upstream_error")
             return jsonify(error="The game data service is temporarily unavailable."), 502
         except Exception as e:
+            record("upstream_error")
             print(f"[raid hub] Raid lookup failed: {type(e).__name__}: {e}", flush=True)
             return jsonify(error="Raid lookup failed. Please try again later."), 502
     finally:
         LOOKUP_SLOTS.release()
     _store_timed_cache(_raid_cache, cache_key, result)
     _write_account_cache("raid", code, result, variant)
+    record("success")
     return jsonify(result)
 
 
@@ -1864,32 +2104,48 @@ def api_strategy_assets():
 def api_player(code):
     if not re.fullmatch(r"\d{9}", code):
         return jsonify(error="Ally code must be 9 digits."), 400
+
+    def record(outcome, profile=None):
+        _record_browser_activity(
+            "account-search", "account_search", ally_code=code,
+            account_name=(profile.get("name") if isinstance(profile, dict) else None),
+            result=outcome,
+        )
+
     hit = _player_cache.get(code)
     if hit and time.time() - hit[0] < CACHE_SECONDS:
+        record("success", hit[1])
         return jsonify(hit[1])
     saved = _read_account_cache("player", code)
     if saved is not None:
         _store_timed_cache(_player_cache, code, saved)
+        record("success", saved)
         return jsonify(saved)
     if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        record("busy")
         return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
     try:
         try:
             result = build_player(code)
         except requests.ConnectionError:
+            record("upstream_error")
             return jsonify(error="The game data service is temporarily unavailable."), 502
         except requests.HTTPError as e:
             if e.response is not None and e.response.status_code in (400, 404, 500):
+                record("not_found")
                 return jsonify(error="No player found."), 404
+            record("upstream_error")
             print(f"[raid hub] Player lookup failed: {type(e).__name__}", flush=True)
             return jsonify(error="The player lookup failed. Please try again later."), 502
         except Exception as e:
+            record("upstream_error")
             print(f"[raid hub] Player lookup failed: {type(e).__name__}: {e}", flush=True)
             return jsonify(error="The player lookup failed. Please try again later."), 502
     finally:
         LOOKUP_SLOTS.release()
     _store_timed_cache(_player_cache, code, result)
     _write_account_cache("player", code, result)
+    record("success", result)
     return jsonify(result)
 
 
@@ -1916,6 +2172,13 @@ def api_refresh(code):
     if not isinstance(body, dict) or body.get("names") != list(RAID_NAMES):
         return jsonify(error="Invalid refresh request."), 400
 
+    def record(outcome, profile=None):
+        _record_browser_activity(
+            "account-refresh", "account_refresh", ally_code=code,
+            account_name=(profile.get("name") if isinstance(profile, dict) else _known_account_name(code)),
+            result=outcome, role=request.headers.get("X-RaidHub-Account-Role"),
+        )
+
     visitor_hash, cookie_value = _visitor_identity()
     try:
         quota = _refresh_quota(visitor_hash, consume=True)
@@ -1925,11 +2188,13 @@ def api_refresh(code):
         return _attach_visitor_cookie(response, cookie_value)
 
     if quota["available"] <= 0:
+        record("busy")
         response = make_response(jsonify(error="All refreshes have been used. Wait for the next refresh token.", quota=quota), 429)
         response.headers["Retry-After"] = str(max(1, quota["secondsUntilNext"]))
         return _attach_visitor_cookie(response, cookie_value)
 
     if not LOOKUP_SLOTS.acquire(timeout=0.25):
+        record("busy")
         _refund_refresh(visitor_hash)
         quota = _refresh_quota(visitor_hash)
         response = make_response(jsonify(error="The server is busy. Your refresh token has been returned.", quota=quota), 503)
@@ -1943,9 +2208,11 @@ def api_refresh(code):
         finally:
             LOOKUP_SLOTS.release()
         quota = _refresh_quota(visitor_hash)
+        record("success", player)
         response = make_response(jsonify({"player": player, "raid": raid_result, "quota": quota}))
         return _attach_visitor_cookie(response, cookie_value)
     except requests.HTTPError as e:
+        record("not_found" if e.response is not None and e.response.status_code in (400, 404) else "upstream_error")
         _refund_refresh(visitor_hash)
         status = 404 if e.response is not None and e.response.status_code in (400, 404) else 502
         message = "No player found." if status == 404 else "The game data service is temporarily unavailable."
@@ -1953,6 +2220,7 @@ def api_refresh(code):
         response = make_response(jsonify(error=message, quota=quota), status)
         return _attach_visitor_cookie(response, cookie_value)
     except Exception as e:
+        record("upstream_error")
         _refund_refresh(visitor_hash)
         print(f"[raid hub] Refresh failed: {type(e).__name__}: {e}", flush=True)
         quota = _refresh_quota(visitor_hash)

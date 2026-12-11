@@ -14,7 +14,6 @@ exec gunicorn \
   --timeout 120 \
   --graceful-timeout 30 \
   --worker-tmp-dir /tmp \
-  --access-logfile - \
   --error-logfile - \
   --capture-output \
   --preload \

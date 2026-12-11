@@ -381,6 +381,30 @@ button { font-family: inherit; }
 @media (max-width: 600px) {
   .legal-footer { width: calc(100% - 20px); padding: 0 8px; font-size: 8px; }
 }
+.activity-consent {
+  position: fixed; z-index: 10050; left: 50%; bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%); width: min(680px, calc(100vw - 28px));
+  padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 17px; background: color-mix(in srgb, var(--panel) 94%, #05070d);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 16px 55px rgba(0,0,0,.48); color: var(--text);
+}
+.activity-consent[hidden] { display: none !important; }
+.activity-consent-title { margin: 0 0 6px; font: 700 12px var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.activity-consent-copy { margin: 0; color: var(--muted); font: 500 12px/1.55 var(--font-body); }
+.activity-consent-actions { display: flex; justify-content: flex-end; gap: 9px; flex-wrap: wrap; margin-top: 13px; }
+.activity-consent-actions button { min-height: 36px; padding: 0 14px; border-radius: 10px; cursor: pointer; font: 700 10px var(--font-display); letter-spacing: .08em; }
+.activity-consent-allow { border: 1px solid var(--accent); color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+.activity-consent-decline { border: 1px solid var(--line); color: var(--text); background: var(--field-bg); }
+.activity-consent-status { min-height: 0; margin: 8px 0 0; color: #ff9a9a; font: 500 11px/1.4 var(--font-body); }
+.activity-settings { border: 0; padding: 0; color: inherit; background: none; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; font: inherit; opacity: .8; }
+.activity-settings:hover { opacity: 1; }
+@media (max-width: 600px) {
+  .activity-consent { padding: 13px 14px; }
+  .activity-consent-copy { font-size: 11px; }
+  .activity-consent-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .activity-consent-actions button { padding: 0 8px; font-size: 9px; }
+}
 .box.sub:last-child { margin-bottom: 70px; }
 .strip { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 24px; }
 .raid-btn { flex: none; height: 40px; padding: 0 22px; border: 0; border-radius: var(--fr); cursor: pointer; font: 700 12px var(--font-display); letter-spacing: .18em; color: var(--on-accent); background: linear-gradient(135deg, var(--accent), var(--accent2)); transition: filter .15s, transform .15s, opacity .2s; }
@@ -824,6 +848,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['This website is not affiliated with, endorsed by, or sponsored by Electronic Arts, Capital Games, Lucasfilm Ltd., or Disney.', 'Този сайт не е свързан с, не е одобрен и не е спонсориран от Electronic Arts, Capital Games, Lucasfilm Ltd. или Disney.'],
   ['STAR WARS, STAR WARS: Galaxy of Heroes, and all associated names, characters, images, and trademarks are the property of their respective owners.', 'STAR WARS, STAR WARS: Galaxy of Heroes, както и всички свързани имена, герои, изображения и търговски марки са собственост на съответните им притежатели.'],
   ['All raid information, recommendations, and readiness assessments are provided for informational purposes and may be subject to inaccuracies or changes in the game.', 'Цялата информация за рейда, препоръките и оценките за готовност са предоставени само с информативна цел и може да съдържат неточности или да се променят с актуализации на играта.'],
+  ['Activity logging settings', 'Настройки за логване на активността'],
+  ['Visitor activity logging choice', 'Избор за логване на активността на посетителите'],
+  ['Optional visitor activity logging', 'Незадължително логване на активността на посетителите'],
+  ['With your permission, RaidHub stores a random visitor ID in this browser for up to one year. It links site visits, the Main/Alt Ally Codes already saved in this browser, Ally Code searches, account selections and raid-readiness checks to that visitor ID. Search and readiness records may include the account name returned by Comlink. Records stay on the self-hosted server until the site owner deletes them. No IP addresses or browser fingerprints are collected. This logging is optional and does not affect site use. A separate necessary cookie enforces refresh limits.', 'С ваше разрешение RaidHub съхранява случаен идентификатор на посетителя в този браузър за период до една година. Той свързва посещенията на сайта, Ally Code кодовете на акаунтите Main/Alt, вече запазени в този браузър, търсенията по Ally Code, избора на акаунти и проверките за готовност за рейда с този идентификатор. Записите от търсенията и проверките за готовност може да включват името на акаунта, върнато от Comlink. Записите остават на частния сървър, докато собственикът на сайта не ги изтрие. Не се събират IP адреси или цифрови отпечатъци на браузъра. Това логване е незадължително и не влияе на използването на сайта. Отделна необходима бисквитка се използва за ограниченията при обновяване.'],
+  ['Allow activity logging', 'Разреши логване на активността'],
+  ['Continue without activity logging', 'Продължи без логване на активността'],
+  ["We couldn't save your choice. Please try again.", 'Изборът не можа да бъде запазен. Опитайте отново.'],
 
   // Main profile and navigation
   ['Refresh current account and raid data', 'Обнови текущия акаунт и данните за рейда'],
@@ -1335,7 +1366,17 @@ const template = () => `<div class="box main">
   <p>This website is not affiliated with, endorsed by, or sponsored by Electronic Arts, Capital Games, Lucasfilm Ltd., or Disney.</p>
   <p>STAR WARS, STAR WARS: Galaxy of Heroes, and all associated names, characters, images, and trademarks are the property of their respective owners.</p>
   <p>All raid information, recommendations, and readiness assessments are provided for informational purposes and may be subject to inaccuracies or changes in the game.</p>
-</footer>`;
+  <p><button class="activity-settings" data-ref="activitySettings" type="button">Activity logging settings</button></p>
+</footer>
+<aside class="activity-consent" data-ref="activityConsent" hidden role="region" aria-label="Visitor activity logging choice">
+  <p class="activity-consent-title">Optional visitor activity logging</p>
+  <p class="activity-consent-copy">With your permission, RaidHub stores a random visitor ID in this browser for up to one year. It links site visits, the Main/Alt Ally Codes already saved in this browser, Ally Code searches, account selections and raid-readiness checks to that visitor ID. Search and readiness records may include the account name returned by Comlink. Records stay on the self-hosted server until the site owner deletes them. No IP addresses or browser fingerprints are collected. This logging is optional and does not affect site use. A separate necessary cookie enforces refresh limits.</p>
+  <div class="activity-consent-actions">
+    <button class="activity-consent-decline" data-ref="activityDecline" type="button">Continue without activity logging</button>
+    <button class="activity-consent-allow" data-ref="activityAllow" type="button">Allow activity logging</button>
+  </div>
+  <p class="activity-consent-status" data-ref="activityConsentStatus" aria-live="polite"></p>
+</aside>`;
 
 /* ---------- state ---------- */
 const ACCOUNT_STATE_KEY = 'raid-hub-saved-accounts-v1';
@@ -1435,6 +1476,90 @@ const state = {
   status: { msg: '', kind: '' }
 };
 let refs = {};
+const ACTIVITY_CONSENT_COOKIE = '__Host-raid_hub_activity_consent';
+let activitySessionPromise = null;
+function readBrowserCookie(name) {
+  const prefix = `${name}=`;
+  const item = document.cookie.split(';').map(value => value.trim()).find(value => value.startsWith(prefix));
+  return item ? decodeURIComponent(item.slice(prefix.length)) : null;
+}
+function showActivityConsent() {
+  if (refs.activityConsent) refs.activityConsent.hidden = false;
+  if (refs.activityConsentStatus) refs.activityConsentStatus.textContent = '';
+}
+function hideActivityConsent() {
+  if (refs.activityConsent) refs.activityConsent.hidden = true;
+}
+async function recordKnownSavedAccounts() {
+  const records = ['main', 'alt'].map(role => ({ role, account: state.accounts[role] }))
+    .filter(item => item.account && /^\d{9}$/.test(String(item.account.code || '')));
+  await Promise.all(records.map(({ role, account }) => fetch('/api/activity/account', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', 'X-RaidHub-Activity': 'account-use' },
+    body: JSON.stringify({ ally_code: String(account.code), role, action: 'present' })
+  }).catch(() => null)));
+}
+async function postActivityChoice(enabled) {
+  if (!refs.activityAllow || refs.activityAllow.disabled) return;
+  refs.activityAllow.disabled = true;
+  refs.activityDecline.disabled = true;
+  if (refs.activityConsentStatus) refs.activityConsentStatus.textContent = '';
+  try {
+    const response = await fetch('/api/activity/consent', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ enabled: !!enabled })
+    });
+    if (!response.ok) throw new Error('choice');
+    const body = await response.json().catch(() => ({}));
+    activitySessionPromise = Promise.resolve(!!enabled);
+    hideActivityConsent();
+    if (enabled && body.new_session) await recordKnownSavedAccounts();
+  } catch (_) {
+    if (refs.activityConsentStatus) refs.activityConsentStatus.textContent = "We couldn't save your choice. Please try again.";
+  } finally {
+    refs.activityAllow.disabled = false;
+    refs.activityDecline.disabled = false;
+  }
+}
+function startActivitySession() {
+  if (activitySessionPromise) return activitySessionPromise;
+  if (readBrowserCookie(ACTIVITY_CONSENT_COOKIE) !== '1') {
+    activitySessionPromise = Promise.resolve(false);
+    return activitySessionPromise;
+  }
+  activitySessionPromise = fetch('/api/activity/session', {
+    method: 'POST', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' }, body: '{}'
+  }).then(response => response.ok ? response.json() : null)
+    .then(async body => {
+      const enabled = !!(body && body.enabled);
+      if (enabled && body.new_session) await recordKnownSavedAccounts();
+      return enabled;
+    })
+    .catch(error => { activitySessionPromise = null; console.warn('[Raid Hub] Activity session could not be started:', error); return false; });
+  return activitySessionPromise;
+}
+async function ensureActivitySession() {
+  if (readBrowserCookie(ACTIVITY_CONSENT_COOKIE) !== '1') return false;
+  return await startActivitySession();
+}
+function initActivityTracking() {
+  const choice = readBrowserCookie(ACTIVITY_CONSENT_COOKIE);
+  if (choice === '1') { hideActivityConsent(); startActivitySession(); }
+  else if (choice === '0') hideActivityConsent();
+  else showActivityConsent();
+}
+async function recordAccountUse(code, role, action) {
+  if (readBrowserCookie(ACTIVITY_CONSENT_COOKIE) !== '1' || !(await ensureActivitySession())) return;
+  try {
+    await fetch('/api/activity/account', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-RaidHub-Activity': 'account-use' },
+      body: JSON.stringify({ ally_code: String(code), role, action })
+    });
+  } catch (_) { /* Activity logging must never interrupt account selection. */ }
+}
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtCode = d => `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6,9)}`;
 const shownProfile = () => state.preview || state.accounts[state.active] || null;
@@ -1458,6 +1583,9 @@ function mount() {
   refs.btnMain.addEventListener('click', () => onRole('main'));
   refs.btnAlt.addEventListener('click', () => onRole('alt'));
   refs.refresh.addEventListener('click', refreshActiveAccount);
+  refs.activityAllow.addEventListener('click', () => postActivityChoice(true));
+  refs.activityDecline.addEventListener('click', () => postActivityChoice(false));
+  refs.activitySettings.addEventListener('click', showActivityConsent);
   refs.raidBox.addEventListener('error', event => {
     const img = event.target;
     if (!(img instanceof HTMLImageElement)) return;
@@ -1503,6 +1631,7 @@ function mount() {
   });
   installLanguageObserver();
   applyLanguage();
+  initActivityTracking();
   update();
   loadRefreshQuota();
   window.setInterval(updateRefreshQuotaDisplay, 1000);
@@ -1551,7 +1680,11 @@ async function scan() {
   state.busy = true; setStatus('Scanning...'); update();
   let hit = null, problem = '';
   try {
-    const res = await fetch(`/api/player/${code}`);
+    await ensureActivitySession();
+    const res = await fetch(`/api/player/${code}`, {
+      credentials: 'same-origin',
+      headers: { 'X-RaidHub-Activity': 'account-search' }
+    });
     if (res.ok) hit = await res.json();
     else if (res.status !== 404) problem = (await res.json().catch(() => ({}))).error || `Server error (${res.status}).`;
   } catch (e) { problem = 'Could not reach the server. Is app.py running?'; }
@@ -1573,11 +1706,13 @@ function onRole(role) {
     state.accounts[role] = normaliseSavedAccount(p); state.active = role; state.preview = null;
     state.code = ''; refs.code.value = '';
     saveAccountState();
+    void recordAccountUse(p.code, role, 'saved');
     setStatus(`${cap(role)} account set: ${p.name}`, 'ok');
     refs.code.focus();
   } else if (acc && state.active !== role) {
     state.active = role;
     saveAccountState();
+    void recordAccountUse(acc.code, role, 'selected');
     setStatus(`Switched to ${cap(role)}: ${acc.name}`, 'ok');
   } else return;
   update();
@@ -1595,10 +1730,11 @@ async function refreshActiveAccount() {
   renderRoles();
   let quotaUpdated = false;
   try {
+    await ensureActivitySession();
     const response = await fetch(`/api/refresh/${code}`, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-RaidHub-Activity': 'account-refresh', 'X-RaidHub-Account-Role': role },
       body: JSON.stringify({ names: RAID_NAMES })
     });
     const body = await response.json().catch(() => ({}));
@@ -3648,7 +3784,11 @@ async function loadRaid(code) {
   try {
     // The server owns the canonical raid roster; no roster query parameters
     // are needed (and sending them only bloats the request URL).
-    const res = await fetch(`/api/raid/${code}`);
+    await ensureActivitySession();
+    const res = await fetch(`/api/raid/${code}`, {
+      credentials: 'same-origin',
+      headers: { 'X-RaidHub-Activity': 'readiness-check', 'X-RaidHub-Account-Role': state.active }
+    });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(body.error || `Server error (${res.status}).`);
     raid.data = body; raid.failed = null;
