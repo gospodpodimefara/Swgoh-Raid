@@ -973,6 +973,21 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Everyone else:', 'Всички останали:'],
   ['Important Modifiers', 'Важни модификатори'],
 
+  // New Republic: Mando strategy. Character names, role names and effect names remain English.
+  [' should be the main target whenever it has Detonation stacks. Ignore everything else while it has stacks. Defeating it twice wins most battles. Sometimes, ', ' трябва да бъде основната цел, когато има Detonation stacks. Игнорирай всичко останало, докато има stacks. В повечето случаи победата идва след второто му унищожаване. Понякога '],
+  [' and ', ' и '],
+  [' may need extra damage.', ' може да се нуждаят от допълнителни щети.'],
+  [' to all enemies. This allows Healers and Supports to apply ', ' върху всички противници. Това позволява на Healers и Supports да наложат '],
+  [' onto ', ' върху '],
+  [' After ', ' След '],
+  [' While ', ' Докато '],
+  [' has Detonation stacks, focus it. Each ability calls a mass assist and applies 6 ', ' има Detonation stacks, фокусирай се върху него. Всяка способност извиква масова асистенция и налага 6 '],
+  [' onto it, rapidly draining the stacks.', ' върху него, като бързо изчерпва stacks.'],
+  [' is defeated for the first time, focus ', ' бъде унищожено за първи път, насочи се към '],
+  [' until ', ' докато '],
+  [' returns with Detonation stacks. Then switch back to ', ' се появи отново с Detonation stacks. След това отново се насочи към '],
+  ['; the Healer and Support mass assists should finish it quickly.', '; масовите асистенции от Healers и Supports би трябвало бързо да го довършат.'],
+
   // Rebel team strategy copy. These are deliberately phrase-specific because
   // icon badges split the sentences into separate text nodes. Game names and
   // effect/ability labels remain English inside their own data-i18n-ignore spans.
@@ -1776,7 +1791,7 @@ const altDisplayName = a => a.temporaryFallback
     : a.name;
 const soloDisplayName = s => s.name === 'Zuckuss' ? 'Zuckuss + friends' : s.name;
 const soloTitle = s => `Solo ${soloDisplayName(s)} (TIER 0 ONLY)`;
-const shownOf = (cap, eff) => (eff === 'low' && cap > 0) ? cap - 1 : cap;
+const shownOf = (cap, eff, teamId = '') => teamId === 'glnr' ? cap : ((eff === 'low' && cap > 0) ? cap - 1 : cap);
 function altEval(a, units, ctx) {
   ctx = ctx || {};
   const U = n => units[n] || { name: n, owned: false };
@@ -1865,7 +1880,7 @@ function altContext(id, units, eff, plan) {
     e.blocked = e.real.some(n => usedElsewhere.has(keyOf(units, n)));
     return e;
   });
-  const pts = evs.map((e, i) => altAvail(list[i], e) && !e.blocked ? ptsOf(shownOf(e.cap, eff)) : 0);
+  const pts = evs.map((e, i) => altAvail(list[i], e) && !e.blocked ? ptsOf(shownOf(e.cap, eff, id)) : 0);
   let auto;
   if (!r && solos.length) auto = 'solo';
   else if (r && r.compName) {
@@ -1904,9 +1919,9 @@ function miniCard(m, units, def) {
 }
 function altRowHTML(def, a, e, i, on, eff, units, ctx) {
   const av = altAvail(a, e) && !e.blocked, best = ctx.bestIdx === i;
-  const pts = av ? ptsOf(shownOf(e.cap, eff)) : 0;
+  const pts = av ? ptsOf(shownOf(e.cap, eff, def.id)) : 0;
   const suboptimal = on && pts < ctx.mx, recommended = best && !on && !a.temporaryFallback;
-  const chip = e.blocked ? ['bad', 'Unavailable · used elsewhere'] : !av ? ['bad', 'Unavailable · 0 pts'] : [pts < ctx.mx ? 'bad' : '', `Tier ${shownOf(e.cap, eff)} · ${fmtNum(pts)}`];
+  const chip = e.blocked ? ['bad', 'Unavailable · used elsewhere'] : !av ? ['bad', 'Unavailable · 0 pts'] : [pts < ctx.mx ? 'bad' : '', `Tier ${shownOf(e.cap, eff, def.id)} · ${fmtNum(pts)}`];
   const label = altDisplayName(a);
   const position = a.temporaryFallback ? 'FALLBACK' : `${ORD[i] || (i + 1) + 'th'}${best ? ' · BEST' : ''}`;
   return `<div class="ar${av ? ' avail' : ''}${best && !a.temporaryFallback ? ' best' : ''}${a.temporaryFallback ? ' temporary-fallback' : ''}${on ? ' on' : ''}${suboptimal ? ' suboptimal' : ''}${recommended ? ' recommended' : ''}" data-pick="${i}" role="button" tabindex="0" aria-label="${esc(label)}${av ? '' : ', unavailable, zero points'}" title="${esc(label)}">
@@ -2146,6 +2161,7 @@ const CARSON_KILL_ORDER = ['arm1', 'head1', 'arm3', 'arm4', 'head2', 'arm2'];
 const REBEL_CASSIAN_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm1', 'arm4', 'head', 'core', 'arm2'];
 const REBEL_BOTH_LUKES_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
+const MANDO_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -2162,7 +2178,7 @@ function strategySelectedTeamInfo(units, eff, plan) {
       const evaluation = ctx.evs[selected];
       return {
         members: [...new Set(evaluation.members.filter(n => typeof n === 'string'))],
-        tier: shownOf(evaluation.cap, eff),
+        tier: shownOf(evaluation.cap, eff, id),
         compName: ctx.list[selected] && ctx.list[selected].name || '',
         compIndex: selected,
         entry: null
@@ -2201,7 +2217,7 @@ function strategySelectedTeamInfo(units, eff, plan) {
     const evaluation = ctx.evs[selected];
     return {
       members: [...new Set(evaluation.members.filter(n => typeof n === 'string'))],
-      tier: shownOf(evaluation.cap, eff),
+      tier: shownOf(evaluation.cap, eff, id),
       compName: ctx.list[selected] && ctx.list[selected].name || '',
       compIndex: selected,
       entry: null
@@ -2220,6 +2236,9 @@ function strategyCarsonVariant(units, eff, plan) {
   const ctx = altContext('carson', units, eff, plan);
   const selected = pickedSel('carson', ctx);
   return typeof selected === 'number' ? selected : -1;
+}
+function strategyMandoVariant() {
+  return strategy.teamId === 'glnr' && !strategy.soloName;
 }
 function strategyRebelsVariant(units, eff, plan) {
   if (strategy.teamId !== 'rebels' || strategy.soloName) return '';
@@ -2434,6 +2453,26 @@ function strategyGuidePanelsHTML(assets, variant) {
   return setup + opening + everyTurn;
 }
 
+function strategyMandoGuidePanelsHTML(assets) {
+  const mandoSpecial1 = strategyAbilityBadge(assets, 'The Mandalorian and Grogu', 'The Old Protect the Young', 'Special 1', 'SP1');
+  const onTheRun = strategyEffectBadge(assets, 'On the Run', 'DEB', 'debuff');
+  const expose = strategyEffectBadge(assets, 'Expose', 'DEB', 'debuff');
+  const targetMap = strategyTargetIconsForOrder(MANDO_KILL_ORDER);
+  const core = strategyTargetBadge('Core', 'core', targetMap);
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetMap);
+  const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetMap);
+
+  const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><p class="sg-copy">${core} should be the main target whenever it has Detonation stacks. Ignore everything else while it has stacks. Defeating it twice wins most battles. Sometimes, ${arm3} and ${arm4} may need extra damage.</p></section>`;
+  const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Mando:</strong> Use ${mandoSpecial1} to apply ${onTheRun} to all enemies. This allows Healers and Supports to apply ${expose} onto ${core}.</div></div>
+  </div></section>`;
+  const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
+    <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Healers &amp; Supports:</strong> While ${core} has Detonation stacks, focus it. Each ability calls a mass assist and applies 6 ${expose} onto it, rapidly draining the stacks.</div></li>
+    <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above. After ${core} is defeated for the first time, focus ${arm3} and ${arm4} until ${core} returns with Detonation stacks. Then switch back to ${core}; the Healer and Support mass assists should finish it quickly.</div></li>
+  </ul></section>`;
+  return setup + opening + everyTurn;
+}
+
 function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
   // Inline target icons must match the kill-order numbering for the selected Rebel lineup,
   // not the fixed numbering used by the New Republic: Carson guide.
@@ -2595,18 +2634,22 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
   if (!tierBlocks.length) return '';
   return `<section class="sg-panel sg-wide sg-important-modifiers"><h3 class="sg-heading">Important Modifiers</h3>${tierBlocks.join('')}</section>`;
 }
-function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant) {
-  const guide = carsonVariant >= 0 && carsonVariant <= 2
-    ? strategyGuidePanelsHTML(assets, carsonVariant)
-    : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
-  const rebelTargetIconMap = rebelVariant
-    ? strategyTargetIconsForOrder(
-        rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
-        : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
-        : REBEL_LUKE_KILL_ORDER
-      )
-    : null;
-  const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, rebelTargetIconMap);
+function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant) {
+  const guide = mandoVariant
+    ? strategyMandoGuidePanelsHTML(assets)
+    : carsonVariant >= 0 && carsonVariant <= 2
+      ? strategyGuidePanelsHTML(assets, carsonVariant)
+      : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
+  const strategyTargetIconMap = mandoVariant
+    ? strategyTargetIconsForOrder(MANDO_KILL_ORDER)
+    : rebelVariant
+      ? strategyTargetIconsForOrder(
+          rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+          : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
+          : REBEL_LUKE_KILL_ORDER
+        )
+      : null;
+  const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, strategyTargetIconMap);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
   return `<div class="strategy-content strategy-guide" aria-label="Strategy content"><div class="sg-grid">${guide}${modifiers}</div></div>`;
 }
@@ -2633,8 +2676,9 @@ function strategyHTML(units, eff, plan) {
   const teamInfo = strategySelectedTeamInfo(units, eff, plan);
   const carsonVariant = strategyCarsonVariant(units, eff, plan);
   const rebelVariant = strategyRebelsVariant(units, eff, plan);
+  const mandoVariant = strategyMandoVariant();
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
-  const killOrder = carsonSelected ? CARSON_KILL_ORDER
+  const killOrder = mandoVariant ? MANDO_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
     : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
     : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
     : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
@@ -2657,7 +2701,7 @@ function strategyHTML(units, eff, plan) {
             <div class="strategy-selected-actions"><button type="button" class="strategy-alt-toggle" data-strategy-alt-toggle aria-expanded="${strategy.altOpen ? 'true' : 'false'}">Alternative Teams</button></div>
             <button type="button" class="strategy-close" data-strategy-close aria-label="Close strategy">×</button>
           </div>
-          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant)}
+          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant, mandoVariant)}
         </div>
       </section>
       ${showPicker ? `<aside class="strategy-picker" aria-label="Choose an alternative team"><div class="strategy-picker-head"><span>CHOOSE A TEAM</span><button type="button" class="strategy-picker-back" data-strategy-alt-close>Back</button></div><div class="strategy-factions">${factions}</div></aside>` : ''}
@@ -2910,7 +2954,7 @@ function bestReadyTeamTier(id, units, eff) {
    SOLOS: Tier 0 only. A single Gear 13+ unit counts as a whole team (Zuckuss also needs 4 spare units).
    The planner compares every valid five-attempt combination; a split is kept only when it raises the total score. */
 const TEAMS_NEEDED = 5;
-const shownTier = (r, eff) => (eff === 'low' && r.tier > 0) ? r.tier - 1 : r.tier;   /* Low effort: every team plays one tier below its best */
+const shownTier = (r, eff, teamId = '') => teamId === 'glnr' ? r.tier : ((eff === 'low' && r.tier > 0) ? r.tier - 1 : r.tier);   /* Low effort: other teams play one tier below their best; Mando always plays his best tier. */
 const THREE_MAN = {
   sith: { core: ['Darth Jar Jar', 'The Ronin', 'Yoda (Dark Side Vision)'], note: '' },
 };
@@ -2929,7 +2973,7 @@ function planRaid(units, eff) {
   const mandoTier = bestReadyTeamTier('glnr', units, eff);
   const carsonTier = bestReadyTeamTier('carson', units, eff);
   const mandoReady = mandoTier >= 0;
-  const mandoShown = mandoReady ? shownTier({ tier: mandoTier }, eff) : -1;
+  const mandoShown = mandoReady ? mandoTier : -1;
   const carsonShown = carsonTier >= 0 ? shownTier({ tier: carsonTier }, eff) : -1;
   const mandoReplacesCarson = eff === 'low' && mandoReady && ptsOf(mandoShown) > ptsOf(carsonShown);
   const defs = RAID_TEAMS.map((d, i) => {
@@ -2957,7 +3001,7 @@ function planRaid(units, eff) {
     const candidates = [];
     const push = (ev, tier, compName, note, three) => {
       if (tier < 0) return;
-      candidates.push({ t, ev, tier, shown: shownTier({ tier }, eff), compName: compName || '', compNote: note || '', three: three || null, removed: [...excluded] });
+      candidates.push({ t, ev, tier, shown: shownTier({ tier }, eff, t.id), compName: compName || '', compNote: note || '', three: three || null, removed: [...excluded] });
     };
 
     const generic = evalTeam(d, units);
@@ -3330,7 +3374,7 @@ function altAdviceHTML(a, e, av, eff, def) {
 function altTeamHTML(r, units, eff, av) {
   const def = r.t.def, a = av.ctx.list[av.i], e = av.ctx.evs[av.i], U = e.U;
   const unavailable = e.cap < 0 || e.blocked || e.low;
-  const shown = unavailable ? -1 : shownOf(e.cap, eff), info = unavailable ? { mult: 0, pts: 0 } : (TIER_INFO[Math.max(0, shown)] || { mult: 0, pts: 0 });
+  const shown = unavailable ? -1 : shownOf(e.cap, eff, def.id), info = unavailable ? { mult: 0, pts: 0 } : (TIER_INFO[Math.max(0, shown)] || { mult: 0, pts: 0 });
   const members = e.members.map(m => {
     if (typeof m !== 'string') {
       return `<div class="m locked" title="${esc(m.any)}: unavailable"><div style="position:relative"><div class="card"><div class="pt">?</div></div></div><div class="mn">${esc(m.any)}</div><div class="ms s-bad">Unavailable</div></div>`;
