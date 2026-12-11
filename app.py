@@ -70,7 +70,6 @@ LEAGUE_NAMES = ("CARBONITE", "BRONZIUM", "CHROMIUM", "AURODIUM", "KYBER")
 REFRESH_CAPACITY = 5
 REFRESH_REFILL_SECONDS = 300
 VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"  # functional refresh-quota cookie; not used for analytics
-ACTIVITY_CONSENT_COOKIE_NAME = "__Host-raid_hub_activity_consent"
 ACTIVITY_VISITOR_COOKIE_NAME = "__Host-raid_hub_activity_visitor"
 ACTIVITY_SESSION_COOKIE_NAME = "__Host-raid_hub_activity_session"
 ACTIVITY_LOG_PATH = DATA_DIR / "security" / "activity.jsonl"
@@ -1412,11 +1411,8 @@ def _activity_read_signed_token(cookie_name):
     return token if hmac.compare_digest(signature, expected) else None
 
 
-def _activity_context(*, create=False, allow_without_consent=False):
+def _activity_context(*, create=False):
     """Return pseudonymous visitor/session hashes; never reads or records network addresses."""
-    if not allow_without_consent and request.cookies.get(ACTIVITY_CONSENT_COOKIE_NAME) != "1":
-        return None
-
     visitor_token = _activity_read_signed_token(ACTIVITY_VISITOR_COOKIE_NAME)
     session_token = _activity_read_signed_token(ACTIVITY_SESSION_COOKIE_NAME)
     visitor_cookie = None
@@ -1510,7 +1506,7 @@ def _write_activity_event(context, event, *, ally_code=None, account_name=None, 
 
 
 def _record_browser_activity(expected_action, event, *, ally_code=None, account_name=None, result=None, role=None):
-    """Record only explicit same-origin UI actions with an opted-in analytics identity."""
+    """Record explicit same-origin UI actions for the pseudonymous browser identity."""
     if request.headers.get("X-RaidHub-Activity") != expected_action:
         return False
     context = _activity_context(create=False)
@@ -1959,51 +1955,20 @@ def raid_file(name):
     return "Not found", 404
 
 
-@app.route("/api/activity/consent", methods=["POST"])
-def api_activity_consent():
-    """Persist an explicit anonymous-analytics choice; no event is collected on decline."""
-    if not _same_origin_mutation():
-        return jsonify(error="Request rejected."), 403
-    body = request.get_json(silent=True)
-    if not isinstance(body, dict) or type(body.get("enabled")) is not bool:
-        return jsonify(error="Invalid analytics preference."), 400
-
-    enabled = body["enabled"]
-    context = None
-    if enabled:
-        context = _activity_context(create=True, allow_without_consent=True)
-        if context and context.get("new_session"):
-            _write_activity_event(context, "site_entry")
-    response = make_response(jsonify({
-        "enabled": enabled,
-        "new_session": bool(enabled and context and context.get("new_session")),
-    }))
-    response.set_cookie(
-        ACTIVITY_CONSENT_COOKIE_NAME, "1" if enabled else "0",
-        max_age=ACTIVITY_VISITOR_MAX_AGE, httponly=False,
-        secure=COOKIE_SECURE, samesite="Lax", path="/",
-    )
-    if enabled:
-        _attach_activity_cookies(response, context)
-    else:
-        response.delete_cookie(ACTIVITY_VISITOR_COOKIE_NAME, path="/", secure=COOKIE_SECURE, httponly=True, samesite="Lax")
-        response.delete_cookie(ACTIVITY_SESSION_COOKIE_NAME, path="/", secure=COOKIE_SECURE, httponly=True, samesite="Lax")
-        response.headers["Cache-Control"] = "no-store"
-    return response
-
-
 @app.route("/api/activity/session", methods=["POST"])
 def api_activity_session():
-    """Start a new browser session only after analytics consent has already been saved."""
+    """Create or resume a pseudonymous browser/session identity and record a new site entry."""
     if not _same_origin_mutation():
         return jsonify(error="Request rejected."), 403
-    if request.cookies.get(ACTIVITY_CONSENT_COOKIE_NAME) != "1":
-        return jsonify({"enabled": False}), 200, {"Cache-Control": "no-store"}
     context = _activity_context(create=True)
     new_session = bool(context and context.get("new_session"))
     response = make_response(jsonify({"enabled": bool(context), "new_session": new_session}))
     if new_session:
         _write_activity_event(context, "site_entry")
+    response.delete_cookie(
+        "__Host-raid_hub_activity_consent", path="/", secure=COOKIE_SECURE,
+        httponly=False, samesite="Lax",
+    )
     return _attach_activity_cookies(response, context)
 
 
