@@ -2646,17 +2646,42 @@ function strategyAbilityBadgeById(assets, unitName, abilityId, slot, fallback, v
 function strategyAbilityBadgeByType(assets, unitName, abilityType, ordinal, slot, fallback) {
   const unitAbilities = assets && assets.units && assets.units[unitName] ? assets.units[unitName].abilities || [] : [];
   const wanted = strategyKey(abilityType);
-  const typed = unitAbilities.filter(ability => {
-    const types = [ability.skillType, ...(Array.isArray(ability.skillTypes) ? ability.skillTypes : [])]
-      .filter(Boolean).map(strategyKey);
-    return types.some(type => type === wanted || type.includes(wanted));
-  });
+  const getTypes = ability => [ability.skillType, ...(Array.isArray(ability.skillTypes) ? ability.skillTypes : [])]
+    .filter(value => value !== null && value !== undefined && value !== '')
+    .map(strategyKey);
+
+  // SWGOH gamedata stores skillType as a numeric enum, not the strings
+  // "basic" / "special". Basics were already tagged from basicAttackRef,
+  // which is why they appeared while every Special icon was missing.
+  // Ability IDs retain their semantic type and slot (specialability_*01/02),
+  // so use that authoritative ID as a fallback when the enum is numeric.
+  const typeMatches = ability => {
+    const types = getTypes(ability);
+    if (types.some(type => type === wanted || type.includes(wanted))) return true;
+    const id = strategyKey(ability.id);
+    if (wanted === 'special') return id.startsWith('specialability');
+    if (wanted === 'basic') return id.startsWith('basicability');
+    return false;
+  };
+  const typed = unitAbilities.filter(typeMatches);
+  const idOrdinal = ability => {
+    const id = strategyKey(ability.id);
+    const match = id.match(/(?:specialability|basicability)[a-z0-9]*?(\d+)$/);
+    return match ? Number(match[1]) : null;
+  };
   const exact = typed.find(ability => {
-    const types = [ability.skillType, ...(Array.isArray(ability.skillTypes) ? ability.skillTypes : [])]
-      .filter(Boolean).map(strategyKey);
-    return types.includes(`${wanted}${ordinal}`);
+    const types = getTypes(ability);
+    if (types.includes(`${wanted}${ordinal}`)) return true;
+    return idOrdinal(ability) === Number(ordinal);
   });
-  const ability = exact || typed[Math.max(0, Number(ordinal) - 1)] || null;
+  const ordered = typed.slice().sort((a, b) => {
+    const aOrder = idOrdinal(a), bOrder = idOrdinal(b);
+    if (aOrder === null && bOrder === null) return 0;
+    if (aOrder === null) return 1;
+    if (bOrder === null) return -1;
+    return aOrder - bOrder;
+  });
+  const ability = exact || ordered[Math.max(0, Number(ordinal) - 1)] || null;
   return `<span class="sg-ability">${strategyIconFrame(ability, `${unitName}: ${slot}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
 }
 
