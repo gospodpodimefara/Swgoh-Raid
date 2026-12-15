@@ -8,6 +8,7 @@ is deliberately not exposed. Production runs under Gunicorn in a restricted
 container; Comlink is reachable only over the private Docker network.
 """
 import difflib
+import base64
 import hashlib
 import hmac
 import ipaddress
@@ -38,6 +39,7 @@ GAME_ICON_CACHE_DIR = DATA_DIR / "cache" / "icons"
 GAME_ICON_CACHE_MANIFEST = DATA_DIR / "cache" / "game_icon_failures.json"
 GAMEDATA_CACHE_DIR = DATA_DIR / "cache" / "gamedata"
 ACCOUNT_DATA_CACHE_DIR = DATA_DIR / "accounts"
+GUILD_MEMBER_CACHE_DIR = DATA_DIR / "cache" / "guild_rosters"
 REFRESH_QUOTA_DB = DATA_DIR / "security" / "refresh_quota.sqlite3"
 
 COMLINK = os.environ.get("COMLINK_URL", "http://comlink:3000").rstrip("/")
@@ -68,6 +70,9 @@ LANG_FILE = "Loc_ENG_US.txt"  # localization language used for titles
 UA = {"User-Agent": "SWGOH-Raid-Hub/1.0 (+self-hosted guild planning tool)"}
 LEAGUE_NAMES = ("CARBONITE", "BRONZIUM", "CHROMIUM", "AURODIUM", "KYBER")
 REFRESH_CAPACITY = 5
+AUTHORIZED_GUILD_CODES = ("197845449", "558159163")
+GUILD_ROSTER_CACHE_TTL = 20 * 60
+GUILD_TOKEN_TTL = 30 * 60
 REFRESH_REFILL_SECONDS = 300
 VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"  # functional refresh-quota cookie; not used for analytics
 ACTIVITY_VISITOR_COOKIE_NAME = "__Host-raid_hub_activity_visitor"
@@ -118,7 +123,7 @@ _loc = {"version": None, "table": {}}
 def _ensure_data_directories():
     for directory in (
         GAME_ICON_CACHE_DIR, GAMEDATA_CACHE_DIR, ACCOUNT_DATA_CACHE_DIR,
-        REFRESH_QUOTA_DB.parent,
+        GUILD_MEMBER_CACHE_DIR, REFRESH_QUOTA_DB.parent,
     ):
         directory.mkdir(parents=True, exist_ok=True)
 
@@ -264,6 +269,10 @@ def comlink(path, body):
 
 def get_player_raw(code):
     return comlink("/player", {"payload": {"allyCode": code}, "enums": False})
+
+
+def get_player_raw_by_id(player_id):
+    return comlink("/player", {"payload": {"playerId": player_id}, "enums": False})
 
 
 def get_arena_raw(code):
@@ -1847,44 +1856,157 @@ def build_strategy_assets():
     return result
 
 
-def build_raid(code, names):
-    raw = get_player_raw(code)
-    ztable = get_zeta_table()
+def build_raid_from_raw(raw, names, *, include_assets=True, include_zeta=True):
+    """Build the canonical raid-unit map from an already-fetched Comlink player response."""
+    ztable = get_zeta_table() if include_zeta else None
     utable = get_unit_table() or {}
     roster = {}
-    for u in raw.get("rosterUnit") or []:
-        base = str(u.get("definitionId", "")).split(":")[0]
-        rel = (u.get("relic") or {}).get("currentTier") or 0
+    for unit in raw.get("rosterUnit") or []:
+        base = str(unit.get("definitionId", "")).split(":")[0]
+        rel = (unit.get("relic") or {}).get("currentTier") or 0
         roster[base] = {
-            "stars": u.get("currentRarity") or 0,
-            "level": u.get("currentLevel") or 0,
-            "gear": u.get("currentTier") or 0,
-            "relic": rel - 2 if rel >= 2 else 0,     # comlink: relic tier 2 = R0, 3 = R1 ...
-            "zetas": count_zetas(u, ztable) if ztable else {"have": 0, "total": 0},
+            "stars": unit.get("currentRarity") or 0,
+            "level": unit.get("currentLevel") or 0,
+            "gear": unit.get("currentTier") or 0,
+            "relic": rel - 2 if rel >= 2 else 0,  # Comlink: relic tier 2 = R0, 3 = R1 ...
+            "zetas": count_zetas(unit, ztable) if ztable else {"have": 0, "total": 0},
         }
-    idx = unit_name_index()
+    index = unit_name_index()
     units, unmatched = {}, []
     for name in names:
         key = norm_name(name)
-        ids = idx.get(key)
+        ids = index.get(key)
         if not ids:
-            close = difflib.get_close_matches(key, list(idx), n=1, cutoff=0.88)
-            ids = idx.get(close[0]) if close else None
+            close = difflib.get_close_matches(key, list(index), n=1, cutoff=0.88)
+            ids = index.get(close[0]) if close else None
         if not ids:
             unmatched.append(name)
-            units[name] = {"name": name, "owned": False, "stars": 0, "gear": 0, "relic": 0, "icons": []}
+            units[name] = {"name": name, "owned": False, "stars": 0, "level": 0, "gear": 0, "relic": 0, "icons": [], "zetas": {"have": 0, "total": 0}}
             continue
-        # several ids can share a name (e.g. a PvE-only twin): prefer the one the player owns, then a real player unit
-        base = next((i for i in ids if i in roster), None) or next((i for i in ids if i in utable), ids[0])
-        r = roster.get(base)
+        # Several IDs can share a name: prefer an owned unit, then a canonical player unit.
+        base = next((unit_id for unit_id in ids if unit_id in roster), None) or next((unit_id for unit_id in ids if unit_id in utable), ids[0])
+        owned = roster.get(base)
+        unit_meta = utable.get(base, {})
         units[name] = {
-            "name": name, "baseId": base, "owned": r is not None,
-            "stars": r["stars"] if r else 0, "level": r["level"] if r else 0, "gear": r["gear"] if r else 0, "relic": r["relic"] if r else 0,
-            "icons": unit_urls(base, utable.get(base, {}).get("thumb")),
-            "zetas": r["zetas"] if r else {"have": 0, "total": 0},
-            "side": utable.get(base, {}).get("side"),
+            "name": name, "baseId": base, "owned": owned is not None,
+            "stars": owned["stars"] if owned else 0,
+            "level": owned["level"] if owned else 0,
+            "gear": owned["gear"] if owned else 0,
+            "relic": owned["relic"] if owned else 0,
+            "icons": unit_urls(base, unit_meta.get("thumb")) if include_assets else [],
+            "zetas": owned["zetas"] if owned else {"have": 0, "total": 0},
+            "side": unit_meta.get("side"),
         }
     return {"units": units, "unmatched": unmatched, "zetaData": ztable is not None}
+
+
+def build_raid(code, names):
+    return build_raid_from_raw(get_player_raw(code), names, include_assets=True, include_zeta=True)
+
+
+# ---------------------------------------------------------------- restricted guild readiness
+_GUILD_ROSTER_LOCK = threading.Lock()
+
+
+def _b64url(data):
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def _guild_roster_token(guild_id, member_ids):
+    payload = {
+        "guild_id": str(guild_id),
+        "member_ids": [str(value) for value in member_ids],
+        "exp": int(time.time()) + GUILD_TOKEN_TTL,
+    }
+    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    encoded = _b64url(raw)
+    signature = hmac.new(COOKIE_SIGNING_SECRET_BYTES, encoded.encode("ascii"), hashlib.sha256).digest()
+    return encoded + "." + _b64url(signature)
+
+
+def _verify_guild_roster_token(token):
+    if not isinstance(token, str) or len(token) > 16000 or token.count(".") != 1:
+        return None
+    encoded, signature = token.split(".", 1)
+    expected = _b64url(hmac.new(COOKIE_SIGNING_SECRET_BYTES, encoded.encode("ascii"), hashlib.sha256).digest())
+    if not hmac.compare_digest(signature, expected):
+        return None
+    try:
+        raw = base64.urlsafe_b64decode(encoded + "=" * (-len(encoded) % 4))
+        payload = json.loads(raw)
+    except (ValueError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict) or int(payload.get("exp") or 0) < int(time.time()):
+        return None
+    guild_id = str(payload.get("guild_id") or "")
+    member_ids = payload.get("member_ids")
+    if not guild_id or not isinstance(member_ids, list) or not 1 <= len(member_ids) <= 50:
+        return None
+    if any(not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", value) for value in member_ids):
+        return None
+    return {"guild_id": guild_id, "member_ids": member_ids, "exp": int(payload["exp"])}
+
+
+def _player_id(raw):
+    value = raw.get("playerId") if isinstance(raw, dict) else None
+    return str(value) if value is not None else ""
+
+
+def _guild_member_rows(guild):
+    """Normalize Comlink's compact member-ID list and detailed member objects."""
+    rows = guild.get("member") if isinstance(guild, dict) else None
+    if not isinstance(rows, list):
+        rows = guild.get("members") if isinstance(guild, dict) else None
+    normalized = []
+    if not isinstance(rows, list):
+        return normalized
+    for row in rows:
+        if isinstance(row, dict):
+            normalized.append(row)
+        elif isinstance(row, (str, int)):
+            player_id = str(row)
+            if player_id:
+                normalized.append({"playerId": player_id})
+    return normalized
+
+
+def _guild_payload(response):
+    if not isinstance(response, dict):
+        return {}
+    nested = response.get("guild")
+    return nested if isinstance(nested, dict) else response
+
+
+def _guild_roster_cache_path(guild_id, player_id):
+    digest = hashlib.sha256((str(guild_id) + ":" + str(player_id)).encode("utf-8")).hexdigest()
+    return GUILD_MEMBER_CACHE_DIR / (digest + ".json")
+
+
+def _read_guild_roster_cache(guild_id, player_id):
+    path = _guild_roster_cache_path(guild_id, player_id)
+    try:
+        if time.time() - path.stat().st_mtime > GUILD_ROSTER_CACHE_TTL:
+            return None
+        if path.stat().st_size > 12 * 1024 * 1024:
+            return None
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if value.get("guild_id") == str(guild_id) and isinstance(value.get("payload"), dict):
+            return value["payload"]
+    except (OSError, ValueError, AttributeError):
+        return None
+    return None
+
+
+def _write_guild_roster_cache(guild_id, player_id, payload):
+    GUILD_MEMBER_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path = _guild_roster_cache_path(guild_id, player_id)
+    content = json.dumps({"guild_id": str(guild_id), "payload": payload}, separators=(",", ":")).encode("utf-8")
+    if len(content) <= 12 * 1024 * 1024:
+        _atomic_write(path, content)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
 
 
 # ---------------------------------------------------------------- routes and response hardening
@@ -1952,6 +2074,9 @@ def raid_file(name):
         return send_from_directory(str(RAID_ASSETS_DIR / match.group(1)), match.group(2), max_age=86400)
     if name == "strategy/important_modifiers.json":
         return send_from_directory(str(RAID_ASSETS_DIR / "strategy"), "important_modifiers.json", max_age=300)
+    # Only the seven explicitly named crate images are public; the rest of /data/assets stays private.
+    if re.fullmatch(r"crates/crate_[1-7]\.png", name):
+        return send_from_directory(str(RAID_ASSETS_DIR / "crates"), name.rsplit("/", 1)[-1], max_age=86400)
     return "Not found", 404
 
 
@@ -2045,6 +2170,165 @@ def api_raid(code):
     _write_account_cache("raid", code, result, variant)
     record("success")
     return jsonify(result)
+
+
+@app.route("/api/guild/lookup", methods=["POST"])
+def api_guild_lookup():
+    """Allow guild scoring only when both configured owner Ally Codes belong to that guild."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    body = request.get_json(silent=True)
+    code = body.get("ally_code") if isinstance(body, dict) else None
+    if not isinstance(code, str) or not re.fullmatch(r"\d{9}", code):
+        return jsonify(error="Select a valid saved Ally Code first."), 400
+    if not LOOKUP_SLOTS.acquire(timeout=8):
+        return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+    try:
+        profiles = {}
+        for allowed_code in AUTHORIZED_GUILD_CODES:
+            profiles[allowed_code] = get_player_raw(allowed_code)
+        guild_ids = [str(profiles[c].get("guildId") or "") for c in AUTHORIZED_GUILD_CODES]
+        if not guild_ids[0] or guild_ids[0] != guild_ids[1]:
+            return jsonify(error="The two authorized profiles are no longer in the same guild. Guild readiness is unavailable."), 403
+        authorized_guild_id = guild_ids[0]
+        # Resolve the current authorized guild name once so the foreign-guild
+        # message remains accurate even if Comlink omits guildName on /player.
+        guild = _guild_payload(get_guild_raw(authorized_guild_id))
+        guild_profile = guild.get("profile") if isinstance(guild.get("profile"), dict) else {}
+        auth_name = str(
+            guild_profile.get("name")
+            or profiles[AUTHORIZED_GUILD_CODES[0]].get("guildName")
+            or profiles[AUTHORIZED_GUILD_CODES[1]].get("guildName")
+            or "the authorized guild"
+        )
+        selected = profiles.get(code)
+        if selected is None:
+            selected = get_player_raw(code)
+        if str(selected.get("guildId") or "") != authorized_guild_id:
+            return jsonify(error=f"Foreign guild lookups are disabled. You can only look up the score for {auth_name}."), 403
+
+        members = _guild_member_rows(guild)
+        member_ids = []
+        member_lookup = {}
+        for row in members:
+            pid = str(row.get("playerId") or "")
+            if not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", pid):
+                continue
+            if pid not in member_lookup:
+                member_ids.append(pid)
+                member_lookup[pid] = row
+        authorized_ids = [_player_id(profiles[c]) for c in AUTHORIZED_GUILD_CODES]
+        selected_id = _player_id(selected)
+        if not all(pid and pid in member_lookup for pid in authorized_ids) or not selected_id or selected_id not in member_lookup:
+            return jsonify(error="Guild membership could not be verified. Please try again later."), 403
+        if not 1 <= len(member_ids) <= 50:
+            return jsonify(error="The guild member list was incomplete or invalid."), 502
+
+        guild_name = str(guild_profile.get("name") or auth_name or selected.get("guildName") or "Guild")
+        # The selected Main/Alt profile may not expose a guild emblem field.
+        # Prefer its own emblem, then fall back to either authorized guild member.
+        icon_name = (
+            selected.get("guildBannerLogo") or selected.get("guildLogoBackground")
+            or profiles[AUTHORIZED_GUILD_CODES[0]].get("guildBannerLogo")
+            or profiles[AUTHORIZED_GUILD_CODES[0]].get("guildLogoBackground")
+            or profiles[AUTHORIZED_GUILD_CODES[1]].get("guildBannerLogo")
+            or profiles[AUTHORIZED_GUILD_CODES[1]].get("guildLogoBackground")
+        )
+        icon_urls = texture_urls(icon_name) if icon_name else []
+        member_rows = []
+        for pid in member_ids:
+            row = member_lookup[pid]
+            member_rows.append({
+                "player_id": pid,
+                "name": str(row.get("playerName") or row.get("name") or "Player Name"),
+                "league": find_league(row) or (str(row.get("leagueId") or "").upper() or None),
+            })
+        token = _guild_roster_token(authorized_guild_id, member_ids)
+        account_name = str(selected.get("name") or _known_account_name(code) or "Unknown")
+        _record_browser_activity(
+            "guild-readiness-check", "guild_readiness_check", ally_code=code,
+            account_name=account_name, result="authorized", role=request.headers.get("X-RaidHub-Account-Role"),
+        )
+        return jsonify({
+            "guild": {
+                "id": authorized_guild_id,
+                "name": guild_name,
+                "member_count": len(member_ids),
+                "icon_url": icon_urls[0] if icon_urls else None,
+            },
+            "members": member_rows,
+            "roster_token": token,
+        }), 200, {"Cache-Control": "no-store"}
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 502
+        if status in (400, 404):
+            return jsonify(error="The selected player or guild could not be found."), 404
+        print(f"[raid hub] Guild access check failed: {type(exc).__name__}", flush=True)
+        return jsonify(error="Guild information is temporarily unavailable."), 502
+    except Exception as exc:
+        print(f"[raid hub] Guild access check failed: {type(exc).__name__}: {exc}", flush=True)
+        return jsonify(error="Guild information is temporarily unavailable."), 502
+    finally:
+        LOOKUP_SLOTS.release()
+
+
+@app.route("/api/guild/roster", methods=["POST"])
+def api_guild_roster():
+    """Fetch one guild member roster using a short-lived signed membership capability."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="Invalid guild roster request."), 400
+    player_id = body.get("player_id")
+    token = _verify_guild_roster_token(body.get("roster_token"))
+    if not isinstance(player_id, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", player_id) or not token or player_id not in token["member_ids"]:
+        return jsonify(error="Guild roster request is not authorized."), 403
+
+    cached = _read_guild_roster_cache(token["guild_id"], player_id)
+    if cached is not None:
+        return jsonify(cached), 200, {"Cache-Control": "no-store"}
+    if not LOOKUP_SLOTS.acquire(timeout=8):
+        return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+    try:
+        raw = get_player_raw_by_id(player_id)
+        if _player_id(raw) != player_id or str(raw.get("guildId") or "") != token["guild_id"]:
+            return jsonify(error="This player is no longer a member of the authorized guild."), 409
+        if not isinstance(raw.get("rosterUnit"), list):
+            raise ValueError("Comlink player response did not contain roster data")
+        data = build_raid_from_raw(raw, RAID_NAMES, include_assets=False, include_zeta=False)
+        portrait = (raw.get("selectedPlayerPortrait") or {}).get("id")
+        icon_name = portrait_icon_name(portrait)
+        icon_urls = texture_urls(icon_name) if icon_name else []
+        league = find_league(raw)
+        ally_code = str(raw.get("allyCode") or "")
+        if not league and re.fullmatch(r"\d{9}", ally_code):
+            try:
+                league = find_league(get_arena_raw(ally_code))
+            except Exception:
+                league = None
+        payload = {
+            "player": {
+                "player_id": player_id,
+                "name": str(raw.get("name") or "Player Name"),
+                "league": league,
+                "icon_url": icon_urls[0] if icon_urls else None,
+            },
+            "units": data["units"],
+        }
+        _write_guild_roster_cache(token["guild_id"], player_id, payload)
+        return jsonify(payload), 200, {"Cache-Control": "no-store"}
+    except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 502
+        if status in (400, 404):
+            return jsonify(error="Player roster could not be found."), 404
+        print(f"[raid hub] Guild member roster failed: {type(exc).__name__}", flush=True)
+        return jsonify(error="Player roster is temporarily unavailable."), 502
+    except Exception as exc:
+        print(f"[raid hub] Guild member roster failed: {type(exc).__name__}: {exc}", flush=True)
+        return jsonify(error="Player roster is temporarily unavailable."), 502
+    finally:
+        LOOKUP_SLOTS.release()
 
 
 @app.route("/api/strategy/assets")

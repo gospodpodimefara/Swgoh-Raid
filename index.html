@@ -311,6 +311,67 @@ button { font-family: inherit; }
 .rule::before, .rule::after { content: ''; position: absolute; top: -3px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
 .rule::before { left: -3px; } .rule::after { right: -3px; }
 .g-icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); }
+.guild-open { width: 100%; padding: 5px 8px; margin: -5px -8px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; border-radius: 14px; cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s; }
+.guild-open:not([aria-disabled="true"]):hover, .guild-open:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 0 18px -10px var(--accent); outline: none; }
+.guild-open[aria-disabled="true"] { cursor: default; opacity: .8; }
+.guildbox { padding: 26px 22px 22px; display: grid; gap: 22px; }
+.guildbox[hidden] { display: none; }
+.guild-titlebar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
+.guild-title-emblem { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--field-bg); overflow: hidden; color: var(--accent); }
+.guild-title-emblem img { width: 100%; height: 100%; object-fit: contain; }
+.guild-title-name { max-width: 100%; font: 800 17px/1.2 var(--font-display); letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; color: var(--text); }
+.guild-title-count { color: var(--muted); font: 500 12px var(--font-body); }
+.guild-score-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 20px; align-items: stretch; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--field-bg); }
+.guild-score-main { min-width: 0; display: grid; gap: 10px; }
+.guild-score-kicker { font: 700 10px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+.guild-score-total { font: 800 clamp(25px, 4vw, 36px)/1 var(--font-body); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
+.guild-score-status { color: var(--muted); font: 500 11px/1.4 var(--font-body); min-height: 15px; }
+.guild-crate-line { display: grid; grid-template-columns: 76px minmax(0,1fr) 76px; gap: 10px; align-items: center; margin-top: 2px; }
+.guild-crate-end { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.guild-crate-art { width: 54px; height: 48px; display: grid; place-items: center; position: relative; }
+.guild-crate-art img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
+.guild-crate-art.has-image .guild-crate-fallback { display: none; }
+.guild-crate-fallback { display: grid; place-items: center; width: 44px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.24); color: var(--accent2); font: 800 17px var(--font-display); }
+.guild-crate-end-name { font: 700 9px var(--font-display); letter-spacing: .09em; color: var(--muted); white-space: nowrap; }
+.guild-crate-end-score { font: 600 10px var(--font-mono); color: var(--text); white-space: nowrap; }
+.guild-crate-track { min-width: 0; display: grid; gap: 6px; }
+.guild-crate-track-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font: 600 10px var(--font-body); }
+.guild-crate-track-bar { height: 9px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.09); position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,.45); }
+.guild-crate-track-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .45s ease; }
+.guild-effort { align-self: center; }
+.guild-effort .effort { flex-direction: row; }
+.guild-effort .effort button { min-width: 112px; height: 38px; }
+.guild-progress { color: var(--muted); font: 500 12px var(--font-body); text-align: center; min-height: 18px; }
+.guild-alert { color: var(--err); font: 600 12px/1.5 var(--font-body); text-align: center; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--err) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--err) 7%, transparent); }
+.guild-members { display: grid; gap: 7px; }
+.guild-members-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 8px 4px; color: var(--muted); font: 700 10px var(--font-display); letter-spacing: .15em; text-transform: uppercase; }
+.guild-member-row { display: grid; grid-template-columns: 46px minmax(0,1fr) minmax(105px,auto); align-items: center; gap: 12px; min-height: 58px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.2); }
+.guild-member-avatar { width: 42px; height: 42px; position: relative; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--line); background: var(--field-bg); color: var(--muted); overflow: visible; }
+.guild-member-avatar > svg { position: relative; z-index: 0; }
+.guild-member-avatar > img.member-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; z-index: 1; }
+.guild-member-avatar > img.member-rank-frame { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); object-fit: fill; pointer-events: none; }
+.guild-member-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px var(--font-body); color: var(--text); }
+.guild-member-score { text-align: right; white-space: nowrap; font: 700 13px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent2); }
+.guild-member-row.unavailable { opacity: .62; }
+.guild-member-row.pending { opacity: .68; }
+.guild-member-row.placeholder { opacity: .45; border-style: dashed; }
+.guild-member-row.placeholder .guild-member-avatar { border-style: dashed; }
+.guild-member-row.placeholder .guild-member-name, .guild-member-row.unavailable .guild-member-score { color: var(--muted); }
+.guild-footer-note { color: var(--muted); text-align: center; font: 500 11px/1.45 var(--font-body); }
+@media (max-width: 720px) {
+  .guildbox { padding: 20px 12px 16px; gap: 16px; }
+  .guild-score-row { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
+  .guild-effort { justify-self: stretch; }
+  .guild-effort .effort { flex-direction: row; width: 100%; }
+  .guild-effort .effort button { flex: 1; min-width: 0; }
+  .guild-crate-line { grid-template-columns: 60px minmax(0,1fr) 60px; gap: 6px; }
+  .guild-crate-art { width: 48px; height: 42px; }
+  .guild-crate-end-name { font-size: 8px; }
+  .guild-member-row { grid-template-columns: 42px minmax(0,1fr) minmax(85px,auto); gap: 9px; min-height: 54px; padding: 5px 8px; }
+  .guild-member-avatar { width: 36px; height: 36px; }
+  .guild-member-score { font-size: 11px; }
+}
+
 .g-icon svg { width: 62%; height: 62%; }
 .g-icon { position: relative; overflow: hidden; }
 .g-icon img { width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .7s ease; }
@@ -1195,6 +1256,46 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' until the end of battle; it cannot be evaded, dispelled, or resisted.', ' до края на битката; ефектът не може да бъде избегнат, премахнат или отблъснат.'],
   ['All New Republic allies gain ', 'Всички съюзници от New Republic получават '],
   ['100% Max Health and Max Protection.', '100% Max Health и Max Protection.'],
+
+  // Guild readiness
+  ['GUILD READINESS', 'ГОТОВНОСТ НА ГИЛДИЯТА'],
+  ['EXPECTED GUILD SCORE', 'ОЧАКВАН РЕЗУЛТАТ НА ГИЛДИЯТА'],
+  ['RETRY', 'ОПИТАЙ ОТНОВО'],
+  [' members scored. ', ' играчи оценени. '],
+  [' unavailable; not included in total.', ' недостъпни; не са включени в общия резултат.'],
+  [' member roster(s) unavailable', ' профил(и) недостъпен/недостъпни'],
+  ['Roster unavailable; not included in the total', 'Профилът е недостъпен; не е включен в общия резултат'],
+  ['Member unavailable', 'Членът е недостъпен'],
+  ['Loading player...', 'Зареждане на играча...'],
+  ['Expected guild score', 'Очакван резултат на гилдията'],
+  ['Crate ', 'Кутия '],
+  ['CURRENT CRATE', 'ТЕКУЩА КУТИЯ'],
+  ['NEXT CRATE', 'СЛЕДВАЩА КУТИЯ'],
+  ['MAXIMUM CRATE', 'МАКСИМАЛНА КУТИЯ'],
+  ['No crate reached', 'Все още няма достигната кутия'],
+  ['Maximum crate reached', 'Достигната е максималната кутия'],
+  ['Progress to next crate', 'Напредък към следващата кутия'],
+  ['Loading guild...', 'Зареждане на гилдията...'],
+  ['Checking guild access...', 'Проверка на достъпа до гилдията...'],
+  ['Preparing member list...', 'Подготовка на списъка с членове...'],
+  ['Scoring members', 'Изчисляване на резултатите на играчите'],
+  ['members processed', 'обработени играчи'],
+  ['Guild members', 'Членове на гилдията'],
+  ['Player', 'Играч'],
+  ['Expected score', 'Очакван резултат'],
+  ['Unavailable', 'Недостъпен'],
+  ['Roster unavailable; not included in the total', 'Профилът е недостъпен; не е включен в общия резултат'],
+  ['Some members could not be scored. The total is partial.', 'За някои членове не можа да бъде изчислен резултат. Общият резултат е частичен.'],
+  ['All available member rosters have been scored.', 'Всички достъпни профили на членове са оценени.'],
+  ['Retry', 'Опитай отново'],
+  ['Foreign guild lookups are disabled. You can only look up the score for ', 'Проверката на чужди гилдии е изключена. Можеш да провериш резултата само на '],
+  ['The two authorized profiles are no longer in the same guild. Guild readiness is unavailable.', 'Двата разрешени профила вече не са в една и съща гилдия. Проверката на готовността на гилдията не е налична.'],
+  ['Guild information is temporarily unavailable.', 'Информацията за гилдията временно не е налична.'],
+  ['Guild membership could not be verified. Please try again later.', 'Членството в гилдията не можа да бъде потвърдено. Опитай отново по-късно.'],
+  ['Select a valid saved Ally Code first.', 'Първо избери валиден запазен Ally Code.'],
+  ['No guild members found.', 'Не са намерени членове на гилдията.'],
+  ['Refresh guild scores', 'Обнови резултатите на гилдията'],
+  ['RAID READINESS', 'ГОТОВНОСТ ЗА РЕЙДА'],
 ]);
 const BG_UI_TRANSLATIONS_SORTED = [...BG_UI_TRANSLATIONS].sort((a, b) => b[0].length - a[0].length);
 function translateUIString(value, language = currentLanguage) {
@@ -1315,7 +1416,7 @@ const template = () => `<div class="box main">
         <div class="who-t">${P.name()}${P.title()}</div>
       </div>
       <div class="rule"></div>
-      <div class="guild">
+      <div class="guild guild-open" data-ref="guildBtn" role="button" tabindex="-1" aria-disabled="true" aria-label="Open Guild Readiness">
         <div class="g-icon" data-ref="gIcon"></div>
         <div class="g-t">${P.guild()}${P.members()}</div>
       </div>
@@ -1328,6 +1429,7 @@ const template = () => `<div class="box main">
   <div class="strip-note" data-ref="raidNote"></div>
 </div>
 <div class="box sub raidbox" data-ref="raidBox" hidden></div>
+<div class="box sub guildbox" data-ref="guildBox" hidden></div>
 <aside class="altpanel" data-ref="altPanel" hidden aria-label="Alternative teams"></aside>
 <div class="strategy-layer" data-ref="strategyLayer" hidden aria-hidden="true"></div>
 <footer class="legal-footer" aria-label="Legal information">
@@ -1506,6 +1608,23 @@ function mount() {
     if (img.hasAttribute('data-fallback-on-error')) imgFail(img);
   }, true);
   refs.raidBtn.addEventListener('click', onRaidBtn);
+  refs.guildBtn.addEventListener('click', onGuildBtn);
+  refs.guildBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGuildBtn(); } });
+  refs.guildBox.addEventListener('error', event => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.hasAttribute('data-guild-remove-on-error')) img.remove();
+  }, true);
+  refs.guildBox.addEventListener('load', event => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.hasAttribute('data-guild-crate')) {
+      const art = img.closest('.guild-crate-art'); if (art) art.classList.add('has-image');
+    }
+  }, true);
+  refs.guildBox.addEventListener('click', e => {
+    const effort = e.target.closest('[data-guild-effort]');
+    if (effort) { guildReadiness.effort = effort.dataset.guildEffort; renderGuildReadiness(); return; }
+    if (e.target.closest('[data-guild-retry]')) { reloadGuildReadiness(); }
+  });
   refs.raidBox.addEventListener('click', e => {
     const b = e.target.closest('[data-eff]'); if (b) { setEffort(b.dataset.eff); return; }
     const launch = e.target.closest('[data-strategy]');
@@ -1590,7 +1709,7 @@ async function scan() {
   if (state.busy || state.refreshing) return;
   const code = state.code;
   if (code.length < 9) { setStatus('Enter all 9 digits of the ally code.', 'err'); shake(); return; }
-  state.busy = true; setStatus('Scanning...'); update();
+  state.busy = true; guildReadiness.open = false; guildReadiness.generation++; guildReadiness.promise = null; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.loading = false; guildReadiness.processing = false; setStatus('Scanning...'); update();
   let hit = null, problem = '';
   try {
     await ensureActivitySession();
@@ -1616,6 +1735,7 @@ function onRole(role) {
   if (state.preview) {
     const p = state.preview, other = role === 'main' ? 'alt' : 'main';
     if (state.accounts[other] && state.accounts[other].code === p.code) { setStatus(`That account is already set as ${cap(other)}.`, 'err'); shake(); return; }
+    guildReadiness.open = false; guildReadiness.generation++; guildReadiness.promise = null; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.loading = false; guildReadiness.processing = false; guildReadiness.code = null;
     state.accounts[role] = normaliseSavedAccount(p); state.active = role; state.preview = null;
     state.code = ''; refs.code.value = '';
     saveAccountState();
@@ -1623,6 +1743,7 @@ function onRole(role) {
     setStatus(`${cap(role)} account set: ${p.name}`, 'ok');
     refs.code.focus();
   } else if (acc && state.active !== role) {
+    guildReadiness.open = false; guildReadiness.generation++; guildReadiness.promise = null; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.loading = false; guildReadiness.processing = false; guildReadiness.code = null;
     state.active = role;
     saveAccountState();
     void recordAccountUse(acc.code, role, 'selected');
@@ -1638,6 +1759,15 @@ async function refreshActiveAccount() {
   if (!account) return;
 
   const code = account.code;
+  if (guildReadiness.open) raid.open = true;
+  guildReadiness.open = false;
+  guildReadiness.generation++;
+  guildReadiness.promise = null;
+  guildReadiness.code = null;
+  guildReadiness.data = null;
+  guildReadiness.members = [];
+  guildReadiness.loading = false;
+  guildReadiness.processing = false;
   state.refreshing = true;
   setStatus(`Updating ${cap(role)} account and raid data...`, '');
   renderRoles();
@@ -1725,6 +1855,10 @@ function renderHeader() {
     refs.gMeter.style.width = Math.min(100, shown.guild.members / 50 * 100) + '%';
     const acc = state.accounts[state.active];
     refs.titleBox.classList.toggle('verified', !!(acc && acc.code === shown.code));
+    const guildEnabled = !!(acc && !state.preview && !state.busy && !state.refreshing && acc.guild && acc.guild.name && acc.guild.name !== 'No guild');
+    refs.guildBtn.setAttribute('aria-disabled', guildEnabled ? 'false' : 'true');
+    refs.guildBtn.tabIndex = guildEnabled ? 0 : -1;
+    refs.guildBtn.title = guildEnabled ? 'Open Guild Readiness' : 'Save a Main or Alt profile with a guild first';
   } else {
     refs.name.textContent = 'Player name'; refs.name.classList.add('empty'); refs.name.removeAttribute('data-i18n-ignore');
     refs.title.textContent = 'title'; refs.title.removeAttribute('data-i18n-ignore'); refs.titleBox.classList.remove('has', 'verified');
@@ -1734,6 +1868,7 @@ function renderHeader() {
     refs.gName.textContent = 'Guild'; refs.gName.classList.add('empty'); refs.gName.removeAttribute('data-i18n-ignore');
     setImg(refs.gIcon, null); refs.gIcon.innerHTML = '';
     refs.gCount.textContent = '--'; refs.gMeter.style.width = '0';
+    refs.guildBtn.setAttribute('aria-disabled', 'true'); refs.guildBtn.tabIndex = -1; refs.guildBtn.title = 'Save a Main or Alt profile with a guild first';
   }
 }
 function renderRoles() {
@@ -1767,7 +1902,7 @@ function renderRoles() {
   refs.refresh.setAttribute('aria-busy', state.refreshing ? 'true' : 'false');
   updateRefreshQuotaDisplay();
 }
-function update() { renderMask(); renderActive(); renderHeader(); renderRoles(); renderStatus(); renderRaid(); }
+function update() { renderMask(); renderActive(); renderHeader(); renderRoles(); renderStatus(); renderRaid(); renderGuildReadiness(); }
 
 
 /* =====================================================================
@@ -2968,6 +3103,7 @@ const resolveDef = (d, eff) => ({ ...d, ...(d.by ? d.by[eff] : {}) });
 const RAID_NAMES = [...new Set(RAID_TEAMS.flatMap(d => ['low', 'high'].flatMap(e => { const r = resolveDef(d, e); return [...r.leaders, ...r.core, ...r.alts]; })))];
 
 const raid = { open: false, loading: false, code: null, failed: null, data: null, error: '', effort: 'high', key: '', alt: null, sel: {}, view: null };
+const guildReadiness = { open: false, loading: false, processing: false, error: '', code: null, data: null, members: [], effort: 'high', processed: 0, generation: 0, promise: null };
 const strategy = { open: false, altOpen: false, altClosing: false, altEntering: false, closeWithPicker: false, altCloseTimer: null, animTimer: null, teamId: null, soloName: null, expandedFactions: new Set() };
 const strategyAssets = { data: null, promise: null, failed: false };
 const strategyModifiers = { data: null, promise: null, failed: false };
@@ -3712,11 +3848,239 @@ async function loadRaid(code) {
   raid.loading = false; renderRaid();
 }
 function onRaidBtn() {
-  raid.open = !raid.open;
+  if (guildReadiness.open) {
+    guildReadiness.open = false; raid.open = true;
+  } else {
+    raid.open = !raid.open;
+  }
   if (raid.open) { raid.failed = null; raid.error = ''; }
-  renderRaid();
+  renderRaid(); renderGuildReadiness();
+}
+function onGuildBtn() {
+  if (refs.guildBtn.getAttribute('aria-disabled') === 'true') return;
+  const account = state.accounts[state.active];
+  if (!account) return;
+  if (guildReadiness.open) { guildReadiness.open = false; raid.open = true; renderRaid(); renderGuildReadiness(); return; }
+  // Close alternative-team and strategy overlays before replacing the readiness panel.
+  raid.alt = null; raid.open = false;
+  if (strategy.open) closeStrategy();
+  guildReadiness.open = true;
+  refs.guildBox.hidden = false;
+  if (guildReadiness.code !== account.code) {
+    guildReadiness.generation++; guildReadiness.promise = null;
+    guildReadiness.code = account.code; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.error = ''; guildReadiness.loading = false; guildReadiness.processing = false; guildReadiness.processed = 0;
+    void loadGuildReadiness(account.code);
+  } else if (!guildReadiness.data && !guildReadiness.promise) {
+    guildReadiness.error = ''; void loadGuildReadiness(account.code);
+  }
+  renderRaid(); renderGuildReadiness();
 }
 function setEffort(e) { raid.effort = e; renderRaid(); }
+
+const GUILD_CRATE_THRESHOLDS = [10000000,14500000,20500000,28500000,41500000,63500000,98500000,148000000,245000000,375000000,520000000];
+function guildFormatScore(value) { return Math.max(0, Math.round(Number(value) || 0)).toLocaleString('en-US'); }
+function guildCrateImage(crate) {
+  if (!crate || crate < 1 || crate > 11) return null;
+  if (crate <= 2) return 'crate_1.png';
+  if (crate <= 4) return 'crate_2.png';
+  if (crate <= 6) return 'crate_3.png';
+  if (crate <= 8) return 'crate_4.png';
+  if (crate === 9) return 'crate_5.png';
+  if (crate === 10) return 'crate_6.png';
+  return 'crate_7.png';
+}
+function guildCrateState(score) {
+  const total = Math.max(0, Number(score) || 0);
+  let reached = 0;
+  while (reached < GUILD_CRATE_THRESHOLDS.length && total >= GUILD_CRATE_THRESHOLDS[reached]) reached++;
+  if (reached === 0) return { current: 0, next: 1, progress: Math.max(0, Math.min(1, total / GUILD_CRATE_THRESHOLDS[0])) };
+  if (reached >= GUILD_CRATE_THRESHOLDS.length) return { current: 11, next: null, progress: 1 };
+  const floor = GUILD_CRATE_THRESHOLDS[reached - 1];
+  const ceiling = GUILD_CRATE_THRESHOLDS[reached];
+  return { current: reached, next: reached + 1, progress: Math.max(0, Math.min(1, (total - floor) / (ceiling - floor))) };
+}
+function guildCrateArtHTML(crate, side) {
+  const file = guildCrateImage(crate);
+  const label = crate ? `Crate ${crate}` : '—';
+  return `<div class="guild-crate-end"><div class="guild-crate-art">${file ? `<img data-guild-crate data-guild-remove-on-error src="/raid/crates/${file}" alt="${label}">` : ''}<span class="guild-crate-fallback">${crate || '—'}</span></div><div class="guild-crate-end-name">${side === 'current' ? 'CURRENT CRATE' : 'NEXT CRATE'}</div><div class="guild-crate-end-score">${crate ? guildFormatScore(GUILD_CRATE_THRESHOLDS[crate - 1]) : '0'}</div></div>`;
+}
+function guildRankClass(league) {
+  const value = String(league || '').toLowerCase();
+  return /^(carbonite|bronzium|chromium|aurodium|kyber)$/.test(value) ? value : '';
+}
+function guildMemberRowHTML(member, effort) {
+  if (member.status === 'placeholder') {
+    return `<div class="guild-member-row placeholder"><div class="guild-member-avatar"></div><div class="guild-member-name">Player Name</div><div class="guild-member-score">0,000,000</div></div>`;
+  }
+  const unavailable = member.status === 'unavailable';
+  const displayName = member.name && member.name !== 'Player Name'
+    ? member.name
+    : unavailable ? 'Member unavailable' : member.status === 'pending' ? 'Loading player...' : 'Player Name';
+  const league = guildRankClass(member.league);
+  const icon = !unavailable && member.icon_url ? `<img class="member-portrait" data-guild-remove-on-error src="${esc(member.icon_url)}" alt="">` : '';
+  const frame = league ? `<img class="member-rank-frame" data-guild-remove-on-error src="/leagues/${league}.png" alt="">` : '';
+  const score = member.status === 'ready' ? guildFormatScore(member[effort]) : member.status === 'pending' ? '…' : '—';
+  const title = unavailable ? 'Roster unavailable; not included in the total' : '';
+  const fallbackIcon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-4.1 3.2-6 7.5-6s6.8 1.9 7.5 6"/></svg>';
+  return `<div class="guild-member-row${unavailable ? ' unavailable' : member.status === 'pending' ? ' pending' : ''}" title="${title}"><div class="guild-member-avatar">${fallbackIcon}${icon}${frame}</div><div class="guild-member-name" data-i18n-ignore>${esc(displayName)}</div><div class="guild-member-score">${score}</div></div>`;
+}
+function renderGuildReadiness() {
+  if (!refs.guildBox) return;
+  refs.guildBox.hidden = !guildReadiness.open;
+  if (!guildReadiness.open) return;
+  if (guildReadiness.loading || !guildReadiness.data) {
+    refs.guildBox.innerHTML = guildReadiness.error
+      ? `<div class="guild-alert">${esc(guildReadiness.error)}</div><div style="text-align:center"><button class="raid-btn" type="button" data-guild-retry>RETRY</button></div>`
+      : `<div class="guild-progress">Checking guild access...</div>`;
+    localizeSubtree(refs.guildBox);
+    return;
+  }
+  const effort = guildReadiness.effort;
+  const data = guildReadiness.data;
+  const ready = guildReadiness.members.filter(member => member.status === 'ready');
+  const unavailable = guildReadiness.members.filter(member => member.status === 'unavailable');
+  const pending = guildReadiness.members.filter(member => member.status === 'pending');
+  const total = ready.reduce((sum, member) => sum + Number(member[effort] || 0), 0);
+  const completed = ready.length + unavailable.length;
+  const crate = guildCrateState(total);
+  const currentLabel = crate.current ? `Crate ${crate.current}` : 'No crate reached';
+  const nextLabel = crate.next ? `Crate ${crate.next}` : 'Maximum crate reached';
+  const currentArt = guildCrateArtHTML(crate.current, 'current');
+  const nextArt = crate.next ? guildCrateArtHTML(crate.next, 'next') : `<div class="guild-crate-end"><div class="guild-crate-art"><span class="guild-crate-fallback">11</span></div><div class="guild-crate-end-name">MAXIMUM CRATE</div><div class="guild-crate-end-score">520,000,000</div></div>`;
+  const guildIcon = data.guild.icon_url ? `<img data-guild-remove-on-error src="${esc(data.guild.icon_url)}" alt="">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>`;
+  const scoreStatus = guildReadiness.processing
+    ? `Scoring members ${completed}/${guildReadiness.members.length}...`
+    : unavailable.length
+      ? `${ready.length}/${guildReadiness.members.length} members scored. ${unavailable.length} unavailable; not included in total.`
+      : `${ready.length}/${guildReadiness.members.length} members scored.`;
+  const rows = [...ready].sort((a,b) => Number(b[effort]||0) - Number(a[effort]||0))
+    .concat(pending, unavailable.sort((a,b) => String(a.name).localeCompare(String(b.name))))
+    .map(member => guildMemberRowHTML(member, effort)).join('');
+  const emptySlots = Math.max(0, 50 - Number(data.guild.member_count || guildReadiness.members.length));
+  const placeholders = Array.from({length: emptySlots}, () => guildMemberRowHTML({status:'placeholder'}, effort)).join('');
+  const warning = unavailable.length ? `<div class="guild-alert">Some member rosters could not be retrieved. Their scores are excluded from the total.</div>` : '';
+  const note = pending.length ? `${completed}/${guildReadiness.members.length} members processed` : unavailable.length ? `${unavailable.length} member roster(s) unavailable` : 'All available member rosters have been scored.';
+  refs.guildBox.innerHTML = `
+    <div class="guild-titlebar">
+      <div class="guild-title-emblem">${guildIcon}</div>
+      <div class="guild-title-name" data-i18n-ignore>${esc(data.guild.name)}</div>
+      <div class="guild-title-count">${Number(data.guild.member_count || guildReadiness.members.length)} / 50 members</div>
+    </div>
+    <div class="guild-score-row">
+      <div class="guild-score-main">
+        <div class="guild-score-kicker">EXPECTED GUILD SCORE · ${effort === 'low' ? 'LOW EFFORT' : 'HIGH EFFORT'}</div>
+        <div class="guild-score-total">${guildFormatScore(total)}</div>
+        <div class="guild-score-status">${esc(scoreStatus)}</div>
+        <div class="guild-crate-line">
+          ${currentArt}
+          <div class="guild-crate-track">
+            <div class="guild-crate-track-top"><span>${esc(currentLabel)}</span><span>${esc(nextLabel)}</span></div>
+            <div class="guild-crate-track-bar"><div class="guild-crate-track-fill" style="width:${Math.round(crate.progress*100)}%"></div></div>
+            <div class="guild-crate-track-top"><span>${guildFormatScore(crate.current ? GUILD_CRATE_THRESHOLDS[crate.current - 1] : 0)}</span><span>${guildFormatScore(crate.next ? GUILD_CRATE_THRESHOLDS[crate.next - 1] : GUILD_CRATE_THRESHOLDS[10])}</span></div>
+          </div>
+          ${nextArt}
+        </div>
+        <div class="guild-progress">${esc(note)}</div>
+      </div>
+      <div class="guild-effort"><div class="effort" role="group" aria-label="Effort level"><button type="button" data-guild-effort="low" class="${effort === 'low' ? 'on' : ''}">LOW EFFORT</button><button type="button" data-guild-effort="high" class="${effort === 'high' ? 'on' : ''}">HIGH EFFORT</button></div></div>
+    </div>
+    ${warning}
+    <div class="guild-members">
+      <div class="guild-members-head"><span>Guild members</span><span>${Number(data.guild.member_count || guildReadiness.members.length)} / 50</span></div>
+      ${rows}${placeholders}
+    </div>`;
+  localizeSubtree(refs.guildBox);
+}
+async function postGuildJson(url, payload, generation, isGuildLookup = false) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (generation !== guildReadiness.generation) throw new Error('cancelled');
+    let response;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (isGuildLookup) { headers['X-RaidHub-Activity'] = 'guild-readiness-check'; headers['X-RaidHub-Account-Role'] = state.active || ''; }
+      response = await fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers, body: JSON.stringify(payload) });
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+      continue;
+    }
+    const body = await response.json().catch(() => ({}));
+    if (response.ok) return body;
+    lastError = new Error(body.error || `Server error (${response.status}).`);
+    if (![429, 502, 503].includes(response.status)) throw lastError;
+    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+  }
+  throw lastError || new Error('Guild request failed.');
+}
+async function loadGuildReadiness(code) {
+  if (guildReadiness.promise) return guildReadiness.promise;
+  const generation = ++guildReadiness.generation;
+  guildReadiness.loading = true; guildReadiness.error = ''; guildReadiness.open = true;
+  renderGuildReadiness();
+  guildReadiness.promise = (async () => {
+    try {
+      const lookup = await postGuildJson('/api/guild/lookup', { ally_code: String(code) }, generation, true);
+      if (generation !== guildReadiness.generation) return;
+      guildReadiness.data = lookup;
+      guildReadiness.members = (lookup.members || []).map(member => ({
+        player_id: String(member.player_id), name: member.name || 'Player Name', league: member.league || null,
+        status: 'pending', low: null, high: null, icon_url: null
+      }));
+      guildReadiness.loading = false; guildReadiness.processing = true; guildReadiness.processed = 0;
+      renderGuildReadiness();
+      let cursor = 0;
+      const worker = async () => {
+        while (true) {
+          const index = cursor++;
+          if (index >= guildReadiness.members.length || generation !== guildReadiness.generation) return;
+          const member = guildReadiness.members[index];
+          try {
+            const result = await postGuildJson('/api/guild/roster', { player_id: member.player_id, roster_token: lookup.roster_token }, generation);
+            if (generation !== guildReadiness.generation) return;
+            const units = result.units || {};
+            const lowPlan = planRaid(units, 'low');
+            const highPlan = planRaid(units, 'high');
+            member.name = result.player?.name || member.name;
+            member.league = result.player?.league || member.league;
+            member.icon_url = result.player?.icon_url || null;
+            member.low = planScore(lowPlan).total;
+            member.high = planScore(highPlan).total;
+            member.status = 'ready';
+          } catch (error) {
+            if (error.message === 'cancelled' || generation !== guildReadiness.generation) return;
+            member.status = 'unavailable';
+            member.error = error.message;
+          }
+          guildReadiness.processed++;
+          renderGuildReadiness();
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      };
+      await Promise.all([worker(), worker()]);
+      if (generation === guildReadiness.generation) {
+        guildReadiness.processing = false;
+        renderGuildReadiness();
+      }
+    } catch (error) {
+      if (error.message === 'cancelled' || generation !== guildReadiness.generation) return;
+      guildReadiness.loading = false; guildReadiness.processing = false;
+      guildReadiness.error = error.message || 'Guild information is temporarily unavailable.';
+      renderGuildReadiness();
+    } finally {
+      if (generation === guildReadiness.generation) guildReadiness.promise = null;
+    }
+  })();
+  return guildReadiness.promise;
+}
+function reloadGuildReadiness() {
+  const code = guildReadiness.code;
+  if (!code) return;
+  guildReadiness.generation++;
+  guildReadiness.promise = null; guildReadiness.loading = false; guildReadiness.processing = false;
+  guildReadiness.data = null; guildReadiness.members = []; guildReadiness.error = ''; guildReadiness.processed = 0;
+  void loadGuildReadiness(code);
+}
 
 /* =====================================================================
    STAR FIELD (canvas behind everything): twinkle, slow drift, rare shooting stars
