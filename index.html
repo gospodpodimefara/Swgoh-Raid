@@ -1199,7 +1199,39 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Tier 0–1 only. Any 2 leftover units can fill the last slots and still win.', 'Само за Tier 0–1. Последните две места могат да се запълнят с произволни останали единици и отборът пак ще победи.'],
   ['Tier 0 only', 'Само Tier 0'],
   ['Tier 0 only. These three can run it alone with nobody else if they are at relics.', 'Само за Tier 0. Тези трима могат да се справят сами, без други герои, ако са на Relic ниво.'],
-  ['Tier 0 only. Darth Vader must be Gear 13+; this is a one-character attempt.', 'Само за Tier 0. Darth Vader трябва да е Gear 13+; това е опит с един герой.'],
+  ["Darth Vader can solo this tier, relic 5 is preferred if you don't want to remod.", 'Darth Vader може да премине този Tier самостоятелно; препоръчва се Relic 5, ако не искаш да променяш модификациите.'],
+  [' must take her turn before ', ' трябва да играе преди '],
+  ['. She should ideally be the first ally to act, but ', '. В идеалния случай тя трябва да е първият съюзник, който действа, но '],
+  [' must take its turn before her. If Asajj is faster than ', ' трябва да направи своя ход преди нея. Ако Asajj е по-бърза от '],
+  [', reduce her Speed.', ', намали нейната Speed.'],
+  ["Asajj's and 4-LOM's Zetas are mandatory.", 'Zeta уменията на Asajj и 4-LOM са задължителни.'],
+  ['After the ', 'След като '],
+  [' is destroyed, defeat ', ' бъде унищожен, победи '],
+  ['. Once the Detonator Droid has cycled back around to its arms, defeat ', '. След като Detonator Droid отново стигне до ходовете на ръцете си, унищожи '],
+  [' before focusing entirely on the Malfunction Droid.', ' преди да се съсредоточиш изцяло върху Malfunction Droid.'],
+  ['If anyone dies during the opening barrage, restart. You need every assist to destroy the ', 'Ако някой загине по време на началния обстрел, започни отново. Нужни са всички асистенции, за да унищожиш '],
+  ['At Tier 4 and above, everyone has locked Retribution for 1 turn. Everyone will counterattack ', 'На Tier 4 и нагоре всички имат заключен Retribution за 1 ход. Всички ще контраатакуват '],
+  [', reducing the Grenade Throw cooldown from the normal 20 turns to roughly 5–7 turns. If you target the arms first, ', ', което намалява времето за презареждане на Grenade Throw от обичайните 20 хода до приблизително 5–7. Ако първо атакуваш ръцете, '],
+  ['YOU WILL DIE.', 'ЩЕ ЗАГИНЕШ.'],
+  ['The Core must be the first target on the first pass.', 'При първото преминаване Core трябва да е първата цел.'],
+  ['Use ', 'Използвай '],
+  ['. This calls him to assist and grants him Disciple, causing him to assist whenever Asajj uses an ability.', '. Това го кара да асистира и му дава Disciple, което го кара да асистира всеки път, когато Asajj използва способност.'],
+  [' on the ', ' върху '],
+  [' to apply a debuff and progress the Contract. If the Contract has already been achieved, use ', ', за да приложиш debuff и да придвижиш Contract. Ако Contract вече е изпълнен, използвай '],
+  [' instead.', ' вместо това.'],
+  ['. The more instances of damage dealt to it, the better.', '. Колкото повече отделни попадения нанесеш, толкова по-добре.'],
+  ['. There is no point wasting the Blind unless you cannot get the Contract quickly enough; use it in that case.', '. Няма смисъл да хабиш Blind, освен ако не можеш да изпълниш Contract достатъчно бързо; тогава го използвай.'],
+  ['. If everything has been done correctly, this should immediately achieve the Contract and give 4-LOM another turn. Use ', '. Ако всичко е направено правилно, това трябва веднага да изпълни Contract и да даде на 4-LOM още един ход. Използвай '],
+  [' on the ', ' върху '],
+  [' to call a mass assist.', ', за да извикаш масова асистенция.'],
+  [' is preferred because it calls 4-LOM to assist twice. Otherwise, use whatever is available.', ' е за предпочитане, защото кара 4-LOM да асистира два пъти. В противен случай използвай каквото е налично.'],
+  ['After the ', 'След като '],
+  [' has been destroyed, use ', ' бъде унищожен, използвай '],
+  ['When choosing between ', 'Когато избираш между '],
+  [' and Basic, always use ', ' и Basic, винаги използвай '],
+  ['. It calls Asajj to assist, and her damage scales enormously later in the fight.', '. Това кара Asajj да асистира, а щетите ѝ нарастват значително по-късно в битката.'],
+  ['Always use ', 'Винаги използвай '],
+  ['Follow the kill order shown above.', 'Следвай реда за унищожаване, показан по-горе.'],
   ['Always the better pick.', 'Винаги е по-добрият избор.'],
   ['Fine up to Tier 4. After that B1 is dead weight next to Jaxxon.', 'Подходящ е до Tier 4. След това B1 е по-скоро тежест в сравнение с Jaxxon.'],
   ['Tier 0–1 specialist (up to 450,000 points). 4-LOM and Zuckuss must both be at Relic 1+; IG-90 leads, with any 2 spare 4★ units that are not committed to another team.', 'Специализиран състав за Tier 0–1 (до 450 000 точки). 4-LOM и Zuckuss трябва да са поне Relic 1+; IG-90 води заедно с произволни две свободни единици с 4★ или повече, които не са заети в друг отбор.'],
@@ -1979,7 +2011,7 @@ const ALT_TEAMS = {
     { name: 'Full team', members: ['Darth Jar Jar', 'The Ronin', 'Yoda (Dark Side Vision)', "Darth Vader (Duel's End)", 'Inquisitor Barriss'], note: 'The intended team. Anything above Tier 1 needs all five.' },
     { name: '3-man + any 2', members: ['Darth Jar Jar', 'The Ronin', 'Yoda (Dark Side Vision)', { any: 'Any spare' }, { any: 'Any spare' }], need: 1, maxTier: 1, lowTier: true, note: 'Tier 0–1 only. Any 2 leftover units can fill the last slots and still win.' },
     { name: '3-man', members: ['Darth Jar Jar', 'The Ronin', 'Yoda (Dark Side Vision)'], need: 2, maxTier: 0, lowTier: true, note: 'Tier 0 only. These three can run it alone with nobody else if they are at relics.' },
-    { name: "Solo Darth Vader (Duel's End)", members: ["Darth Vader (Duel's End)"], maxTier: 0, gearRequirements: { "Darth Vader (Duel's End)": 13 }, lowTier: true, altOnly: true, note: 'Tier 0 only. Darth Vader must be Gear 13+; this is a one-character attempt.' }
+    { name: "Solo Darth Vader (Duel's End)", members: ["Darth Vader (Duel's End)"], maxTier: 0, gearRequirements: { "Darth Vader (Duel's End)": 13 }, lowTier: true, altOnly: true, note: "Darth Vader can solo this tier, relic 5 is preferred if you don't want to remod." }
   ],
   bh: [
     { name: 'Jaxxon', members: ['IG-90', 'Asajj Ventress (Dark Disciple)', '4-LOM', 'Zuckuss', 'Jaxxon'], best: true, note: 'Always the better pick.' },
@@ -2406,6 +2438,7 @@ const REBEL_CASSIAN_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'
 const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm1', 'arm4', 'head', 'core', 'arm2'];
 const REBEL_BOTH_LUKES_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const MANDO_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
+const BOUNTY_HUNTER_KILL_ORDER = ['core', 'arm3', 'arm1', 'arm4', 'head', 'arm2'];
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -2483,6 +2516,13 @@ function strategyCarsonVariant(units, eff, plan) {
 }
 function strategyMandoVariant() {
   return strategy.teamId === 'glnr' && !strategy.soloName;
+}
+function strategyBountyHunterVariant(teamInfo) {
+  if (strategy.teamId !== 'bh' || strategy.soloName) return '';
+  const members = new Set((teamInfo && teamInfo.members) || []);
+  if (members.has('Mercenary Guard Droid (B1)')) return 'b1';
+  if (members.has('Jaxxon')) return 'jaxxon';
+  return '';
 }
 
 // Only these four roster units count for Mando's Healer/Support instructions.
@@ -2603,6 +2643,23 @@ function strategyAbilityBadgeById(assets, unitName, abilityId, slot, fallback, v
   return `<span class="sg-ability">${strategyIconFrame(resolved, `${unitName}: ${displayName || slot}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
 }
 
+function strategyAbilityBadgeByType(assets, unitName, abilityType, ordinal, slot, fallback) {
+  const unitAbilities = assets && assets.units && assets.units[unitName] ? assets.units[unitName].abilities || [] : [];
+  const wanted = strategyKey(abilityType);
+  const typed = unitAbilities.filter(ability => {
+    const types = [ability.skillType, ...(Array.isArray(ability.skillTypes) ? ability.skillTypes : [])]
+      .filter(Boolean).map(strategyKey);
+    return types.some(type => type === wanted || type.includes(wanted));
+  });
+  const exact = typed.find(ability => {
+    const types = [ability.skillType, ...(Array.isArray(ability.skillTypes) ? ability.skillTypes : [])]
+      .filter(Boolean).map(strategyKey);
+    return types.includes(`${wanted}${ordinal}`);
+  });
+  const ability = exact || typed[Math.max(0, Number(ordinal) - 1)] || null;
+  return `<span class="sg-ability">${strategyIconFrame(ability, `${unitName}: ${slot}`, fallback)}<span data-i18n-ignore>${esc(slot)}</span></span>`;
+}
+
 const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
   ontherun: 'debuff', bleed: 'debuff', expose: 'debuff', undermine: 'debuff', vulnerable: 'debuff',
   daze: 'debuff', overheat: 'debuff', buffimmunity: 'debuff',
@@ -2715,6 +2772,60 @@ function strategyGuidePanelsHTML(assets, variant) {
   }
   turns.push(`<li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order. Once the Left Detonator Arm falls, the Core gains ${onTheRun}.</div></li>`);
   const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">${turns.join('')}</ul></section>`;
+  return setup + opening + everyTurn;
+}
+
+function strategyBountyHunterGuidePanelsHTML(assets, variant, teamTier, targetIconMap = strategyTargetIconsForOrder(BOUNTY_HUNTER_KILL_ORDER)) {
+  const core = strategyTargetBadge('Core', 'core', targetIconMap);
+  const arm1 = strategyTargetBadge('Arm 1', 'arm1', targetIconMap);
+  const arm2 = strategyTargetBadge('Arm 2', 'arm2', targetIconMap);
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
+
+  const asajjSpecial1 = strategyAbilityBadgeByType(assets, 'Asajj Ventress (Dark Disciple)', 'special', 1, 'Special 1', 'SP1');
+  const asajjSpecial2 = strategyAbilityBadgeByType(assets, 'Asajj Ventress (Dark Disciple)', 'special', 2, 'Special 2', 'SP2');
+  const lomSpecial1 = strategyAbilityBadgeByType(assets, '4-LOM', 'special', 1, 'Special 1', 'SP1');
+  const lomSpecial2 = strategyAbilityBadgeByType(assets, '4-LOM', 'special', 2, 'Special 2', 'SP2');
+  const zuckussSpecial1 = strategyAbilityBadgeByType(assets, 'Zuckuss', 'special', 1, 'Special 1', 'SP1');
+  const zuckussSpecial2 = strategyAbilityBadgeByType(assets, 'Zuckuss', 'special', 2, 'Special 2', 'SP2');
+  const ig90Basic = strategyAbilityBadgeByType(assets, 'IG-90', 'basic', 1, 'Basic', 'AB');
+  const b1Basic = strategyAbilityBadgeByType(assets, 'Mercenary Guard Droid (B1)', 'basic', 1, 'Basic', 'AB');
+  const b1Special1 = strategyAbilityBadgeByType(assets, 'Mercenary Guard Droid (B1)', 'special', 1, 'Special 1', 'SP1');
+  const jaxxonBasic = strategyAbilityBadgeByType(assets, 'Jaxxon', 'basic', 1, 'Basic', 'AB');
+
+  const tierWarning = Number(teamTier) >= 4
+    ? `<p class="sg-tier-warning">At Tier 4 and above, everyone has locked Retribution for 1 turn. Everyone will counterattack ${arm2}, reducing the Grenade Throw cooldown from the normal 20 turns to roughly 5–7 turns. If you target the arms first, <strong>YOU WILL DIE.</strong> The Core must be the first target on the first pass.</p>`
+    : '';
+
+  const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>${tierWarning}<div class="sg-copy">
+    <p><strong data-i18n-ignore>Asajj</strong> must take her turn before <strong data-i18n-ignore>4-LOM</strong>. She should ideally be the first ally to act, but ${arm2} must take its turn before her. If Asajj is faster than ${arm2}, reduce her Speed.</p>
+    <p><strong>Asajj's and 4-LOM's Zetas are mandatory.</strong></p>
+    <p>After the ${core} is destroyed, defeat ${arm3}. Once the Detonator Droid has cycled back around to its arms, defeat ${arm1} before focusing entirely on the Malfunction Droid.</p>
+    <p>If anyone dies during the opening barrage, restart. You need every assist to destroy the ${core}.</p>
+  </div></section>`;
+
+  const b1Opening = variant === 'b1'
+    ? `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>B1:</strong> Use ${b1Basic} on the ${core}. There is no point wasting the Blind unless you cannot get the Contract quickly enough; use it in that case.</div></div>`
+    : `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Jaxxon:</strong> Always use ${jaxxonBasic}.</div></div>`;
+
+  const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Asajj:</strong> Use ${asajjSpecial1} on <strong data-i18n-ignore>4-LOM</strong>. This calls him to assist and grants him Disciple, causing him to assist whenever Asajj uses an ability.</div></div>
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Zuckuss:</strong> Use ${zuckussSpecial1} on the ${core} to apply a debuff and progress the Contract. If the Contract has already been achieved, use ${zuckussSpecial2} instead.</div></div>
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>IG-90:</strong> Use ${ig90Basic} on the ${core}. The more instances of damage dealt to it, the better.</div></div>
+    ${b1Opening}
+    <div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>4-LOM:</strong> Use ${lomSpecial2} on the ${core}. If everything has been done correctly, this should immediately achieve the Contract and give 4-LOM another turn. Use ${lomSpecial1} on the ${core} to call a mass assist.</div></div>
+  </div></section>`;
+
+  const b1Turns = variant === 'b1'
+    ? `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>B1:</strong> After the ${core} has been destroyed, use ${b1Special1} on ${arm3}.</div></li>`
+    : `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Jaxxon:</strong> Always use ${jaxxonBasic}.</div></li>`;
+
+  const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">
+    <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Asajj:</strong> ${asajjSpecial2} is preferred because it calls 4-LOM to assist twice. Otherwise, use whatever is available.</div></li>
+    ${b1Turns}
+    <li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>4-LOM:</strong> When choosing between ${lomSpecial2} and Basic, always use ${lomSpecial2}. It calls Asajj to assist, and her damage scales enormously later in the fight.</div></li>
+    <li class="sg-step"><div class="sg-step-copy"><strong>Otherwise:</strong> Follow the kill order shown above.</div></li>
+  </ul></section>`;
+
   return setup + opening + everyTurn;
 }
 
@@ -2907,10 +3018,12 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
   if (!tierBlocks.length) return '';
   return `<section class="sg-panel sg-wide sg-important-modifiers"><h3 class="sg-heading">Important Modifiers</h3>${tierBlocks.join('')}</section>`;
 }
-function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant) {
+function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant) {
   const strategyTargetIconMap = mandoVariant
     ? strategyTargetIconsForOrder(MANDO_KILL_ORDER)
-    : rebelVariant
+    : bountyHunterVariant
+      ? strategyTargetIconsForOrder(BOUNTY_HUNTER_KILL_ORDER)
+      : rebelVariant
       ? strategyTargetIconsForOrder(
           rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
           : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
@@ -2919,7 +3032,9 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
       : null;
   const guide = mandoVariant
     ? strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap)
-    : carsonVariant >= 0 && carsonVariant <= 2
+    : bountyHunterVariant
+      ? strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap)
+      : carsonVariant >= 0 && carsonVariant <= 2
       ? strategyGuidePanelsHTML(assets, carsonVariant)
       : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
   const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, strategyTargetIconMap);
@@ -2950,8 +3065,9 @@ function strategyHTML(units, eff, plan) {
   const carsonVariant = strategyCarsonVariant(units, eff, plan);
   const rebelVariant = strategyRebelsVariant(units, eff, plan);
   const mandoVariant = strategyMandoVariant();
+  const bountyHunterVariant = strategyBountyHunterVariant(teamInfo);
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
-  const killOrder = mandoVariant ? MANDO_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
+  const killOrder = mandoVariant ? MANDO_KILL_ORDER : bountyHunterVariant ? BOUNTY_HUNTER_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
     : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
     : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
     : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
@@ -2974,7 +3090,7 @@ function strategyHTML(units, eff, plan) {
             <div class="strategy-selected-actions"><button type="button" class="strategy-alt-toggle" data-strategy-alt-toggle aria-expanded="${strategy.altOpen ? 'true' : 'false'}">Alternative Teams</button></div>
             <button type="button" class="strategy-close" data-strategy-close aria-label="Close strategy">×</button>
           </div>
-          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant, mandoVariant)}
+          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant)}
         </div>
       </section>
       ${showPicker ? `<aside class="strategy-picker" aria-label="Choose an alternative team"><div class="strategy-picker-head"><span>CHOOSE A TEAM</span><button type="button" class="strategy-picker-back" data-strategy-alt-close>Back</button></div><div class="strategy-factions">${factions}</div></aside>` : ''}
@@ -3753,9 +3869,12 @@ function teamView(r, units, eff, plan) {
 function soloInnerHTML(x, units) {
   const s = x.s, u = units[s.name], side = (RAID_TEAMS.find(d => d.id === s.team) || {}).side;
   const teamName = x.t.def.name;
-  const p = [`<b>Tier 0 only</b> as a one-man attempt: ${esc(soloDisplayName(s))} (${stateText(u)}) counts as a full team at Gear 13+. <b>R5 is recommended</b> if you don't want to remod.`];
-  if (s.fillers) p.push(`Needs ${s.fillers} leftover raid units that aren't used in any other attempt; recommended: ${x.fill.map(n => esc(n)).join(', ')}.`);
-  p.push(x.after == null ? `The remaining ${esc(teamName)} lineup is not selected as a separate attempt.`
+  const isDarthVaderSolo = s.name === "Darth Vader (Duel's End)";
+  const p = isDarthVaderSolo
+    ? ["Darth Vader can solo this tier, relic 5 is preferred if you don't want to remod."]
+    : [`<b>Tier 0 only</b> as a one-man attempt: ${esc(soloDisplayName(s))} (${stateText(u)}) counts as a full team at Gear 13+. <b>R5 is recommended</b> if you don't want to remod.`];
+  if (!isDarthVaderSolo && s.fillers) p.push(`Needs ${s.fillers} leftover raid units that aren't used in any other attempt; recommended: ${x.fill.map(n => esc(n)).join(', ')}.`);
+  if (!isDarthVaderSolo) p.push(x.after == null ? `The remaining ${esc(teamName)} lineup is not selected as a separate attempt.`
     : x.after < 0 ? `${esc(teamName)} cannot field a full team without this unit.`
     : `${esc(teamName)} is also fielded without this unit at Tier ${x.after}.`);
   return `<div class="team-top">

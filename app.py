@@ -91,27 +91,6 @@ ALLOWED_EXTERNAL_HOSTS = {
     "raw.githubusercontent.com",
 }
 
-# Maintenance can be toggled at runtime with a flag file in the container's
-# writable temporary filesystem. DATA_DIR is intentionally not used here:
-# production mounts it read-only to protect persistent account/cache/security data.
-# Set RAIDHUB_MAINTENANCE_FLAG_FILE to a different writable path when desired.
-MAINTENANCE_FLAG_FILE = Path(os.environ.get(
-    "RAIDHUB_MAINTENANCE_FLAG_FILE",
-    "/tmp/raid-hub-maintenance.enabled",
-))
-MAINTENANCE_TRUE_VALUES = {"1", "true", "yes", "on"}
-
-
-def maintenance_mode_enabled():
-    """Return whether the public site should show its maintenance page."""
-    env_value = os.environ.get("RAIDHUB_MAINTENANCE_MODE", "").strip().lower()
-    if env_value in MAINTENANCE_TRUE_VALUES:
-        return True
-    try:
-        return MAINTENANCE_FLAG_FILE.is_file()
-    except OSError:
-        return False
-
 # Canonical roster names are server-owned. Visitors cannot generate arbitrary raid-cache variants.
 RAID_NAMES = (
     "Darth Jar Jar", "The Ronin", "Yoda (Dark Side Vision)", "Darth Vader (Duel's End)",
@@ -1703,6 +1682,11 @@ STRATEGY_UNITS = (
     ("Mara Jade Skywalker", "MARAJADESKYWALKER"),
     ("Yoda & Chewie", "YODACHEWBACCA"),
     ("Colonel Ward", "COLONELWARD"),
+    # Bounty Hunter strategy guide ability icons.
+    ("Asajj Ventress (Dark Disciple)", "ASAJJDARKDISCIPLE"),
+    ("4-LOM", "4LOM"),
+    ("Mercenary Guard Droid (B1)", "B1MERCDROID"),
+    ("Jaxxon", "JAXXON"),
 )
 STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5]
 # Verified from Comlink's units.basicAttackRef -> ability.id relationship and
@@ -2144,38 +2128,21 @@ def add_security_headers(response):
     )
     if COOKIE_SECURE:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.path.startswith("/api/") or request.path in ("/", "/maintenance-status"):
+    if request.path.startswith("/api/") or request.path == "/":
         response.headers["Cache-Control"] = "no-store"
     return response
 
 
-@app.before_request
-def block_api_during_maintenance():
-    """Prevent active clients from continuing to use API endpoints during maintenance."""
-    if maintenance_mode_enabled() and request.path.startswith("/api/"):
-        return jsonify(error="Raid Hub is temporarily unavailable while maintenance is in progress."), 503
-
-
 @app.route("/healthz")
 def healthz():
-    # Keep the container health check available so orchestration does not restart the app.
     return "ok", 200, {"Cache-Control": "no-store"}
-
-
-@app.route("/maintenance-status")
-def maintenance_status():
-    # The maintenance page polls this endpoint to detect when the site is back.
-    # The normal application deliberately does not poll, so entering maintenance
-    # never forces active visitors to refresh into the maintenance screen.
-    return jsonify(maintenance=maintenance_mode_enabled()), 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/")
 def index():
     nonce = secrets.token_urlsafe(24)
     g.csp_nonce = nonce
-    page_name = "maintenance.html" if maintenance_mode_enabled() else "index.html"
-    html = (PROJECT_DIR / page_name).read_text(encoding="utf-8")
+    html = (PROJECT_DIR / "index.html").read_text(encoding="utf-8")
     html, count = re.subn(r"<script(\s|>)", lambda match: f'<script nonce="{nonce}"' + match.group(1), html, count=1, flags=re.I)
     if count != 1:
         return "Application entry point is not configured correctly.", 500
