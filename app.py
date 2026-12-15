@@ -107,6 +107,7 @@ RAID_NAMES = (
 HTTP = requests.Session()
 HTTP.trust_env = False
 GAMEDATA_PORTRAITS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/playerPortrait.json"
+GAMEDATA_GUILD_BANNER = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/guildBanner.json"
 GAMEDATA_SKILLS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/skill.json"
 GAMEDATA_ABILITIES = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/ability.json"
 GAMEDATA_EFFECTS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/effect.json.br"
@@ -435,6 +436,94 @@ def texture_urls(name):
     return [f"https://game-assets.swgoh.gg/textures/{n}.png" for n in names]
 
 
+def _guild_banner_catalog():
+    """Return the small, versioned Comlink guild-banner catalogue from trusted game data."""
+    raw = cached_external_bytes(
+        "guild_banner", GAMEDATA_GUILD_BANNER,
+        ttl=GAMEDATA_CACHE_TTL, timeout=20, max_bytes=8 * 1024 * 1024,
+    )
+    document = json.loads(raw)
+    data = document.get("data", document) if isinstance(document, dict) else {}
+    if not isinstance(data, dict):
+        raise ValueError("Guild banner game data has an unexpected structure")
+    return data
+
+
+def _swgoh_color_to_css(value):
+    """Convert game-data colors such as 0xA4DCFFFF into CSS hex colors."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if value.startswith("0x"):
+        value = value[2:]
+    if len(value) not in (6, 8) or not re.fullmatch(r"[0-9A-Fa-f]+", value):
+        return None
+    # The final byte is alpha; the guild emblem surface uses an opaque CSS color.
+    return "#" + value[:6]
+
+
+def guild_emblem_info(player_profiles, guild_profile=None):
+    """Resolve the actual guild logo selected by either authorized player profile.
+
+    Comlink returns an ID such as guild_icon_jedi, not a texture filename. The
+    guildBanner game-data collection maps that ID to its real `uiLogo`/`logo`
+    texture. Never substitute a generic SVG or unrelated profile symbol.
+    """
+    profiles = [profile for profile in (player_profiles or []) if isinstance(profile, dict)]
+    guild_profile = guild_profile if isinstance(guild_profile, dict) else {}
+
+    logo_id = next((str(profile.get("guildBannerLogo")) for profile in profiles
+                    if profile.get("guildBannerLogo")), None)
+    if not logo_id:
+        logo_id = str(guild_profile.get("bannerLogoId") or guild_profile.get("guildBannerLogo") or "") or None
+
+    icon_url = None
+    if logo_id:
+        try:
+            catalog = _guild_banner_catalog()
+            definitions = catalog.get("logoDefinition") or []
+            definition = next((item for item in definitions
+                               if isinstance(item, dict) and str(item.get("id", "")).casefold() == logo_id.casefold()), None)
+            if definition:
+                # uiLogo is the small, purpose-built icon used in guild/profile UI.
+                textures = [definition.get("uiLogo"), definition.get("logo")]
+                candidates = []
+                for texture in textures:
+                    if isinstance(texture, str) and texture:
+                        candidates.extend(texture_urls(texture))
+                icon_url = pick_working(candidates) if candidates else None
+            elif logo_id.startswith("tex."):
+                icon_url = pick_working(texture_urls(logo_id))
+            if not icon_url:
+                print(f"[raid hub] No guild-banner texture resolved for logo id {logo_id!r}.", flush=True)
+        except Exception as exc:
+            print(f"[raid hub] Guild emblem resolution failed for {logo_id!r}: {type(exc).__name__}: {exc}", flush=True)
+
+    color_id = next((str(profile.get("guildBannerColor")) for profile in profiles
+                     if profile.get("guildBannerColor")), None)
+    if not color_id:
+        color_id = str(guild_profile.get("bannerColorId") or "") or None
+    background_color = tint_color = None
+    if color_id:
+        try:
+            catalog = _guild_banner_catalog()
+            color = next((item for item in (catalog.get("color") or [])
+                          if isinstance(item, dict) and str(item.get("id", "")).casefold() == color_id.casefold()), None)
+            if color:
+                background_color = _swgoh_color_to_css(color.get("backgroundColor"))
+                tint_color = _swgoh_color_to_css(color.get("tintColor"))
+        except Exception:
+            pass
+
+    return {
+        "icon_url": icon_url,
+        "background_color": background_color,
+        "tint_color": tint_color,
+        "logo_id": logo_id,
+        "color_id": color_id,
+    }
+
+
 def unit_urls(base_id, thumb=None):
     """Portrait candidates, best first. `thumb` is the game's own texture name (e.g. 'tex.charui_ig-90') from gamedata:
     it can't be guessed from the base id (IG90 -> ig-90, BISHOP -> colonelward, RACCOON -> rotta ...)."""
@@ -527,15 +616,16 @@ def build_player(code):
 
     # --- guild
     guild_name, members, guild_member_league = raw.get("guildName") or "No guild", 0, None
+    guild_profile = {}
     if raw.get("guildId"):
         try:
-            g = get_guild_raw(raw["guildId"]).get("guild", {})
+            g = _guild_payload(get_guild_raw(raw["guildId"]))
             for m in g.get("member", []):
                 if m.get("playerId") == raw.get("playerId"):
                     guild_member_league = find_league(m) or (str(m.get("leagueId")).upper() if m.get("leagueId") else None)
-            prof = g.get("profile", {})
-            guild_name = prof.get("name", guild_name)
-            members = prof.get("memberCount", len(g.get("member", [])))
+            guild_profile = g.get("profile", {}) if isinstance(g.get("profile"), dict) else {}
+            guild_name = guild_profile.get("name", guild_name)
+            members = guild_profile.get("memberCount", len(g.get("member", [])))
         except Exception:
             pass
 
@@ -572,9 +662,8 @@ def build_player(code):
     if not icon:
         icon = portrait
 
-    # --- guild emblem (may stay None; the page then shows its built-in emblem)
-    logo = raw.get("guildBannerLogo") or raw.get("guildLogoBackground")
-    guild_icon = pick_working(texture_urls(logo)) if logo else None
+    # --- actual guild emblem, resolved from this player's Comlink guild-banner ID
+    guild_emblem = guild_emblem_info([raw], guild_profile)
 
     return {
         "code": code,
@@ -583,7 +672,12 @@ def build_player(code):
         "league": league,
         "icon": icon,
         "portrait": portrait,
-        "guild": {"name": guild_name, "members": members, "icon": 0, "iconUrl": guild_icon},
+        "guild": {
+            "name": guild_name, "members": members,
+            "iconUrl": guild_emblem["icon_url"],
+            "iconBackground": guild_emblem["background_color"],
+            "iconTint": guild_emblem["tint_color"],
+        },
     }
 
 
@@ -2225,23 +2319,24 @@ def api_guild_lookup():
             return jsonify(error="The guild member list was incomplete or invalid."), 502
 
         guild_name = str(guild_profile.get("name") or auth_name or selected.get("guildName") or "Guild")
-        # The selected Main/Alt profile may not expose a guild emblem field.
-        # Prefer its own emblem, then fall back to either authorized guild member.
-        icon_name = (
-            selected.get("guildBannerLogo") or selected.get("guildLogoBackground")
-            or profiles[AUTHORIZED_GUILD_CODES[0]].get("guildBannerLogo")
-            or profiles[AUTHORIZED_GUILD_CODES[0]].get("guildLogoBackground")
-            or profiles[AUTHORIZED_GUILD_CODES[1]].get("guildBannerLogo")
-            or profiles[AUTHORIZED_GUILD_CODES[1]].get("guildLogoBackground")
+        # The emblem is taken from the two fixed, authorized Ally Codes, then
+        # resolved through Comlink's guildBanner game-data mapping. Do not use
+        # a generic SVG/checkmark as a substitute.
+        guild_emblem = guild_emblem_info(
+            [profiles[AUTHORIZED_GUILD_CODES[0]], profiles[AUTHORIZED_GUILD_CODES[1]]],
+            guild_profile,
         )
-        icon_urls = texture_urls(icon_name) if icon_name else []
         member_rows = []
         for pid in member_ids:
             row = member_lookup[pid]
+            member_portrait_id = row.get("playerPortrait")
+            member_icon_name = portrait_icon_name(member_portrait_id) if member_portrait_id else None
+            member_icon_urls = texture_urls(member_icon_name) if member_icon_name else []
             member_rows.append({
                 "player_id": pid,
                 "name": str(row.get("playerName") or row.get("name") or "Player Name"),
                 "league": find_league(row) or (str(row.get("leagueId") or "").upper() or None),
+                "icon_url": member_icon_urls[0] if member_icon_urls else None,
             })
         token = _guild_roster_token(authorized_guild_id, member_ids)
         account_name = str(selected.get("name") or _known_account_name(code) or "Unknown")
@@ -2254,7 +2349,9 @@ def api_guild_lookup():
                 "id": authorized_guild_id,
                 "name": guild_name,
                 "member_count": len(member_ids),
-                "icon_url": icon_urls[0] if icon_urls else None,
+                "icon_url": guild_emblem["icon_url"],
+                "icon_background": guild_emblem["background_color"],
+                "icon_tint": guild_emblem["tint_color"],
             },
             "members": member_rows,
             "roster_token": token,
