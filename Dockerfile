@@ -14,8 +14,8 @@ WORKDIR /app
 COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 
-COPY --chown=root:root app.py index.html entrypoint.sh ./
-RUN chmod 0444 app.py index.html requirements.txt \
+COPY --chown=root:root app.py index.html maintenance.html entrypoint.sh ./
+RUN chmod 0444 app.py index.html maintenance.html requirements.txt \
     && chmod 0555 entrypoint.sh \
     && mkdir -p /tmp \
     && chown root:root /app /tmp
