@@ -38,10 +38,17 @@ body{
 .shell{width:min(1100px,100%);border:1px solid rgba(255,227,163,.31);border-radius:20px;background:linear-gradient(145deg,rgba(8,11,23,.91),rgba(4,6,14,.86));box-shadow:0 28px 90px rgba(0,0,0,.56),0 0 42px -26px var(--accent),inset 0 1px 0 rgba(255,255,255,.035);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);overflow:hidden;}
 .topline{height:3px;background:linear-gradient(90deg,transparent,var(--accent2) 16%,var(--accent) 50%,var(--accent2) 84%,transparent);opacity:.85;}
 .header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 30px;border-bottom:1px solid rgba(255,227,163,.14);}
+.header-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:none;}
+.language-switch{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:2px;height:28px;padding:2px;border:1px solid rgba(255,227,163,.25);border-radius:7px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);}
+.language-switch button{min-width:31px;height:22px;padding:0 6px;border:0;border-radius:4px;background:transparent;color:#9299ae;cursor:pointer;font:700 10px var(--display);letter-spacing:.08em;transition:background .16s ease,color .16s ease,box-shadow .16s ease;}
+.language-switch button:hover{color:var(--text);}
+.language-switch button[aria-pressed="true"]{color:#15151a;background:var(--accent);box-shadow:0 0 10px -5px var(--accent);}
+.language-switch button:focus-visible{outline:2px solid var(--accent2);outline-offset:2px;}
 .brand{display:flex;align-items:center;gap:13px;min-width:0;}
 .brand-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border:1px solid rgba(255,227,163,.42);border-radius:12px;background:linear-gradient(145deg,rgba(255,227,163,.12),rgba(143,180,255,.07));box-shadow:0 0 24px -14px var(--accent);}
 .brand-mark svg{width:25px;height:25px;}
 .brand-name{font:700 17px/1 var(--display);letter-spacing:.18em;color:var(--accent);}
+.headline-first{color:#f8f2e7;text-shadow:none;}
 .mode{display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(255,174,112,.3);border-radius:999px;background:rgba(160,71,35,.10);color:#ffc18e;font:700 10px var(--display);letter-spacing:.13em;white-space:nowrap;}
 .mode-dot{width:7px;height:7px;border-radius:50%;background:#ffad70;box-shadow:0 0 12px #ff925b;animation:pulse 1.8s ease-in-out infinite;}
 .content{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(340px,.98fr);gap:38px;align-items:center;padding:clamp(28px,5vw,58px);}
@@ -161,8 +168,8 @@ h1 span{display:block;color:var(--accent);text-shadow:0 0 28px rgba(255,227,163,
 @keyframes armWork{to{transform:rotate(-7deg)}}
 @keyframes spark{0%{opacity:0;transform:translate(0,12px) scale(.3)}25%{opacity:1}100%{opacity:0;transform:translate(17px,-34px) scale(0)}}
 @media(max-width:820px){.content{grid-template-columns:1fr;gap:24px;padding:30px 26px}.copy{max-width:680px}.stage-frame{min-height:310px;max-height:380px;aspect-ratio:1.65/1}.lead{max-width:650px}.note{margin-top:20px}.footer-line{margin-top:19px}}
-@media(max-width:520px){.page{justify-content:flex-start;padding:16px 12px 150px}.header{padding:16px 17px}.brand-mark{width:36px;height:36px}.brand-name{font-size:14px}.mode{padding:7px 9px;font-size:8px;letter-spacing:.07em}.content{padding:28px 18px;gap:22px}h1{font-size:clamp(34px,10vw,48px)}.lead{font-size:17px}.stage-frame{min-height:270px;aspect-ratio:1.12/1}.droid-scene{grid-template-columns:1fr 92px;padding:43px 13px 38px}.droid{transform:scale(.82);transform-origin:center}.diag-item{font-size:8px}.diag-item b{font-size:9px}.switcher{right:10px;bottom:10px;width:calc(100vw - 20px);padding:9px}.choice{gap:4px;padding:7px 2px}.choice-label{font-size:7px}.choice-icon svg{width:17px;height:17px}.switcher-head{font-size:8px}}
-@media(max-width:360px){.mode{font-size:0;gap:0}.mode-dot{width:8px;height:8px}.brand-name{letter-spacing:.1em}.choices{gap:4px}.choice-label{letter-spacing:0}}
+@media(max-width:520px){.page{justify-content:flex-start;padding:16px 12px 150px}.header{padding:16px 17px;gap:8px}.header-tools{gap:6px}.language-switch{height:26px;padding:2px}.language-switch button{min-width:27px;height:20px;padding:0 4px;font-size:9px}.brand-mark{width:36px;height:36px}.brand-name{font-size:14px}.mode{padding:7px 8px;font-size:7px;letter-spacing:.04em;gap:6px}.content{padding:28px 18px;gap:22px}h1{font-size:clamp(34px,10vw,48px)}.lead{font-size:17px}.stage-frame{min-height:270px;aspect-ratio:1.12/1}.droid-scene{grid-template-columns:1fr 92px;padding:43px 13px 38px}.droid{transform:scale(.82);transform-origin:center}.diag-item{font-size:8px}.diag-item b{font-size:9px}.switcher{right:10px;bottom:10px;width:calc(100vw - 20px);padding:9px}.choice{gap:4px;padding:7px 2px}.choice-label{font-size:7px}.choice-icon svg{width:17px;height:17px}.switcher-head{font-size:8px}}
+@media(max-width:360px){.mode{font-size:0;gap:0;padding:7px}.mode-dot{width:8px;height:8px}.brand-name{letter-spacing:.1em}.choices{gap:4px}.choice-label{letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -179,25 +186,31 @@ h1 span{display:block;color:var(--accent);text-shadow:0 0 28px rgba(255,227,163,
         </div>
         <div class="brand-name">RAID HUB</div>
       </div>
-      <div class="mode"><span class="mode-dot"></span> MAINTENANCE MODE</div>
+      <div class="header-tools">
+        <div class="mode"><span class="mode-dot"></span><span data-i18n="maintenanceMode">MAINTENANCE MODE</span></div>
+        <div class="language-switch" role="group" aria-label="Language" title="Language">
+          <button type="button" data-language="en" aria-label="English" title="English" aria-pressed="true">EN</button>
+          <button type="button" data-language="bg" aria-label="Bulgarian" title="Български" aria-pressed="false">BG</button>
+        </div>
+      </div>
     </header>
     <div class="content">
       <section class="copy">
-        <div class="eyebrow">SYSTEM UPDATE IN PROGRESS</div>
-        <h1 id="main-title">A brief stop<span>between stars.</span></h1>
-        <p class="lead">RaidHub is in the hangar while we tune the engines, recalibrate the holotables and get everything ready for your next raid.</p>
+        <div class="eyebrow" data-i18n="eyebrow">SYSTEM UPDATE IN PROGRESS</div>
+        <h1 id="main-title"><span class="headline-first" data-i18n="headlineTop">A brief stop</span><span data-i18n="headlineBottom">between stars.</span></h1>
+        <p class="lead" data-i18n="lead">RaidHub is in the hangar while we tune the engines, recalibrate the holotables and get everything ready for your next raid.</p>
         <div class="note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 19H3L12 3Z"/><path d="M12 9v4m0 3h.01"/></svg>
-          <span>The site is currently in maintenance and should be back online in a few minutes.</span>
+          <span data-i18n="notice">The site is currently in maintenance and should be back online in a few minutes.</span>
         </div>
       </section>
       <section class="stage-wrap" aria-label="Hyperspace transit animation">
         <div class="stage-frame">
-          <div class="stage-top"><span>MAINTENANCE BAY / 01</span><span>TRANSIT WINDOW OPEN</span></div>
+          <div class="stage-top"><span data-i18n="bay">MAINTENANCE BAY / 01</span><span data-i18n="window">TRANSIT WINDOW OPEN</span></div>
           <div class="gimmick active" data-scene="0">
             <div class="warp" id="warp-scene"><div class="warp-core"></div></div>
           </div>
-          <div class="stage-caption"><span>RAIDHUB FIELD OPERATIONS</span><strong>HYPERSPACE TRANSIT</strong></div>
+          <div class="stage-caption"><span data-i18n="fieldOps">RAIDHUB FIELD OPERATIONS</span><strong data-i18n="hyperspace">HYPERSPACE TRANSIT</strong></div>
         </div>
       </section>
     </div>
@@ -224,6 +237,75 @@ sizeSky();seedSky();if(REDUCED)drawSky(performance.now());else requestAnimationF
 /* Restored original Hyperspace Transit animation: 115px ring core and 32 travelling streaks. */
 function makeWarp(){const warp=document.getElementById('warp-scene');for(let i=0;i<32;i++){const s=document.createElement('span');s.className='warp-streak';s.style.setProperty('--x',(8+Math.random()*84)+'%');s.style.setProperty('--y',(13+Math.random()*68)+'%');s.style.setProperty('--len',(28+Math.random()*115)+'px');s.style.setProperty('--angle',(-22+Math.random()*44)+'deg');s.style.setProperty('--dur',(1.1+Math.random()*2.2)+'s');s.style.setProperty('--delay',(-Math.random()*3)+'s');warp.appendChild(s);}}
 makeWarp();
+
+/* Match the language preference used by the main RaidHub interface. */
+const LANGUAGE_STORAGE_KEY = 'raid-hub-language-v1';
+const MAINTENANCE_TRANSLATIONS = {
+  maintenanceMode: {en:'MAINTENANCE MODE', bg:'РЕЖИМ НА ПОДДРЪЖКА'},
+  eyebrow: {en:'SYSTEM UPDATE IN PROGRESS', bg:'СИСТЕМАТА СЕ АКТУАЛИЗИРА'},
+  headlineTop: {en:'A brief stop', bg:'Кратка спирка'},
+  headlineBottom: {en:'between stars.', bg:'между звездите.'},
+  lead: {
+    en:'RaidHub is in the hangar while we tune the engines, recalibrate the holotables and get everything ready for your next raid.',
+    bg:'RaidHub е в хангара, докато настройваме двигателите, калибрираме холотаблиците и подготвяме всичко за следващия ти рейд.'
+  },
+  notice: {
+    en:'The site is currently in maintenance and should be back online in a few minutes.',
+    bg:'Сайтът в момента е в профилактика и би трябвало да бъде отново достъпен след няколко минути.'
+  },
+  bay: {en:'MAINTENANCE BAY / 01', bg:'ЗОНА ЗА ПОДДРЪЖКА / 01'},
+  window: {en:'TRANSIT WINDOW OPEN', bg:'ПРОЗОРЕЦЪТ ЗА ПРЕХОД Е ОТВОРЕН'},
+  fieldOps: {en:'RAIDHUB FIELD OPERATIONS', bg:'ОПЕРАТИВЕН ЦЕНТЪР НА RAIDHUB'},
+  hyperspace: {en:'HYPERSPACE TRANSIT', bg:'ХИПЕРПРОСТРАНСТВЕН ПРЕХОД'}
+};
+let currentLanguage = 'en';
+try { currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'bg' ? 'bg' : 'en'; } catch (_) {}
+function applyMaintenanceLanguage(language) {
+  currentLanguage = language === 'bg' ? 'bg' : 'en';
+  try { localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLanguage); } catch (_) {}
+  document.documentElement.lang = currentLanguage;
+  document.title = currentLanguage === 'bg' ? 'RaidHub | Поддръжка' : 'RaidHub | Maintenance';
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    const entry = MAINTENANCE_TRANSLATIONS[element.dataset.i18n];
+    if (entry) element.textContent = entry[currentLanguage];
+  });
+  document.querySelectorAll('[data-language]').forEach(button => {
+    const active = button.dataset.language === currentLanguage;
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    button.title = button.dataset.language === 'bg' ? 'Български' : 'English';
+    button.setAttribute('aria-label', button.title);
+  });
+}
+document.querySelectorAll('[data-language]').forEach(button => {
+  button.addEventListener('click', () => applyMaintenanceLanguage(button.dataset.language));
+});
+applyMaintenanceLanguage(currentLanguage);
+
+/*
+ * Only the maintenance page polls for the site returning to service.
+ * The normal RaidHub page has no corresponding poll, so enabling maintenance
+ * never automatically refreshes visitors into this page.
+ */
+let completionNavigationStarted = false;
+async function checkMaintenanceCompletion() {
+  if (completionNavigationStarted || document.visibilityState === 'hidden') return;
+  try {
+    const response = await fetch('/maintenance-status?check=' + Date.now(), {
+      method: 'GET', cache: 'no-store', credentials: 'same-origin',
+      headers: {'Accept': 'application/json'}
+    });
+    if (!response.ok) return;
+    const status = await response.json();
+    if (status && status.maintenance === false) {
+      completionNavigationStarted = true;
+      window.location.reload();
+    }
+  } catch (_) {
+    // A temporary connection failure should not interrupt the maintenance page.
+  }
+}
+window.setTimeout(checkMaintenanceCompletion, 2500);
+window.setInterval(checkMaintenanceCompletion, 5000);
 </script>
 </body>
 </html>

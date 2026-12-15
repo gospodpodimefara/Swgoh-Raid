@@ -2144,7 +2144,7 @@ def add_security_headers(response):
     )
     if COOKIE_SECURE:
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
-    if request.path.startswith("/api/") or request.path == "/":
+    if request.path.startswith("/api/") or request.path in ("/", "/maintenance-status"):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -2160,6 +2160,14 @@ def block_api_during_maintenance():
 def healthz():
     # Keep the container health check available so orchestration does not restart the app.
     return "ok", 200, {"Cache-Control": "no-store"}
+
+
+@app.route("/maintenance-status")
+def maintenance_status():
+    # The maintenance page polls this endpoint to detect when the site is back.
+    # The normal application deliberately does not poll, so entering maintenance
+    # never forces active visitors to refresh into the maintenance screen.
+    return jsonify(maintenance=maintenance_mode_enabled()), 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/")
