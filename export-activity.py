@@ -26,7 +26,7 @@ DEFAULT_INPUT = RAIDHUB_ROOT / "data" / "security" / "activity.jsonl"
 DEFAULT_OUTPUT_DIR = RAIDHUB_ROOT / "data" / "security" / "exports"
 VALID_EVENTS = {
     "site_entry", "account_search", "account_saved", "account_selected", "account_present",
-    "raid_readiness_check", "account_refresh",
+    "raid_readiness_check", "guild_readiness_opened", "account_refresh",
 }
 
 
@@ -85,7 +85,7 @@ def read_events(path: Path) -> tuple[list[dict[str, Any]], int]:
                     clean.pop("account_name", None)
                 else:
                     clean["account_name"] = name.strip()[:100] or None
-            if clean.get("result") not in {None, "success", "not_found", "busy", "upstream_error", "invalid_data"}:
+            if clean.get("result") not in {None, "success", "opened", "not_found", "busy", "upstream_error", "invalid_data"}:
                 clean.pop("result", None)
             if clean.get("role") not in {None, "main", "alt"}:
                 clean.pop("role", None)
@@ -145,6 +145,7 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
                 "successful_searches": 0,
                 "failed_searches": 0,
                 "readiness_checks": 0,
+                "guild_readiness_opens": 0,
                 "account_saves": [],
                 "account_selections": [],
                 "saved_account_presence": [],
@@ -172,6 +173,8 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
                     account["failed_searches"] += 1
             elif event_type == "raid_readiness_check":
                 account["readiness_checks"] += 1
+            elif event_type == "guild_readiness_opened":
+                account["guild_readiness_opens"] += 1
             elif event_type == "account_refresh":
                 account["refreshes"] += 1
             elif event_type == "account_saved":
@@ -189,6 +192,7 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
                 "visitor_ids": set(),
                 "searches": 0,
                 "readiness_checks": 0,
+                "guild_readiness_opens": 0,
                 "saved_account_presence_events": 0,
                 "refreshes": 0,
             })
@@ -204,6 +208,8 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
                 global_account["searches"] += 1
             elif event_type == "raid_readiness_check":
                 global_account["readiness_checks"] += 1
+            elif event_type == "guild_readiness_opened":
+                global_account["guild_readiness_opens"] += 1
             elif event_type == "account_present":
                 global_account["saved_account_presence_events"] += 1
             elif event_type == "account_refresh":
@@ -239,6 +245,7 @@ def aggregate(events: list[dict[str, Any]]) -> dict[str, Any]:
         "account_selections": counts["account_selected"],
         "saved_account_presence_events": counts["account_present"],
         "readiness_checks": counts["raid_readiness_check"],
+        "guild_readiness_opens": counts["guild_readiness_opened"],
         "account_refreshes": counts["account_refresh"],
     }
     return {"summary": summary, "visitors": visitor_rows, "accounts": global_rows}

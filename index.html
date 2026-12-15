@@ -4028,6 +4028,9 @@ function onGuildBtn() {
   const account = state.accounts[state.active];
   if (!account) return;
   if (guildReadiness.open) { guildReadiness.open = false; raid.open = false; renderRaid(); renderGuildReadiness(); return; }
+  // Record the panel opening itself, including reopening already-loaded guild data.
+  // This is fire-and-forget so analytics can never delay the UI.
+  void recordAccountUse(account.code, state.active, 'guild_readiness_opened');
   // Close alternative-team and strategy overlays before replacing the readiness panel.
   raid.alt = null; raid.open = false;
   if (strategy.open) closeStrategy();
@@ -4173,14 +4176,13 @@ function renderGuildReadiness() {
     </div>`;
   localizeSubtree(refs.guildBox);
 }
-async function postGuildJson(url, payload, generation, isGuildLookup = false) {
+async function postGuildJson(url, payload, generation) {
   let lastError = null;
   for (let attempt = 0; attempt < 3; attempt++) {
     if (generation !== guildReadiness.generation) throw new Error('cancelled');
     let response;
     try {
       const headers = { 'Content-Type': 'application/json' };
-      if (isGuildLookup) { headers['X-RaidHub-Activity'] = 'guild-readiness-check'; headers['X-RaidHub-Account-Role'] = state.active || ''; }
       response = await fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers, body: JSON.stringify(payload) });
     } catch (error) {
       lastError = error;
@@ -4202,7 +4204,7 @@ async function loadGuildReadiness(code) {
   renderGuildReadiness();
   guildReadiness.promise = (async () => {
     try {
-      const lookup = await postGuildJson('/api/guild/lookup', { ally_code: String(code) }, generation, true);
+      const lookup = await postGuildJson('/api/guild/lookup', { ally_code: String(code) }, generation);
       if (generation !== guildReadiness.generation) return;
       guildReadiness.data = lookup;
       guildReadiness.members = (lookup.members || []).map(member => ({

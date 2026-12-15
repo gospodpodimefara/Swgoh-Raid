@@ -1588,7 +1588,7 @@ def _write_activity_event(context, event, *, ally_code=None, account_name=None, 
         return False
     if event not in {
         "site_entry", "account_search", "account_saved", "account_selected", "account_present",
-        "raid_readiness_check", "account_refresh",
+        "raid_readiness_check", "guild_readiness_opened", "account_refresh",
     }:
         return False
 
@@ -1606,7 +1606,7 @@ def _write_activity_event(context, event, *, ally_code=None, account_name=None, 
         record["ally_code"] = ally_code
     if isinstance(account_name, str) and account_name.strip():
         record["account_name"] = account_name.strip()[:100]
-    if result in {"success", "not_found", "busy", "upstream_error", "invalid_data"}:
+    if result in {"success", "opened", "not_found", "busy", "upstream_error", "invalid_data"}:
         record["result"] = result
     if role in {"main", "alt"}:
         record["role"] = role
@@ -2236,7 +2236,7 @@ def api_activity_session():
 
 @app.route("/api/activity/account", methods=["POST"])
 def api_activity_account():
-    """Record a Main/Alt save or switch; accepts only a validated Ally Code and role."""
+    """Record Main/Alt account use or a full Guild Readiness panel open."""
     if not _same_origin_mutation():
         return jsonify(error="Request rejected."), 403
     if request.headers.get("X-RaidHub-Activity") != "account-use":
@@ -2250,14 +2250,20 @@ def api_activity_account():
     code = body.get("ally_code")
     role = body.get("role")
     action = body.get("action")
-    if not isinstance(code, str) or not re.fullmatch(r"\d{9}", code) or role not in {"main", "alt"} or action not in {"saved", "selected", "present"}:
+    action_events = {
+        "saved": ("account_saved", "success"),
+        "selected": ("account_selected", "success"),
+        "present": ("account_present", "success"),
+        "guild_readiness_opened": ("guild_readiness_opened", "opened"),
+    }
+    if not isinstance(code, str) or not re.fullmatch(r"\d{9}", code) or role not in {"main", "alt"} or action not in action_events:
         return jsonify(error="Invalid account activity."), 400
     # A browser may already have this Main/Alt account saved even after the
     # server-side player cache expires. Preserve the observed Ally Code link;
     # a later Comlink response can add or update the display name.
     account_name = _known_account_name(code)
-    event = {"saved": "account_saved", "selected": "account_selected", "present": "account_present"}[action]
-    _write_activity_event(context, event, ally_code=code, account_name=account_name, role=role, result="success")
+    event, result = action_events[action]
+    _write_activity_event(context, event, ally_code=code, account_name=account_name, role=role, result=result)
     return jsonify({"recorded": True}), 200, {"Cache-Control": "no-store"}
 
 
@@ -2382,11 +2388,6 @@ def api_guild_lookup():
                 "icon_url": member_icon_urls[0] if member_icon_urls else None,
             })
         token = _guild_roster_token(authorized_guild_id, member_ids)
-        account_name = str(selected.get("name") or _known_account_name(code) or "Unknown")
-        _record_browser_activity(
-            "guild-readiness-check", "guild_readiness_check", ally_code=code,
-            account_name=account_name, result="authorized", role=request.headers.get("X-RaidHub-Account-Role"),
-        )
         return jsonify({
             "guild": {
                 "id": authorized_guild_id,
