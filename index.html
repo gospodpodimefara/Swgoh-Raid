@@ -311,65 +311,82 @@ button { font-family: inherit; }
 .rule::before, .rule::after { content: ''; position: absolute; top: -3px; width: 7px; height: 7px; background: var(--accent); transform: rotate(45deg); }
 .rule::before { left: -3px; } .rule::after { right: -3px; }
 .g-icon { width: 52px; height: 52px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); color: var(--accent); }
-.guild-open { width: 100%; padding: 5px 8px; margin: -5px -8px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; border-radius: 14px; cursor: pointer; transition: background .18s, border-color .18s, box-shadow .18s; }
-.guild-open:not([aria-disabled="true"]):hover, .guild-open:not([aria-disabled="true"]):focus-visible { background: color-mix(in srgb, var(--accent) 8%, transparent); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); box-shadow: 0 0 18px -10px var(--accent); outline: none; }
-.guild-open[aria-disabled="true"] { cursor: default; opacity: .8; }
-.guildbox { padding: 26px 22px 22px; display: grid; gap: 22px; }
-.guildbox[hidden] { display: none; }
-.guild-titlebar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; }
-.guild-title-emblem { width: 58px; height: 58px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--field-bg); overflow: hidden; color: var(--accent); }
-.guild-title-emblem img { width: 100%; height: 100%; object-fit: contain; }
-.guild-title-name { max-width: 100%; font: 800 17px/1.2 var(--font-display); letter-spacing: .14em; text-transform: uppercase; overflow-wrap: anywhere; color: var(--text); }
-.guild-title-count { color: var(--muted); font: 500 12px var(--font-body); }
-.guild-score-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 20px; align-items: stretch; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--field-bg); }
-.guild-score-main { min-width: 0; display: grid; gap: 10px; }
-.guild-score-kicker { font: 700 10px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
-.guild-score-total { font: 800 clamp(25px, 4vw, 36px)/1 var(--font-body); letter-spacing: .02em; color: #fff; font-variant-numeric: tabular-nums; }
-.guild-score-status { color: var(--muted); font: 500 11px/1.4 var(--font-body); min-height: 15px; }
-.guild-crate-line { display: grid; grid-template-columns: 76px minmax(0,1fr) 76px; gap: 10px; align-items: center; margin-top: 2px; }
-.guild-crate-end { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
-.guild-crate-art { width: 54px; height: 48px; display: grid; place-items: center; position: relative; }
-.guild-crate-art img { width: 100%; height: 100%; object-fit: contain; position: absolute; inset: 0; }
-.guild-crate-art.has-image .guild-crate-fallback { display: none; }
-.guild-crate-fallback { display: grid; place-items: center; width: 44px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.24); color: var(--accent2); font: 800 17px var(--font-display); }
-.guild-crate-end-name { font: 700 9px var(--font-display); letter-spacing: .09em; color: var(--muted); white-space: nowrap; }
-.guild-crate-end-score { font: 600 10px var(--font-mono); color: var(--text); white-space: nowrap; }
-.guild-crate-track { min-width: 0; display: grid; gap: 6px; }
-.guild-crate-track-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font: 600 10px var(--font-body); }
-.guild-crate-track-bar { height: 9px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.09); position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,.45); }
-.guild-crate-track-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width .45s ease; }
-.guild-effort { align-self: center; }
-.guild-effort .effort { flex-direction: row; }
-.guild-effort .effort button { min-width: 112px; height: 38px; }
-.guild-progress { color: var(--muted); font: 500 12px var(--font-body); text-align: center; min-height: 18px; }
-.guild-alert { color: var(--err); font: 600 12px/1.5 var(--font-body); text-align: center; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--err) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--err) 7%, transparent); }
-.guild-members { display: grid; gap: 7px; }
-.guild-members-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 8px 4px; color: var(--muted); font: 700 10px var(--font-display); letter-spacing: .15em; text-transform: uppercase; }
-.guild-member-row { display: grid; grid-template-columns: 46px minmax(0,1fr) minmax(105px,auto); align-items: center; gap: 12px; min-height: 58px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0,0,0,.2); }
-.guild-member-avatar { width: 42px; height: 42px; position: relative; display: grid; place-items: center; border-radius: 9px; border: 1px solid var(--line); background: var(--field-bg); color: var(--muted); overflow: visible; }
-.guild-member-avatar > svg { position: relative; z-index: 0; }
-.guild-member-avatar > img.member-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; z-index: 1; }
-.guild-member-avatar > img.member-rank-frame { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); object-fit: fill; pointer-events: none; }
-.guild-member-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 13px var(--font-body); color: var(--text); }
-.guild-member-score { text-align: right; white-space: nowrap; font: 700 13px var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent2); }
-.guild-member-row.unavailable { opacity: .62; }
-.guild-member-row.pending { opacity: .68; }
-.guild-member-row.placeholder { opacity: .45; border-style: dashed; }
-.guild-member-row.placeholder .guild-member-avatar { border-style: dashed; }
-.guild-member-row.placeholder .guild-member-name, .guild-member-row.unavailable .guild-member-score { color: var(--muted); }
-.guild-footer-note { color: var(--muted); text-align: center; font: 500 11px/1.45 var(--font-body); }
-@media (max-width: 720px) {
-  .guildbox { padding: 20px 12px 16px; gap: 16px; }
-  .guild-score-row { grid-template-columns: 1fr; gap: 14px; padding: 14px; }
-  .guild-effort { justify-self: stretch; }
-  .guild-effort .effort { flex-direction: row; width: 100%; }
-  .guild-effort .effort button { flex: 1; min-width: 0; }
-  .guild-crate-line { grid-template-columns: 60px minmax(0,1fr) 60px; gap: 6px; }
-  .guild-crate-art { width: 48px; height: 42px; }
-  .guild-crate-end-name { font-size: 8px; }
-  .guild-member-row { grid-template-columns: 42px minmax(0,1fr) minmax(85px,auto); gap: 9px; min-height: 54px; padding: 5px 8px; }
-  .guild-member-avatar { width: 36px; height: 36px; }
-  .guild-member-score { font-size: 11px; }
+.guild-open { position:relative; width:100%; padding:7px 38px 7px 9px; margin:-7px -9px; border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line)); background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 8%,transparent),color-mix(in srgb,var(--accent2) 4%,transparent)); color:inherit; text-align:left; border-radius:14px; cursor:pointer; box-shadow:inset 0 0 18px -16px var(--accent); transition:background .18s,border-color .18s,box-shadow .18s,transform .18s; }
+.guild-open:not([aria-disabled="true"])::after { content:'›'; position:absolute; right:14px; top:50%; transform:translateY(-52%); color:var(--accent); font:400 27px/1 var(--font-body); opacity:.7; transition:transform .18s,opacity .18s; }
+.guild-open:not([aria-disabled="true"]):hover,.guild-open:not([aria-disabled="true"]):focus-visible { background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 15%,transparent),color-mix(in srgb,var(--accent2) 8%,transparent)); border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); box-shadow:0 0 22px -12px var(--accent),inset 0 0 20px -14px var(--accent); transform:translateY(-1px); outline:none; }
+.guild-open:not([aria-disabled="true"]):hover::after,.guild-open:not([aria-disabled="true"]):focus-visible::after { transform:translate(3px,-52%); opacity:1; }
+.guild-open[aria-disabled="true"] { cursor:default; opacity:.72; background:transparent; border-color:transparent; box-shadow:none; }
+.guildbox { padding:26px 22px 22px; display:grid; gap:20px; }
+.guildbox[hidden] { display:none; }
+.guild-titlebar { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; padding:2px 0 6px; }
+.guild-title-emblem { width:60px; height:60px; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line)); background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent) 12%,var(--field-bg)),var(--field-bg)); overflow:hidden; color:var(--accent); box-shadow:0 5px 22px -16px var(--accent); }
+.guild-title-emblem img { width:100%; height:100%; object-fit:contain; }
+.guild-title-name { max-width:100%; font:800 19px/1.2 var(--font-display); letter-spacing:.14em; text-transform:uppercase; overflow-wrap:anywhere; color:var(--text); }
+.guild-title-count { display:flex; align-items:center; gap:9px; color:var(--muted); font:500 12px var(--font-body); }
+.guild-title-count .count { font-size:14px; }
+.guild-title-count .meter { width:116px; height:5px; }
+.guild-score-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; padding:18px 20px; border:1px solid color-mix(in srgb,var(--accent) 22%,var(--line)); border-radius:18px; background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 5%,var(--field-bg)),var(--field-bg) 58%,color-mix(in srgb,var(--accent2) 4%,var(--field-bg))); box-shadow:0 12px 32px -28px var(--accent); }
+.guild-score-main { min-width:0; display:grid; gap:12px; }
+.guild-score-kicker { display:flex; align-items:center; gap:9px; font:700 11px var(--font-display); letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+.guild-score-kicker img { width:31px; height:31px; object-fit:contain; filter:drop-shadow(0 2px 5px rgba(0,0,0,.35)); }
+.guild-score-total { display:flex; align-items:center; gap:10px; font:800 clamp(28px,4vw,38px)/1 var(--font-body); letter-spacing:.02em; color:#fff; font-variant-numeric:tabular-nums; }
+.guild-score-total img { width:29px; height:29px; object-fit:contain; flex:none; }
+.guild-score-status { color:var(--muted); font:500 11px/1.4 var(--font-body); min-height:0; }
+.guild-crate-line { display:grid; grid-template-columns:minmax(104px,126px) minmax(0,1fr) minmax(104px,126px); gap:14px; align-items:center; margin-top:2px; padding:10px 0 2px; }
+.guild-crate-end { min-width:0; min-height:145px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:9px 7px; text-align:center; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.18); }
+.guild-crate-art { width:86px; height:67px; display:grid; place-items:center; position:relative; }
+.guild-crate-art img { width:100%; height:100%; object-fit:contain; position:absolute; inset:0; }
+.guild-crate-art.has-image .guild-crate-fallback { display:none; }
+.guild-crate-fallback { display:grid; place-items:center; width:54px; height:46px; border:1px solid var(--line); border-radius:10px; background:rgba(0,0,0,.24); color:var(--accent2); font:800 20px var(--font-display); }
+.guild-crate-end-name { display:flex; align-items:center; justify-content:center; min-height:25px; max-width:100%; font:800 12px/1.2 var(--font-display); letter-spacing:.08em; color:var(--accent); white-space:normal; text-align:center; }
+.guild-crate-end-score { display:flex; align-items:center; justify-content:center; gap:5px; font:700 13px var(--font-mono); color:var(--text); white-space:nowrap; }
+.guild-crate-end-score img { width:17px; height:17px; object-fit:contain; }
+.guild-crate-track { min-width:0; display:grid; gap:10px; align-content:center; padding:4px 2px; }
+.guild-crate-track-top { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font:700 12px/1.3 var(--font-body); letter-spacing:.05em; }
+.guild-crate-track-bar { height:13px; border-radius:99px; overflow:hidden; background:rgba(255,255,255,.09); position:relative; box-shadow:inset 0 1px 3px rgba(0,0,0,.45); }
+.guild-crate-track-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .45s ease; box-shadow:0 0 12px -5px var(--accent); }
+.guild-effort { align-self:center; }
+.guild-effort .effort { flex-direction:row; }
+.guild-effort .effort button { min-width:112px; height:38px; }
+.guild-progress { color:var(--muted); font:500 12px var(--font-body); text-align:center; min-height:18px; }
+.guild-alert { color:var(--err); font:600 12px/1.5 var(--font-body); text-align:center; padding:12px 14px; border:1px solid color-mix(in srgb,var(--err) 45%,transparent); border-radius:12px; background:color-mix(in srgb,var(--err) 7%,transparent); }
+.guild-members { display:grid; gap:8px; }
+.guild-members-head { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 8px 5px; color:var(--muted); font:700 11px var(--font-display); letter-spacing:.15em; text-transform:uppercase; }
+.guild-member-row { display:grid; grid-template-columns:50px minmax(0,1fr) minmax(130px,auto); align-items:center; gap:13px; min-height:62px; padding:7px 13px; border:1px solid var(--line); border-radius:13px; background:linear-gradient(100deg,rgba(255,255,255,.025),rgba(0,0,0,.19)); transition:border-color .16s,background .16s; }
+.guild-member-row:hover { border-color:color-mix(in srgb,var(--accent) 30%,var(--line)); background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 5%,transparent),rgba(0,0,0,.16)); }
+.guild-member-avatar.avatar { --pt:42px; --pic-inset:0px; --frame-grow:0px; position:relative; width:42px; height:42px; flex:none; border-radius:var(--sq); border:3px solid var(--rank,var(--ghost)); box-shadow:0 0 12px -5px var(--rank,var(--ghost)); background:var(--field-bg); overflow:visible; }
+.guild-member-avatar.avatar.framed { border:0; box-shadow:none; }
+.guild-member-avatar.avatar .pic { position:absolute; inset:0; overflow:hidden; border-radius:inherit; background:rgba(0,0,0,.45); }
+.guild-member-avatar.avatar .pic > img { display:block; width:100%; height:100%; object-fit:cover; }
+.guild-member-avatar.avatar .frame { position:absolute; inset:calc(var(--frame-grow) * -1); z-index:2; pointer-events:none; }
+.guild-member-avatar.avatar .frame img { display:block; width:100%; height:100%; object-fit:fill; }
+.guild-member-name { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 13px var(--font-body); color:var(--text); }
+.guild-member-score { display:flex; align-items:center; justify-content:flex-end; gap:7px; text-align:right; white-space:nowrap; font:700 13px var(--font-mono); font-variant-numeric:tabular-nums; color:var(--accent2); }
+.guild-member-score img { width:19px; height:19px; object-fit:contain; flex:none; }
+.guild-member-row.unavailable { opacity:.62; }
+.guild-member-row.pending { opacity:.68; }
+.guild-member-row.placeholder { opacity:.45; border-style:dashed; }
+.guild-member-row.placeholder .guild-member-avatar { border-style:dashed; box-shadow:none; }
+.guild-member-row.placeholder .guild-member-avatar.avatar.empty { border:1px dashed var(--line); opacity:.7; }
+.guild-member-row.placeholder .guild-member-name,.guild-member-row.unavailable .guild-member-score { color:var(--muted); }
+.guild-footer-note { color:var(--muted); text-align:center; font:500 11px/1.45 var(--font-body); }
+@media (max-width:720px) {
+  .guildbox { padding:20px 12px 16px; gap:16px; }
+  .guild-score-row { grid-template-columns:1fr; gap:15px; padding:14px; }
+  .guild-effort { justify-self:stretch; }
+  .guild-effort .effort { flex-direction:row; width:100%; }
+  .guild-effort .effort button { flex:1; min-width:0; }
+  .guild-crate-line { grid-template-columns:88px minmax(0,1fr) 88px; gap:6px; }
+  .guild-crate-end { min-height:123px; padding:7px 4px; }
+  .guild-crate-art { width:68px; height:54px; }
+  .guild-crate-end-name { font-size:10px; letter-spacing:.04em; }
+  .guild-crate-end-score { font-size:10px; gap:3px; }
+  .guild-crate-end-score img { width:14px; height:14px; }
+  .guild-crate-track-top { font-size:10px; }
+  .guild-member-row { grid-template-columns:43px minmax(0,1fr) minmax(105px,auto); gap:9px; min-height:56px; padding:5px 8px; }
+  .guild-member-avatar.avatar { width:36px; height:36px; }
+  .guild-member-score { font-size:11px; gap:5px; }
+  .guild-member-score img { width:16px; height:16px; }
 }
 
 .g-icon svg { width: 62%; height: 62%; }
@@ -1281,12 +1298,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Scoring members', 'Изчисляване на резултатите на играчите'],
   ['members processed', 'обработени играчи'],
   ['Guild members', 'Членове на гилдията'],
+  ['CRATE PROGRESS', 'НАПРЕДЪК НА КУТИИТЕ'],
+  [' TO NEXT', ' ДО СЛЕДВАЩАТА'],
   ['Player', 'Играч'],
   ['Expected score', 'Очакван резултат'],
   ['Unavailable', 'Недостъпен'],
   ['Roster unavailable; not included in the total', 'Профилът е недостъпен; не е включен в общия резултат'],
   ['Some members could not be scored. The total is partial.', 'За някои членове не можа да бъде изчислен резултат. Общият резултат е частичен.'],
-  ['All available member rosters have been scored.', 'Всички достъпни профили на членове са оценени.'],
   ['Retry', 'Опитай отново'],
   ['Foreign guild lookups are disabled. You can only look up the score for ', 'Проверката на чужди гилдии е изключена. Можеш да провериш резултата само на '],
   ['The two authorized profiles are no longer in the same guild. Guild readiness is unavailable.', 'Двата разрешени профила вече не са в една и съща гилдия. Проверката на готовността на гилдията не е налична.'],
@@ -1612,7 +1630,19 @@ function mount() {
   refs.guildBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGuildBtn(); } });
   refs.guildBox.addEventListener('error', event => {
     const img = event.target;
-    if (img instanceof HTMLImageElement && img.hasAttribute('data-guild-remove-on-error')) img.remove();
+    if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-guild-remove-on-error')) return;
+    if (img.classList.contains('member-rank-img')) {
+      const avatar = img.closest('.guild-member-avatar');
+      if (avatar) avatar.classList.remove('framed');
+    }
+    if (img.classList.contains('guild-emblem-image')) {
+      const fallback = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      fallback.setAttribute('viewBox', '0 0 24 24'); fallback.setAttribute('width', '34'); fallback.setAttribute('height', '34');
+      fallback.setAttribute('fill', 'none'); fallback.setAttribute('stroke', 'currentColor'); fallback.setAttribute('stroke-width', '1.4');
+      fallback.innerHTML = '<path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 2.5 2.5L16.5 9"/>';
+      img.replaceWith(fallback); return;
+    }
+    img.remove();
   }, true);
   refs.guildBox.addEventListener('load', event => {
     const img = event.target;
@@ -3899,30 +3929,48 @@ function guildCrateState(score) {
   const ceiling = GUILD_CRATE_THRESHOLDS[reached];
   return { current: reached, next: reached + 1, progress: Math.max(0, Math.min(1, (total - floor) / (ceiling - floor))) };
 }
-function guildCrateArtHTML(crate, side) {
-  const file = guildCrateImage(crate);
-  const label = crate ? `Crate ${crate}` : '—';
-  return `<div class="guild-crate-end"><div class="guild-crate-art">${file ? `<img data-guild-crate data-guild-remove-on-error src="/raid/crates/${file}" alt="${label}">` : ''}<span class="guild-crate-fallback">${crate || '—'}</span></div><div class="guild-crate-end-name">${side === 'current' ? 'CURRENT CRATE' : 'NEXT CRATE'}</div><div class="guild-crate-end-score">${crate ? guildFormatScore(GUILD_CRATE_THRESHOLDS[crate - 1]) : '0'}</div></div>`;
+function guildPointsHTML(value, className = '') {
+  return `<span class="${className}"><img src="raid/icon_sm.png" alt=""><span>${guildFormatScore(value)}</span></span>`;
+}
+function guildCrateArtHTML(crate, side, maxReached = false) {
+  const shownCrate = maxReached ? 11 : crate;
+  const file = guildCrateImage(shownCrate);
+  const label = shownCrate ? `Crate ${shownCrate}` : 'No crate reached';
+  const title = maxReached ? 'MAXIMUM CRATE' : side === 'current' ? (crate ? 'CURRENT CRATE' : 'NO CRATE') : 'NEXT CRATE';
+  const threshold = shownCrate ? GUILD_CRATE_THRESHOLDS[shownCrate - 1] : 0;
+  return `<div class="guild-crate-end"><div class="guild-crate-art${file ? '' : ' empty'}">${file ? `<img data-guild-crate data-guild-remove-on-error src="/raid/crates/${file}" alt="${label}">` : ''}<span class="guild-crate-fallback">${shownCrate || '—'}</span></div><div class="guild-crate-end-name">${title}</div><div class="guild-crate-end-score"><img src="raid/icon_sm.png" alt=""><span>${guildFormatScore(threshold)}</span></div></div>`;
 }
 function guildRankClass(league) {
   const value = String(league || '').toLowerCase();
   return /^(carbonite|bronzium|chromium|aurodium|kyber)$/.test(value) ? value : '';
 }
+function guildMemberAvatarHTML(member, unavailable = false) {
+  const league = guildRankClass(member.league);
+  const leagueInfo = league ? LEAGUES[league.toUpperCase()] : null;
+  const frameUrl = league ? `leagues/${league}.png` : '';
+  const avatarClass = `avatar guild-member-avatar${frameUrl ? ' framed' : ''}`;
+  const rankColor = leagueInfo ? leagueInfo.color : 'var(--ghost)';
+  const fallbackIcon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-4.1 3.2-6 7.5-6s6.8 1.9 7.5 6"/></svg>';
+  const portrait = !unavailable && member.icon_url
+    ? `<img class="show member-portrait" data-guild-remove-on-error src="${esc(member.icon_url)}" alt="">`
+    : fallbackIcon;
+  const frame = frameUrl
+    ? `<img class="show member-rank-img" data-guild-remove-on-error src="${frameUrl}" alt="">`
+    : '';
+  return `<div class="${avatarClass}" style="--rank:${rankColor}"><div class="pic">${portrait}</div><div class="frame">${frame}</div></div>`;
+}
 function guildMemberRowHTML(member, effort) {
   if (member.status === 'placeholder') {
-    return `<div class="guild-member-row placeholder"><div class="guild-member-avatar"></div><div class="guild-member-name">Player Name</div><div class="guild-member-score">0,000,000</div></div>`;
+    return `<div class="guild-member-row placeholder"><div class="avatar guild-member-avatar empty"><div class="pic"></div><div class="frame"></div></div><div class="guild-member-name">Player Name</div>${guildPointsHTML(0, 'guild-member-score')}</div>`;
   }
   const unavailable = member.status === 'unavailable';
   const displayName = member.name && member.name !== 'Player Name'
     ? member.name
     : unavailable ? 'Member unavailable' : member.status === 'pending' ? 'Loading player...' : 'Player Name';
-  const league = guildRankClass(member.league);
-  const icon = !unavailable && member.icon_url ? `<img class="member-portrait" data-guild-remove-on-error src="${esc(member.icon_url)}" alt="">` : '';
-  const frame = league ? `<img class="member-rank-frame" data-guild-remove-on-error src="/leagues/${league}.png" alt="">` : '';
-  const score = member.status === 'ready' ? guildFormatScore(member[effort]) : member.status === 'pending' ? '…' : '—';
+  const score = member.status === 'ready' ? member[effort] : null;
+  const scoreHTML = member.status === 'ready' ? guildPointsHTML(score, 'guild-member-score') : `<span class="guild-member-score">${member.status === 'pending' ? '…' : '—'}</span>`;
   const title = unavailable ? 'Roster unavailable; not included in the total' : '';
-  const fallbackIcon = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-4.1 3.2-6 7.5-6s6.8 1.9 7.5 6"/></svg>';
-  return `<div class="guild-member-row${unavailable ? ' unavailable' : member.status === 'pending' ? ' pending' : ''}" title="${title}"><div class="guild-member-avatar">${fallbackIcon}${icon}${frame}</div><div class="guild-member-name" data-i18n-ignore>${esc(displayName)}</div><div class="guild-member-score">${score}</div></div>`;
+  return `<div class="guild-member-row${unavailable ? ' unavailable' : member.status === 'pending' ? ' pending' : ''}" title="${title}">${guildMemberAvatarHTML(member, unavailable)}<div class="guild-member-name" data-i18n-ignore>${esc(displayName)}</div>${scoreHTML}</div>`;
 }
 function renderGuildReadiness() {
   if (!refs.guildBox) return;
@@ -3943,50 +3991,48 @@ function renderGuildReadiness() {
   const total = ready.reduce((sum, member) => sum + Number(member[effort] || 0), 0);
   const completed = ready.length + unavailable.length;
   const crate = guildCrateState(total);
-  const currentLabel = crate.current ? `Crate ${crate.current}` : 'No crate reached';
-  const nextLabel = crate.next ? `Crate ${crate.next}` : 'Maximum crate reached';
   const currentArt = guildCrateArtHTML(crate.current, 'current');
-  const nextArt = crate.next ? guildCrateArtHTML(crate.next, 'next') : `<div class="guild-crate-end"><div class="guild-crate-art"><span class="guild-crate-fallback">11</span></div><div class="guild-crate-end-name">MAXIMUM CRATE</div><div class="guild-crate-end-score">520,000,000</div></div>`;
-  const guildIcon = data.guild.icon_url ? `<img data-guild-remove-on-error src="${esc(data.guild.icon_url)}" alt="">` : `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>`;
+  const nextArt = crate.next ? guildCrateArtHTML(crate.next, 'next') : guildCrateArtHTML(11, 'next', true);
+  const guildFallbackIcon = `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="m8 12 2.5 2.5L16.5 9"/></svg>`;
+  const guildIcon = data.guild.icon_url ? `<img class="guild-emblem-image" data-guild-remove-on-error src="${esc(data.guild.icon_url)}" alt="">` : guildFallbackIcon;
   const scoreStatus = guildReadiness.processing
-    ? `Scoring members ${completed}/${guildReadiness.members.length}...`
-    : unavailable.length
-      ? `${ready.length}/${guildReadiness.members.length} members scored. ${unavailable.length} unavailable; not included in total.`
-      : `${ready.length}/${guildReadiness.members.length} members scored.`;
+    ? `<div class="guild-score-status">Scoring members ${completed}/${guildReadiness.members.length}...</div>`
+    : '';
   const rows = [...ready].sort((a,b) => Number(b[effort]||0) - Number(a[effort]||0))
     .concat(pending, unavailable.sort((a,b) => String(a.name).localeCompare(String(b.name))))
     .map(member => guildMemberRowHTML(member, effort)).join('');
   const emptySlots = Math.max(0, 50 - Number(data.guild.member_count || guildReadiness.members.length));
   const placeholders = Array.from({length: emptySlots}, () => guildMemberRowHTML({status:'placeholder'}, effort)).join('');
   const warning = unavailable.length ? `<div class="guild-alert">Some member rosters could not be retrieved. Their scores are excluded from the total.</div>` : '';
-  const note = pending.length ? `${completed}/${guildReadiness.members.length} members processed` : unavailable.length ? `${unavailable.length} member roster(s) unavailable` : 'All available member rosters have been scored.';
+  const currentThreshold = crate.current ? GUILD_CRATE_THRESHOLDS[crate.current - 1] : 0;
+  const nextThreshold = crate.next ? GUILD_CRATE_THRESHOLDS[crate.next - 1] : GUILD_CRATE_THRESHOLDS[10];
+  const progressPercent = Math.round(crate.progress * 100);
   refs.guildBox.innerHTML = `
     <div class="guild-titlebar">
       <div class="guild-title-emblem">${guildIcon}</div>
       <div class="guild-title-name" data-i18n-ignore>${esc(data.guild.name)}</div>
-      <div class="guild-title-count">${Number(data.guild.member_count || guildReadiness.members.length)} / 50 members</div>
+      <div class="guild-title-count p-members"><span class="count"><b>${Number(data.guild.member_count || guildReadiness.members.length)}</b></span><span>members</span><span class="meter"><span class="fill" style="width:${Math.min(100, Number(data.guild.member_count || guildReadiness.members.length) / 50 * 100)}%"></span></span></div>
     </div>
     <div class="guild-score-row">
       <div class="guild-score-main">
-        <div class="guild-score-kicker">EXPECTED GUILD SCORE · ${effort === 'low' ? 'LOW EFFORT' : 'HIGH EFFORT'}</div>
-        <div class="guild-score-total">${guildFormatScore(total)}</div>
-        <div class="guild-score-status">${esc(scoreStatus)}</div>
+        <div class="guild-score-kicker"><img data-guild-remove-on-error src="raid/icon_lg.png" alt=""><span>EXPECTED GUILD SCORE · ${effort === 'low' ? 'LOW EFFORT' : 'HIGH EFFORT'}</span></div>
+        <div class="guild-score-total"><img data-guild-remove-on-error src="raid/icon_sm.png" alt="><span>${guildFormatScore(total)}</span></div>
+        ${scoreStatus}
         <div class="guild-crate-line">
           ${currentArt}
           <div class="guild-crate-track">
-            <div class="guild-crate-track-top"><span>${esc(currentLabel)}</span><span>${esc(nextLabel)}</span></div>
-            <div class="guild-crate-track-bar"><div class="guild-crate-track-fill" style="width:${Math.round(crate.progress*100)}%"></div></div>
-            <div class="guild-crate-track-top"><span>${guildFormatScore(crate.current ? GUILD_CRATE_THRESHOLDS[crate.current - 1] : 0)}</span><span>${guildFormatScore(crate.next ? GUILD_CRATE_THRESHOLDS[crate.next - 1] : GUILD_CRATE_THRESHOLDS[10])}</span></div>
+            <div class="guild-crate-track-top"><span>CRATE PROGRESS</span><span>${crate.next ? `${progressPercent}% TO NEXT` : 'MAXIMUM REACHED'}</span></div>
+            <div class="guild-crate-track-bar"><div class="guild-crate-track-fill" style="width:${progressPercent}%"></div></div>
+            <div class="guild-crate-track-top"><span><img src="raid/icon_sm.png" alt="" style="width:15px;height:15px;vertical-align:middle"> ${guildFormatScore(currentThreshold)}</span><span><img src="raid/icon_sm.png" alt="" style="width:15px;height:15px;vertical-align:middle"> ${guildFormatScore(nextThreshold)}</span></div>
           </div>
           ${nextArt}
         </div>
-        <div class="guild-progress">${esc(note)}</div>
       </div>
       <div class="guild-effort"><div class="effort" role="group" aria-label="Effort level"><button type="button" data-guild-effort="low" class="${effort === 'low' ? 'on' : ''}">LOW EFFORT</button><button type="button" data-guild-effort="high" class="${effort === 'high' ? 'on' : ''}">HIGH EFFORT</button></div></div>
     </div>
     ${warning}
     <div class="guild-members">
-      <div class="guild-members-head"><span>Guild members</span><span>${Number(data.guild.member_count || guildReadiness.members.length)} / 50</span></div>
+      <div class="guild-members-head"><span>Guild members</span></div>
       ${rows}${placeholders}
     </div>`;
   localizeSubtree(refs.guildBox);
