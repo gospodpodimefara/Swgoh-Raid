@@ -91,6 +91,22 @@ ALLOWED_EXTERNAL_HOSTS = {
     "raw.githubusercontent.com",
 }
 
+# Maintenance can be toggled at runtime with DATA_DIR/maintenance.enabled.
+# The environment variable is an optional deployment-wide override.
+MAINTENANCE_FLAG_FILE = DATA_DIR / "maintenance.enabled"
+MAINTENANCE_TRUE_VALUES = {"1", "true", "yes", "on"}
+
+
+def maintenance_mode_enabled():
+    """Return whether the public site should show its maintenance page."""
+    env_value = os.environ.get("RAIDHUB_MAINTENANCE_MODE", "").strip().lower()
+    if env_value in MAINTENANCE_TRUE_VALUES:
+        return True
+    try:
+        return MAINTENANCE_FLAG_FILE.is_file()
+    except OSError:
+        return False
+
 # Canonical roster names are server-owned. Visitors cannot generate arbitrary raid-cache variants.
 RAID_NAMES = (
     "Darth Jar Jar", "The Ronin", "Yoda (Dark Side Vision)", "Darth Vader (Duel's End)",
@@ -2128,8 +2144,16 @@ def add_security_headers(response):
     return response
 
 
+@app.before_request
+def block_api_during_maintenance():
+    """Prevent active clients from continuing to use API endpoints during maintenance."""
+    if maintenance_mode_enabled() and request.path.startswith("/api/"):
+        return jsonify(error="Raid Hub is temporarily unavailable while maintenance is in progress."), 503
+
+
 @app.route("/healthz")
 def healthz():
+    # Keep the container health check available so orchestration does not restart the app.
     return "ok", 200, {"Cache-Control": "no-store"}
 
 
@@ -2137,7 +2161,8 @@ def healthz():
 def index():
     nonce = secrets.token_urlsafe(24)
     g.csp_nonce = nonce
-    html = (PROJECT_DIR / "index.html").read_text(encoding="utf-8")
+    page_name = "maintenance.html" if maintenance_mode_enabled() else "index.html"
+    html = (PROJECT_DIR / page_name).read_text(encoding="utf-8")
     html, count = re.subn(r"<script(\s|>)", lambda match: f'<script nonce="{nonce}"' + match.group(1), html, count=1, flags=re.I)
     if count != 1:
         return "Application entry point is not configured correctly.", 500
