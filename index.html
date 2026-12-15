@@ -2517,8 +2517,16 @@ function strategyCarsonVariant(units, eff, plan) {
 function strategyMandoVariant() {
   return strategy.teamId === 'glnr' && !strategy.soloName;
 }
+// Bounty Hunter teams 3-5 (IG lead specialist, Solo 4-LOM, Solo Zuckuss) have no strategy.
+const BH_NO_STRATEGY_COMPS = Object.freeze(['IG lead · 4-LOM + Zuckuss', 'Solo 4-LOM', 'Solo Zuckuss + friends']);
+function strategyHasNoStrategy(teamInfo) {
+  if (strategy.teamId !== 'bh') return false;
+  if (strategy.soloName) return true;
+  const name = String((teamInfo && teamInfo.compName) || '');
+  return name.startsWith('solo:') || BH_NO_STRATEGY_COMPS.includes(name);
+}
 function strategyBountyHunterVariant(teamInfo) {
-  if (strategy.teamId !== 'bh' || strategy.soloName) return '';
+  if (strategy.teamId !== 'bh' || strategyHasNoStrategy(teamInfo)) return '';
   const members = new Set((teamInfo && teamInfo.members) || []);
   if (members.has('Mercenary Guard Droid (B1)')) return 'b1';
   if (members.has('Jaxxon')) return 'jaxxon';
@@ -3059,8 +3067,6 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
     ? strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap)
     : bountyHunterVariant
       ? strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap)
-    : strategy.teamId === 'bh'
-      ? ''
       : carsonVariant >= 0 && carsonVariant <= 2
       ? strategyGuidePanelsHTML(assets, carsonVariant)
       : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
