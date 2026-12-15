@@ -91,9 +91,14 @@ ALLOWED_EXTERNAL_HOSTS = {
     "raw.githubusercontent.com",
 }
 
-# Maintenance can be toggled at runtime with DATA_DIR/maintenance.enabled.
-# The environment variable is an optional deployment-wide override.
-MAINTENANCE_FLAG_FILE = DATA_DIR / "maintenance.enabled"
+# Maintenance can be toggled at runtime with a flag file in the container's
+# writable temporary filesystem. DATA_DIR is intentionally not used here:
+# production mounts it read-only to protect persistent account/cache/security data.
+# Set RAIDHUB_MAINTENANCE_FLAG_FILE to a different writable path when desired.
+MAINTENANCE_FLAG_FILE = Path(os.environ.get(
+    "RAIDHUB_MAINTENANCE_FLAG_FILE",
+    "/tmp/raid-hub-maintenance.enabled",
+))
 MAINTENANCE_TRUE_VALUES = {"1", "true", "yes", "on"}
 
 
