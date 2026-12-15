@@ -3059,6 +3059,8 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
     ? strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap)
     : bountyHunterVariant
       ? strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap)
+    : strategy.teamId === 'bh'
+      ? ''
       : carsonVariant >= 0 && carsonVariant <= 2
       ? strategyGuidePanelsHTML(assets, carsonVariant)
       : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
