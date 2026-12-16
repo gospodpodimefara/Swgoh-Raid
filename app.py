@@ -2125,7 +2125,9 @@ def _read_guild_roster_cache(guild_id, player_id):
         if path.stat().st_size > 12 * 1024 * 1024:
             return None
         value = json.loads(path.read_text(encoding="utf-8"))
-        if value.get("guild_id") == str(guild_id) and isinstance(value.get("payload"), dict):
+        # Version 2 adds portrait candidates to every raid unit for the Guild
+        # Readiness member-team panel. Old compact caches must be rebuilt once.
+        if value.get("version") == 2 and value.get("guild_id") == str(guild_id) and isinstance(value.get("payload"), dict):
             return value["payload"]
     except (OSError, ValueError, AttributeError):
         return None
@@ -2135,7 +2137,7 @@ def _read_guild_roster_cache(guild_id, player_id):
 def _write_guild_roster_cache(guild_id, player_id, payload):
     GUILD_MEMBER_CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path = _guild_roster_cache_path(guild_id, player_id)
-    content = json.dumps({"guild_id": str(guild_id), "payload": payload}, separators=(",", ":")).encode("utf-8")
+    content = json.dumps({"version": 2, "guild_id": str(guild_id), "payload": payload}, separators=(",", ":")).encode("utf-8")
     if len(content) <= 12 * 1024 * 1024:
         _atomic_write(path, content)
         try:
@@ -2501,7 +2503,7 @@ def api_guild_roster():
             return jsonify(error="This player is no longer a member of the authorized guild."), 409
         if not isinstance(raw.get("rosterUnit"), list):
             raise ValueError("Comlink player response did not contain roster data")
-        data = build_raid_from_raw(raw, RAID_NAMES, include_assets=False, include_zeta=False)
+        data = build_raid_from_raw(raw, RAID_NAMES, include_assets=True, include_zeta=False)
         portrait = (raw.get("selectedPlayerPortrait") or {}).get("id")
         icon_name = portrait_icon_name(portrait)
         icon_urls = texture_urls(icon_name) if icon_name else []
