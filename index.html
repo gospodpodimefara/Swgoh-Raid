@@ -368,7 +368,7 @@ button { font-family: inherit; }
 .guild-member-row.is-clickable { cursor:pointer; }
 .guild-member-row.is-clickable:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
 .guild-member-row.selected { border-color:var(--accent); background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 10%,transparent),rgba(0,0,0,.18)); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent); }
-.altpanel.guild-player-panel { width:min(520px,calc(100vw - 28px)); max-height:min(760px,calc(100vh - 88px)); padding:10px; container-type:inline-size; container-name:guild-player; }
+.altpanel.guild-player-panel { top:14px; bottom:14px; height:auto; width:min(720px,calc(100vw - 28px)); max-height:none; overflow-y:auto; padding:10px; container-type:inline-size; container-name:guild-player; }
 .guild-player-panel.is-opening { animation:altPanelRise 260ms cubic-bezier(.16,1,.3,1) both; transform-origin:50% 100%; will-change:transform,opacity,filter; }
 .guild-player-panel.is-closing { pointer-events:none; animation:altPanelSink 190ms cubic-bezier(.4,0,1,1) both; transform-origin:50% 100%; }
 .guild-player-panel .ap-top { display:flex; align-items:center; gap:10px; text-align:left; padding:9px 38px 9px 11px; }
@@ -418,16 +418,8 @@ button { font-family: inherit; }
   .guild-team-squad .m > div:first-child { width:74px; height:82px; }
   .guild-team-squad .card { transform:scale(.70); }
 }
-@container guild-player (min-width:730px) {
-  .guild-team-squad .m > div:first-child { width:88px; height:96px; }
-  .guild-team-squad .card { transform:scale(.84); }
-  .guild-team-squad .mn { font-size:10px; }
-}
-@container guild-player (min-width:870px) {
-  .guild-team-squad .m > div:first-child { width:96px; height:104px; }
-  .guild-team-squad .card { transform:scale(.92); }
-  .guild-team-squad .mn { font-size:11px; }
-}
+/* Keep team-row height stable on wide panels: extra width spreads the five
+   character slots horizontally, rather than enlarging the rows vertically. */
 @keyframes guild-team-spin { to { transform:rotate(360deg); } }
 @keyframes guild-team-shimmer { from { transform:translateX(-110%); } to { transform:translateX(310%); } }
 @media (min-width:1330px) {
@@ -435,10 +427,10 @@ button { font-family: inherit; }
   #mount.guild-member-open .box.main,
   #mount.guild-member-open .box.strip,
   #mount.guild-member-open .guildbox { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
-  /* Keep the member panel compact and centred in the space to the right of the hub. */
+  /* Restore the earlier wide right-hand panel, capped only on ultrawide displays. */
   .altpanel.guild-player-panel {
-    left:calc(980px + max(0px,(100vw - 1614px) / 2)); right:auto;
-    width:min(620px,calc(100vw - 994px)); max-height:min(760px,calc(100vh - 88px));
+    left:980px; right:auto; width:min(980px,calc(100vw - 994px));
+    top:14px; bottom:14px; height:auto; max-height:none;
     box-shadow:0 0 30px -14px var(--accent);
   }
 }
