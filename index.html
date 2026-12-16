@@ -2513,9 +2513,9 @@ function altContext(id, units, eff, plan) {
       note: 'This is an automatically assembled stopgap, not a tested or recommended squad. Use it only because none of the listed full recommended teams is currently ready; work toward one of the established teams in this Alternative Teams panel.'
     });
   }
-  // Only exclude units actually committed to solo attempts. The global SOLOS
-  // list incorrectly blocked Mara Jade as a filler even when Solo Mara was
-  // not selected in the current five-attempt plan.
+  // Exclude only solo attempts actually selected in this plan. A character
+  // having a possible solo option must not disqualify it from the adaptive
+  // Mando fillers when that solo is not being used.
   const soloKeys = new Set(solos.map(x => keyOf(units, x.s.name)));
   const evs = list.map(a => {
     const threeFill = r && r.compName === a.name && r.three ? r.three.fill : null;
@@ -3951,13 +3951,18 @@ function planRaidMode(units, eff, breakApartRotta, sharedGroupOptions = null) {
         if (t.id === 'glnr' && a.mandoAdaptive && !breakApartRotta) return;
         const required = a.required || [];
         const availableFillers = (a.candidates || NR_POOL).filter(n =>
-          !required.includes(n) && !excluded.has(n) && units[n] && units[n].owned && memberTier(units[n]) >= 0 &&
-          !soloKeys.has(keyOf(units, n))
+          !required.includes(n) && !excluded.has(n) && units[n] && units[n].owned && memberTier(units[n]) >= 0
+          // A unit is not unavailable merely because it has a solo option.
+          // The selected solo for this group is already represented by `excluded`,
+          // and cross-team assignments are validated by the planner's used-set.
         ).sort((x, y) => {
           const tierDiff = memberTier(units[y]) - memberTier(units[x]);
           if (tierDiff) return tierDiff;
           const relicDiff = (units[y].relic || 0) - (units[x].relic || 0);
           if (relicDiff) return relicDiff;
+          // Support preference is deliberately last: it applies only when both
+          // the raid tier and relic level are equal. A higher-relic Mara wins over
+          // an R8 Support; an equal-relic Support may win the tie.
           const roleDiff = (MANDO_NR_SUPPORT_PRIORITY[x] ?? 1) - (MANDO_NR_SUPPORT_PRIORITY[y] ?? 1);
           return roleDiff || (a.candidates || NR_POOL).indexOf(x) - (a.candidates || NR_POOL).indexOf(y);
         });
