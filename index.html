@@ -316,7 +316,7 @@ button { font-family: inherit; }
 .guild-open:not([aria-disabled="true"]):hover,.guild-open:not([aria-disabled="true"]):focus-visible { background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 15%,transparent),color-mix(in srgb,var(--accent2) 8%,transparent)); border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); box-shadow:0 0 22px -12px var(--accent),inset 0 0 20px -14px var(--accent); transform:translateY(-1px); outline:none; }
 .guild-open:not([aria-disabled="true"]):hover::after,.guild-open:not([aria-disabled="true"]):focus-visible::after { transform:translate(3px,-52%); opacity:1; }
 .guild-open[aria-disabled="true"] { cursor:default; opacity:.72; background:transparent; border-color:transparent; box-shadow:none; }
-.guildbox { padding:26px 22px 22px; display:grid; gap:20px; }
+.guildbox { padding:26px 22px 22px; display:grid; gap:20px; transition:transform 360ms cubic-bezier(.4,0,.2,1); will-change:transform; }
 .guildbox[hidden] { display:none; }
 .guild-menu-toolbar { display:flex; justify-content:flex-end; align-items:center; min-height:30px; margin:-9px -5px -15px 0; }
 .guild-refresh-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:31px; padding:5px 9px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line)); border-radius:9px; background:color-mix(in srgb,var(--accent) 7%,var(--field-bg)); color:var(--accent); font:700 10px var(--font-display); letter-spacing:.1em; cursor:pointer; transition:background .16s,border-color .16s,opacity .16s; }
@@ -368,7 +368,7 @@ button { font-family: inherit; }
 .guild-member-row.is-clickable { cursor:pointer; }
 .guild-member-row.is-clickable:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
 .guild-member-row.selected { border-color:var(--accent); background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 10%,transparent),rgba(0,0,0,.18)); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent); }
-.altpanel.guild-player-panel { top:14px; bottom:14px; height:auto; width:min(720px,calc(100vw - 28px)); max-height:none; overflow-y:auto; padding:10px; container-type:inline-size; container-name:guild-player; }
+.altpanel.guild-player-panel { top:14px; bottom:auto; height:auto; width:min(720px,calc(100vw - 28px)); max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); overflow-y:auto; padding:10px; container-type:inline-size; container-name:guild-player; }
 .guild-player-panel.is-opening { animation:altPanelRise 260ms cubic-bezier(.16,1,.3,1) both; transform-origin:50% 100%; will-change:transform,opacity,filter; }
 .guild-player-panel.is-closing { pointer-events:none; animation:altPanelSink 190ms cubic-bezier(.4,0,1,1) both; transform-origin:50% 100%; }
 .guild-player-panel .ap-top { display:flex; align-items:center; gap:10px; text-align:left; padding:9px 38px 9px 11px; }
@@ -430,7 +430,7 @@ button { font-family: inherit; }
   /* Restore the earlier wide right-hand panel, capped only on ultrawide displays. */
   .altpanel.guild-player-panel {
     left:980px; right:auto; width:min(980px,calc(100vw - 994px));
-    top:14px; bottom:14px; height:auto; max-height:none;
+    top:14px; bottom:auto; height:auto; max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px);
     box-shadow:0 0 30px -14px var(--accent);
   }
 }
@@ -1416,8 +1416,6 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Tier 0 only. These three can run the lower tier without any filler characters.', 'Само за Tier 0. Тези трима могат да се справят на по-ниския Tier без допълнителни герои.'],
   ['Works at every tier.', 'Работи на всеки Tier.'],
   ['A full five-character New Republic squad. The two available fillers are selected by relic/tier, with Support units preferred when tied.', 'Пълен отбор от петима New Republic герои. Двете свободни места се запълват според Relic/Tier, като Support героите имат предимство при равенство.'],
-  ['Tier 0 only · 300,000 points. This uses Grogu and Zeb from Carson’s overlapping lineups, so Carson must switch to a non-overlapping variant and may score significantly less.', 'Само Tier 0 · 300 000 точки. Този състав използва Grogu и Zeb от припокриващите се отбори на Carson, затова Carson трябва да премине към вариант без припокриване, който може да отбележи значително по-малко точки.'],
-  ['Tier 0 only · 300,000 points. This three-character Mando attempt is selected only when Carson also remains among the five attempts. The shared Grogu and Zeb slots prevent Carson from using its overlapping lineups.', 'Само Tier 0 · 300 000 точки. Този отбор на Mando с трима герои се избира само когато Carson също остава сред петте опита. Заетите Grogu и Zeb не позволяват на Carson да използва съставите, които се припокриват с тях.'],
   ['Best team, but takes units from the Mando squad. Best even if Mando is not activated.', 'Най-добрият отбор, но използва единици от Mando отряда. Остава най-добрият дори ако Mando не е активиран.'],
   ['Slightly worse, still works. Also takes units from the Mando squad.', 'Малко по-слаб, но все пак работи. Също използва единици от Mando отряда.'],
   ['Works but is an RNG fest. Not recommended if Mando is not available.', 'Работи, но успехът зависи изключително много от RNG. Не се препоръчва, ако Mando не е наличен.'],
@@ -2008,6 +2006,7 @@ function onRole(role) {
   if (state.preview) {
     const p = state.preview, other = role === 'main' ? 'alt' : 'main';
     if (state.accounts[other] && state.accounts[other].code === p.code) { setStatus(`That account is already set as ${cap(other)}.`, 'err'); shake(); return; }
+    closeGuildPlayerPanel(true);
     guildReadiness.open = false; guildReadiness.generation++; guildReadiness.promise = null; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.loading = false; guildReadiness.processing = false; guildReadiness.code = null;
     state.accounts[role] = normaliseSavedAccount(p); state.active = role; state.preview = null;
     state.code = ''; refs.code.value = '';
@@ -2016,6 +2015,7 @@ function onRole(role) {
     setStatus(`${cap(role)} account set: ${p.name}`, 'ok');
     refs.code.focus();
   } else if (acc && state.active !== role) {
+    closeGuildPlayerPanel(true);
     guildReadiness.open = false; guildReadiness.generation++; guildReadiness.promise = null; guildReadiness.data = null; guildReadiness.members = []; guildReadiness.loading = false; guildReadiness.processing = false; guildReadiness.code = null;
     state.active = role;
     saveAccountState();
@@ -2247,7 +2247,7 @@ const ALT_TEAMS = {
   ],
   glnr: [
     { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
-    // One adaptive New Republic option: normally a full five, or the Tier 0 three-man fallback in High Effort when Carson must remain in the five-attempt plan.
+    // One adaptive New Republic option: always a full five, enabled only when replacing Carson is worthwhile.
     { name: 'Mando · New Republic', dynamic: true, mandoAdaptive: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
       candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2 }
   ],
@@ -2289,8 +2289,13 @@ function altEval(a, units, ctx) {
       const roleDiff = (MANDO_NR_SUPPORT_PRIORITY[x] ?? 1) - (MANDO_NR_SUPPORT_PRIORITY[y] ?? 1);
       return roleDiff || (a.candidates || NR_POOL).indexOf(x) - (a.candidates || NR_POOL).indexOf(y);
     });
-    const chosenFillers = Array.isArray(ctx.fillMembers) ? ctx.fillMembers : candidates.slice(0, fillCount);
-    members = [a.leader, ...required, ...chosenFillers.slice(0, fillCount)];
+    const chosenFillers = (Array.isArray(ctx.fillMembers) ? ctx.fillMembers : candidates.slice(0, fillCount)).slice(0, fillCount);
+    members = [a.leader, ...required, ...chosenFillers];
+    // Keep the dynamic squad visibly five slots wide when its fillers are committed elsewhere.
+    // Empty placeholders are not valid characters and keep the option unavailable until completed.
+    for (let missing = chosenFillers.length; missing < fillCount; missing++) {
+      members.push({ any: 'Unfilled New Republic slot' });
+    }
     var dynamicTargetSize = 1 + required.length + fillCount;
     var dynamicAllowsOverlap = false;
   } else {
@@ -2345,9 +2350,7 @@ function altContext(id, units, eff, plan) {
     if (x === ent || (x.kind === 'solo' && x.x.s.team === id)) return;
     attemptMembers(x).forEach(n => usedElsewhere.add(keyOf(units, n)));
   });
-  const carsonSelected = plan.some(x => x.kind === 'team' && x.r.t.id === 'carson');
-  const mandoMode = r && r.mandoMode ? r.mandoMode : (eff === 'low' ? (carsonSelected ? 'none' : 'full') : (carsonSelected ? 'three' : 'full'));
-  // Mando always has exactly two alternatives. The second row changes between its full five and Tier-0 three-character fallback.
+  // Mando alternatives stay five-character squads; occupied filler slots are shown as placeholders.
   const list = [...(ALT_TEAMS[id] || [])];
   if (r && r.temporaryFallback) {
     list.push({
@@ -2361,12 +2364,7 @@ function altContext(id, units, eff, plan) {
   const evs = list.map(a => {
     const threeFill = r && r.compName === a.name && r.three ? r.three.fill : null;
     const fillMembers = r && r.compName === a.name && Array.isArray(r.compFillMembers) ? r.compFillMembers : null;
-    const adaptiveThree = id === 'glnr' && !!a.mandoAdaptive && mandoMode === 'three';
-    const e = altEval(a, units, {
-      usedElsewhere, threeFill, fillMembers, soloKeys,
-      ...(adaptiveThree ? { fillCount: 0, fillMembers: [], maxTier: 0 } : {})
-    });
-    e.mandoThree = adaptiveThree;
+    const e = altEval(a, units, { usedElsewhere, threeFill, fillMembers, soloKeys });
     e.blocked = !e.allowsOverlap && e.real.some(n => usedElsewhere.has(keyOf(units, n)));
     return e;
   });
@@ -2417,9 +2415,8 @@ function altRowHTML(def, a, e, i, on, eff, units, ctx) {
   const chip = e.blocked ? ['bad', '<span class="used-elsewhere-ref">Unavailable · used elsewhere</span>'] : !av ? ['bad', 'Unavailable · 0 pts'] : [pts < ctx.mx ? 'bad' : '', `Tier ${shownOf(e.cap, eff, def.id)} · ${fmtNum(pts)}`];
   const label = altDisplayName(a);
   const position = a.temporaryFallback ? 'FALLBACK' : `${ORD[i] || (i + 1) + 'th'}${best ? ' · BEST' : ''}`;
-  const adaptiveTag = e.mandoThree ? '<span class="ar-tag">3-MAN · TIER 0 ONLY</span>' : '';
   return `<div class="ar${av ? ' avail' : ''}${best && !a.temporaryFallback ? ' best' : ''}${a.temporaryFallback ? ' temporary-fallback' : ''}${on ? ' on' : ''}${suboptimal ? ' suboptimal' : ''}${recommended ? ' recommended' : ''}" data-pick="${i}" role="button" tabindex="0" aria-label="${esc(label)}${av ? '' : ', unavailable, zero points'}" title="${esc(label)}">
-    <div class="ar-h"><span class="ar-l">${position}</span><span class="ar-n" data-i18n-ignore>${esc(label)}</span>${adaptiveTag}${a.temporaryFallback ? '<span class="ar-tag">TEMPORARY</span>' : (a.tag ? `<span class="ar-tag">${esc(a.tag)}</span>` : '')}<span class="ar-t ${chip[0]}">${chip[1]}</span></div>
+    <div class="ar-h"><span class="ar-l">${position}</span><span class="ar-n" data-i18n-ignore>${esc(label)}</span>${a.temporaryFallback ? '<span class="ar-tag">TEMPORARY</span>' : (a.tag ? `<span class="ar-tag">${esc(a.tag)}</span>` : '')}<span class="ar-t ${chip[0]}">${chip[1]}</span></div>
     <div class="ar-crew">${e.members.map(m => miniCard(m, units, def, ctx.usedElsewhere)).join('')}</div></div>`;
 }
 function soloRowHTML(x, on, def, units, best) {
@@ -3751,31 +3748,20 @@ const SOLOS = [
 const ptsOf = t => t < 0 ? 0 : TIER_INFO[t].pts;
 const keyOf = (units, n) => (units[n] && units[n].baseId) || n;
 function planRaid(units, eff) {
-  const mandoFullTier = bestReadyTeamTier('glnr', units, eff, { excludeMandoThree: true });
-  const mandoAdaptiveDef = (ALT_TEAMS.glnr || []).find(a => a.mandoAdaptive);
-  // The same second Mando option can collapse to its required core for a Tier 0 / 300k High Effort attempt.
-  const mandoThreeEval = mandoAdaptiveDef && eff === 'high'
-    ? altEval(mandoAdaptiveDef, units, { fillCount: 0, fillMembers: [], maxTier: 0 })
-    : null;
-  const mandoThreeReady = !!(mandoThreeEval && altAvail(mandoAdaptiveDef, mandoThreeEval));
-  const mandoRankTier = eff === 'high' ? Math.max(mandoFullTier, mandoThreeReady ? 0 : -1) : mandoFullTier;
-  // In High Effort, evaluate Carson after reserving Grogu and Zeb for Mando's shared core.
-  // If his best remaining variant falls to sixth, break the Carson group apart for a full Mando-NR squad.
-  const carsonTier = bestReadyTeamTier('carson', units, eff,
-    eff === 'high' ? { excludeMembers: [GRO, ZEB] } : {});
+  const mandoFullTier = bestReadyTeamTier('glnr', units, eff);
+  // Reserve Mando's required Grogu + Zeb before judging the remaining Carson/Rotta lineup.
+  // Low and High Effort use the same break-apart comparison; High Effort additionally
+  // requires Carson to rank sixth (last) among the six raid teams.
+  const carsonTier = bestReadyTeamTier('carson', units, eff, { excludeMembers: [GRO, ZEB] });
   const carsonShown = carsonTier >= 0 ? shownTier({ tier: carsonTier }, eff) : -1;
   const mandoReplacesCarson = eff === 'low' && mandoFullTier >= 0 && ptsOf(mandoFullTier) > ptsOf(carsonShown);
   const highOtherTiers = eff === 'high' ? RAID_TEAMS.filter(d => d.id !== 'carson').map(d =>
-    d.id === 'glnr' ? mandoRankTier : bestReadyTeamTier(d.id, units, 'high')) : [];
+    d.id === 'glnr' ? mandoFullTier : bestReadyTeamTier(d.id, units, 'high')) : [];
   const carsonIsSixth = eff === 'high' && (carsonTier < 0 || (highOtherTiers.length === 5 && highOtherTiers.every(tier => tier > carsonTier)));
   const mandoMode = eff === 'low'
     ? (mandoReplacesCarson ? 'full' : 'none')
-    : (carsonIsSixth ? 'full' : 'three');
-  const mandoReady = eff === 'low'
-    ? mandoFullTier >= 0
-    : (mandoMode === 'full' ? mandoFullTier >= 0 : mandoRankTier >= 0);
-  const mandoTier = eff === 'high' ? mandoRankTier : mandoFullTier;
-  const mandoShown = mandoReady ? mandoTier : -1;
+    : (carsonIsSixth ? 'full' : 'none');
+  const mandoReady = mandoFullTier >= 0;
   const carsonDropped = mandoReady && (eff === 'low' ? mandoReplacesCarson : mandoMode === 'full');
   const defs = RAID_TEAMS.map((d, i) => {
     let skipped = !!d.only && d.only !== eff;
@@ -3803,7 +3789,6 @@ function planRaid(units, eff) {
     const push = (ev, tier, compName, note, three, options = {}) => {
       if (tier < 0) return;
       candidates.push({ t, ev, tier, shown: shownTier({ tier }, eff, t.id), compName: compName || '', compNote: note || '', three: three || null,
-        mandoThree: !!options.mandoThree, mandoMode: t.id === 'glnr' ? mandoMode : null,
         compFillMembers: options.fillMembers ? [...options.fillMembers] : null, removed: [...excluded] });
     };
 
@@ -3815,19 +3800,8 @@ function planRaid(units, eff) {
     (ALT_TEAMS[t.id] || []).forEach(a => {
       if (a.altOnly) return;
       if (a.dynamic) {
-        if (t.id === 'glnr' && a.mandoAdaptive && mandoMode === 'three') {
-          const e = altEval(a, units, { excludedNames: excluded, fillCount: 0, fillMembers: [], maxTier: 0 });
-          if (!altAvail(a, e)) return;
-          const ev = {
-            U: e.U,
-            best: { members: e.real, tier: 0, rank: 0 },
-            ideal: { members: e.real, tier: 0, rank: 0 },
-            bench: [...t.def.leaders, ...t.def.core, ...t.def.alts].filter(n => !e.real.includes(n)),
-            short: false
-          };
-          push(ev, 0, a.name, '', null, { mandoThree: true, fillMembers: [] });
-          return;
-        }
+        // The adaptive Mando squad is always a full five. It is considered only when
+        // the planner has decided that breaking apart the Carson/Rotta team is worthwhile.
         if (t.id === 'glnr' && a.mandoAdaptive && mandoMode !== 'full') return;
         const required = a.required || [];
         const availableFillers = (a.candidates || NR_POOL).filter(n =>
@@ -3917,7 +3891,7 @@ function planRaid(units, eff) {
     const unique = new Map();
     candidates.forEach(c => {
       const names = c.three ? c.three.core : c.ev.best.members;
-      const k = `${c.tier}|${[...names].sort().join('|')}|${c.mandoThree ? 'mando-three' : c.three ? 'three' : 'full'}`;
+      const k = `${c.tier}|${[...names].sort().join('|')}|${c.three ? 'three' : 'full'}`;
       const old = unique.get(k);
       if (!old || (c.compName && !old.compName)) unique.set(k, c);
     });
@@ -3971,11 +3945,8 @@ function planRaid(units, eff) {
   function finishPlan(chosen) {
     const plan = chosen.flatMap(o => o.attempts.map(x => x.kind === 'team'
       ? { kind: 'team', r: { ...x.r, three: x.r.three ? { ...x.r.three, fill: [] } : null,
-          compFillMembers: x.r.compFillMembers ? [...x.r.compFillMembers] : null, mandoMode: x.r.mandoMode } }
+          compFillMembers: x.r.compFillMembers ? [...x.r.compFillMembers] : null } }
       : { kind: 'solo', x: { ...x.x, fill: [] } }));
-    const mandoThreeSelected = plan.some(x => x.kind === 'team' && x.r.t.id === 'glnr' && x.r.mandoThree);
-    const carsonTeamSelected = plan.some(x => x.kind === 'team' && x.r.t.id === 'carson');
-    if (mandoThreeSelected && (eff !== 'high' || !carsonTeamSelected)) return null;
     const used = new Set();
     plan.forEach(x => attemptMembers(x).forEach(n => used.add(keyOf(units, n))));
     const getSpares = (minTier, count) => {
@@ -4102,9 +4073,7 @@ function adviceHTML(r) {
   if (hardReq) p.push(hardReq);
   if (r.shown < r.tier) p.push(`<b>Low effort:</b> this team is deliberately played at Tier ${r.shown}, one tier below its maximum of Tier ${r.tier}.`);
   if (r.compNote && !r.temporaryFallback && !hardReq) p.push(`<i>${esc(r.compNote)}</i>`);
-  if (r.mandoThree) {
-    p.push(`<b>Tier 0 only · 300,000 points.</b> This is the three-character version of the New Republic Mando option. It uses Grogu and Zeb, so Carson must use a non-overlapping variant and may score significantly less.`);
-  } else if (r.three) {
+  if (r.three) {
     p.push(`<b>Tier 1</b> works with ${r.three.core.map(esc).join(', ')} plus two spare units at Gear 12+.`);
     const nextMembers = [...r.three.core, ...r.three.fill].filter(n => memberTier(U(n)) < 2);
     if (nextMembers.length) p.push(tierGateHTML(2, nextMembers, U, r.t.def));
@@ -4175,7 +4144,7 @@ function teamHTML(r, units, eff) {
   const comp = (ALT_TEAMS[r.t.id] || []).find(a => a.name === r.compName);
   const compLabel = r.temporaryFallback ? 'TEMPORARY FALLBACK · NOT RECOMMENDED' : (comp ? altDisplayName(comp) : (r.compName ? r.compName : ''));
   const compLabelHTML = compLabel ? ` · <span${r.temporaryFallback ? '' : ' data-i18n-ignore'}>${esc(compLabel)}</span>` : '';
-  const threeLabel = r.mandoThree ? ' · <span>3-man (TIER 0 ONLY · 300K)</span>' : (r.three ? ' · <span>3-man (TIER 0–1 ONLY)</span>' : '');
+  const threeLabel = r.three ? ' · <span>3-man (TIER 0–1 ONLY)</span>' : '';
   return `<section class="team${cls}"><div class="tname"><span data-i18n-ignore>${esc(def.name)}</span>${compLabelHTML}${threeLabel}</div>
     <div class="team-top">
       ${tierBlock(shown, info)}
@@ -4573,8 +4542,7 @@ function guildTeamAttemptDetails(attempt, units) {
     names = r.three ? [...r.three.core, ...(r.three.fill || [])] : [...r.ev.best.members];
     const label = r.compName || (r.temporaryFallback ? 'Temporary fallback' : 'Best available lineup');
     title = `${def.name} · ${label}`;
-    if (r.mandoThree) title += ' · 3-MAN';
-    else if (r.three) title += ' · 3-MAN + FILLERS';
+    if (r.three) title += ' · 3-MAN + FILLERS';
     tier = r.shown;
   }
   const info = TIER_INFO[Math.max(0, tier)] || TIER_INFO[0];
