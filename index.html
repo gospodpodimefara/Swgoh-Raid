@@ -1167,25 +1167,27 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' for Offense; mod him for Health.', ' за Offense; използвай Health.'],
   ['During the first turns, many things can change, so read the First Turn instructions carefully.', 'По време на първите ходове много неща могат да се променят, затова прочети внимателно указанията за първия ход.'],
   ['If anyone dies, restart.', 'Ако някой загине, започни отново.'],
-  ['If the mark from ', 'Ако маркерът от '],
-  [' drops, use ', ' падне, използвай '],
-  [' to deal some damage. If the mark has dropped, use ', ', за да нанесеш щети. Ако маркерът е паднал, използвай '],
+  ['If Maul takes a turn while the ', 'Ако Maul вземе ход, докато '],
+  ['If Dedra takes a turn while the ', 'Ако Dedra вземе ход, докато '],
+  [' debuff is still active on ', ' debuff все още е активен върху '],
+  [' debuff has expired on ', ' debuff е изтекъл върху '],
+  [' to deal some damage. If the ', ' за да нанесеш щети. Ако '],
   [' This applies ', ' Това прилага '],
   [', slows the Grenade cooldown, and removes ', ', забавя презареждането на Grenade и премахва '],
   [' from all enemies.', ' от всички противници.'],
   [' to stall; an assist onto ', ' за да забавиш хода; асистенция върху '],
-  [' would reduce the Grenade cooldown. If the mark has dropped, use ', ' би намалила презареждането на Grenade. Ако маркерът е паднал, използвай '],
+  [' would reduce the Grenade cooldown. If the ', ' би намалила презареждането на Grenade. Ако '],
   [', targeting ', ', като избереш '],
   [' This cleanses the entire team and calls KX to assist.', ' Това пречиства целия отбор и вика KX на асистенция.'],
   ['If the team has ', 'Ако отборът е под ефекта '],
   [', restart. Otherwise, use ', ', започни отново. В противен случай използвай '],
-  [' to call a mass assist. During his first turn, Partagaz can ignore the mark.', ', за да извикаш масова асистенция. По време на първия си ход Partagaz може да игнорира маркера.'],
+  [' to call a mass assist. During his first turn, Partagaz can ignore the ', ', за да извикаш масова асистенция. По време на първия си ход Partagaz може да игнорира '],
+  [' debuff on ', ' debuff върху '],
   ['If you have ', 'Ако имаш '],
   ['. Otherwise, use ', '. В противен случай използвай '],
   [' This grants ', ' Това дава '],
   [', which makes KX assist whenever an ally uses an ability.', ', което кара KX да асистира всеки път, когато съюзник използва способност.'],
-  ['If the mark from ', 'Ако маркерът от '],
-  [' has not dropped and KX has ', ' все още не е паднал и KX има '],
+  [' and KX has ', ' и KX има '],
   [', use ', ', използвай '],
   [' to make him tankier.', ', за да го направиш по-издръжлив.'],
   ['Prioritize ', 'Давай приоритет на '],
@@ -1198,6 +1200,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' whenever possible to make him tankier. Otherwise, use ', ' винаги когато е възможна, за да го направиш по-издръжлив. В противен случай използвай '],
   [' only if KX has ', ' само ако KX има '],
   ['; if not, use ', '; ако не, използвай '],
+  [' is still active on ', ' все още е активен върху '],
   ['while following the kill order.', 'като спазваш реда за унищожаване.'],
   ['After defeating ', 'След като победиш '],
   [', your goal should be to apply ', ', целта ти трябва да бъде да наложиш '],
@@ -1262,7 +1265,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Tier 0 only. These three can run it alone with nobody else if they are at relics.', 'Само за Tier 0. Тези трима могат да се справят сами, без други герои, ако са на Relic ниво.'],
   ["Darth Vader can solo this tier, relic 5 is preferred if you don't want to remod.", 'Darth Vader може да премине този Tier самостоятелно; препоръчва се Relic 5, ако не искаш да променяш модификациите.'],
   [' must take her turn before ', ' трябва да играе преди '],
-  ['. She should ideally be the first ally to act, but ', '. В идеалния случай тя трябва да е първият съюзник, който действа, но '],
+  ['. She should ideally be the first ally to take a turn, but ', '. В идеалния случай тя трябва да е първият съюзник, който взема ход, но '],
   [' must take its turn before her. If Asajj is faster than ', ' трябва да направи своя ход преди нея. Ако Asajj е по-бърза от '],
   [', reduce her Speed.', ', намали нейната Speed.'],
   ["Asajj's and 4-LOM's Zetas are mandatory.", 'Zeta уменията на Asajj и 4-LOM са задължителни.'],
@@ -2782,7 +2785,7 @@ function strategyAbilityBadgeByType(assets, unitName, abilityType, ordinal, slot
 
 const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
   ontherun: 'debuff', bleed: 'debuff', expose: 'debuff', undermine: 'debuff', vulnerable: 'debuff',
-  daze: 'debuff', overheat: 'debuff', buffimmunity: 'debuff',
+  daze: 'debuff', overheat: 'debuff', buffimmunity: 'debuff', marked: 'debuff',
   keenstratagem: 'buff', taunt: 'buff', retribution: 'buff', protectionup: 'buff',
   defenseup: 'buff', healthup: 'buff', offenseup: 'buff', speedup: 'buff',
   deflectiveward: 'buff', defensepenetration: 'buff', criticalhitimmunity: 'buff'
@@ -2917,7 +2920,7 @@ function strategyBountyHunterGuidePanelsHTML(assets, variant, teamTier, targetIc
     : '';
 
   const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>${tierWarning}<div class="sg-copy">
-    <p><strong data-i18n-ignore>Asajj</strong> must take her turn before <strong data-i18n-ignore>4-LOM</strong>. She should ideally be the first ally to act, but ${arm2} must take its turn before her. If Asajj is faster than ${arm2}, reduce her Speed.</p>
+    <p><strong data-i18n-ignore>Asajj</strong> must take her turn before <strong data-i18n-ignore>4-LOM</strong>. She should ideally be the first ally to take a turn, but ${arm2} must take its turn before her. If Asajj is faster than ${arm2}, reduce her Speed.</p>
     <p><strong>Asajj's and 4-LOM's Zetas are mandatory.</strong></p>
     <p>After the ${core} is destroyed, defeat ${arm3}. Once the Detonator Droid has cycled back around to its arms, defeat ${arm1} before focusing entirely on the Malfunction Droid.</p>
     <p>If anyone dies during the opening barrage, restart. You need every assist to destroy the ${core}.</p>
@@ -3094,6 +3097,7 @@ function strategyIsbGuidePanelsHTML(assets, variant, targetIconMap = strategyTar
   const targetLock = strategyEffectBadge(assets, 'Target Lock', 'DEB', 'debuff');
   const expose = strategyEffectBadge(assets, 'Expose', 'DEB', 'debuff');
   const torture = strategyEffectBadge(assets, 'Torture', 'DEB', 'debuff');
+  const marked = strategyEffectBadge(assets, 'Marked', 'DEB', 'debuff');
 
   const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>
     <p class="sg-tier-warning">CURRENTLY THE TEAM IS BUGGED: Maul receives the ISB/Empire tag too late. This prevents Dedra from receiving her 50% starting Turn Meter and leaves Partagaz targetable. If Partagaz is untargetable in your runs, the bug has been fixed and this warning can be ignored.</p>
@@ -3106,13 +3110,13 @@ function strategyIsbGuidePanelsHTML(assets, variant, targetIconMap = strategyTar
     </div></section>`;
 
   const firstTurnRows = [
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Maul:</strong> If Maul acts before the mark from ${arm2} drops, use ${maulSpecial1} on ${arm3} to deal some damage. If the mark has dropped, use ${maulSpecial2} on the ${core}. This applies ${fracture}, slows the Grenade cooldown, and removes <strong>60% Turn Meter</strong> from all enemies.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> If Dedra acts before the mark from ${arm2} drops, use ${dedraBasic} to stall; an assist onto ${arm2} would reduce the Grenade cooldown. If the mark has dropped, use ${dedraSpecial1} on ${arm3}, targeting <strong data-i18n-ignore>KX</strong>. This cleanses the entire team and calls KX to assist.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> If the team has ${daze}, restart. Otherwise, use ${partagazSpecial1} on ${arm3} to call a mass assist. During his first turn, Partagaz can ignore the mark.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Maul:</strong> If Maul takes a turn while the ${marked} debuff is still active on ${arm2}, use ${maulSpecial1} on ${arm3} to deal some damage. If the ${marked} debuff has expired on ${arm2}, use ${maulSpecial2} on the ${core}. This applies ${fracture}, slows the Grenade cooldown, and removes <strong>60% Turn Meter</strong> from all enemies.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> If Dedra takes a turn while the ${marked} debuff is still active on ${arm2}, use ${dedraBasic} to stall; an assist onto ${arm2} would reduce the Grenade cooldown. If the ${marked} debuff has expired on ${arm2}, use ${dedraSpecial1} on ${arm3}, targeting <strong data-i18n-ignore>KX</strong>. This cleanses the entire team and calls KX to assist.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> If the team has ${daze}, restart. Otherwise, use ${partagazSpecial1} on ${arm3} to call a mass assist. During his first turn, Partagaz can ignore the ${marked} debuff on ${arm2}.</div></div>`,
     `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>KX:</strong> If you have ${buffImmunity}, use ${kxBasic}. Otherwise, use ${kxSpecial1}. This grants ${alert}, which makes KX assist whenever an ally uses an ability.</div></div>`
   ];
   if (variant === 'maul-snowtrooper') {
-    firstTurnRows.push(`<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> If the mark from ${arm2} has not dropped and KX has ${alert}, use ${snowtrooperBasic}. Otherwise, use ${snowtrooperSpecial1} to make him tankier.</div></div>`);
+    firstTurnRows.push(`<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> If the ${marked} debuff is still active on ${arm2} and KX has ${alert}, use ${snowtrooperBasic}. Otherwise, use ${snowtrooperSpecial1} to make him tankier.</div></div>`);
   }
   const firstTurn = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">First Turn</h3><div class="sg-steps">${firstTurnRows.join('')}</div></section>`;
 
