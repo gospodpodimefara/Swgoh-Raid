@@ -3747,26 +3747,14 @@ const SOLOS = [
 ];
 const ptsOf = t => t < 0 ? 0 : TIER_INFO[t].pts;
 const keyOf = (units, n) => (units[n] && units[n].baseId) || n;
-function planRaid(units, eff) {
-  const mandoFullTier = bestReadyTeamTier('glnr', units, eff);
-  // Reserve Mando's required Grogu + Zeb before judging the remaining Carson/Rotta lineup.
-  // Low and High Effort use the same break-apart comparison; High Effort additionally
-  // requires Carson to rank sixth (last) among the six raid teams.
-  const carsonTier = bestReadyTeamTier('carson', units, eff, { excludeMembers: [GRO, ZEB] });
-  const carsonShown = carsonTier >= 0 ? shownTier({ tier: carsonTier }, eff) : -1;
-  const mandoReplacesCarson = eff === 'low' && mandoFullTier >= 0 && ptsOf(mandoFullTier) > ptsOf(carsonShown);
-  const highOtherTiers = eff === 'high' ? RAID_TEAMS.filter(d => d.id !== 'carson').map(d =>
-    d.id === 'glnr' ? mandoFullTier : bestReadyTeamTier(d.id, units, 'high')) : [];
-  const carsonIsSixth = eff === 'high' && (carsonTier < 0 || (highOtherTiers.length === 5 && highOtherTiers.every(tier => tier > carsonTier)));
-  const mandoMode = eff === 'low'
-    ? (mandoReplacesCarson ? 'full' : 'none')
-    : (carsonIsSixth ? 'full' : 'none');
-  const mandoReady = mandoFullTier >= 0;
-  const carsonDropped = mandoReady && (eff === 'low' ? mandoReplacesCarson : mandoMode === 'full');
+function planRaidMode(units, eff, breakApartRotta, sharedGroupOptions = null) {
+  // Evaluate one complete five-attempt arrangement at a time. In the intact
+  // scenario, the normal Mando and Carson/Rotta squads compete in the usual
+  // non-overlapping planner. In the break-apart scenario, Carson/Rotta is removed,
+  // Rotta cannot be counted as a solo, and the full adaptive Mando squad is enabled.
   const defs = RAID_TEAMS.map((d, i) => {
     let skipped = !!d.only && d.only !== eff;
-    if (d.id === 'glnr') skipped = !mandoReady || (eff === 'low' && !mandoReplacesCarson);
-    if (d.id === 'carson' && carsonDropped) skipped = true;
+    if (d.id === 'carson' && breakApartRotta) skipped = true;
     return { id: d.id, i, def: resolveDef(d, eff), skipped };
   });
   const soloKeys = new Set(SOLOS.map(s => keyOf(units, s.name)));
@@ -3800,9 +3788,10 @@ function planRaid(units, eff) {
     (ALT_TEAMS[t.id] || []).forEach(a => {
       if (a.altOnly) return;
       if (a.dynamic) {
-        // The adaptive Mando squad is always a full five. It is considered only when
-        // the planner has decided that breaking apart the Carson/Rotta team is worthwhile.
-        if (t.id === 'glnr' && a.mandoAdaptive && mandoMode !== 'full') return;
+        // The adaptive Mando squad is always a full five. It is generated only in
+        // the break-apart candidate plan; the outer planner compares complete totals
+        // before deciding whether that plan is actually worthwhile.
+        if (t.id === 'glnr' && a.mandoAdaptive && !breakApartRotta) return;
         const required = a.required || [];
         const availableFillers = (a.candidates || NR_POOL).filter(n =>
           !required.includes(n) && !excluded.has(n) && units[n] && units[n].owned && memberTier(units[n]) >= 0 &&
@@ -3899,7 +3888,11 @@ function planRaid(units, eff) {
   }
 
   const groupOptions = defs.map(t => {
-    const solos = SOLOS.filter(s => s.team === t.id && eligible(s) && !(mandoReplacesCarson && s.name === ROT));
+    // The four unaffected raid groups have identical options in both scenarios.
+    // Reuse them so the extra whole-plan comparison only rebuilds Mando and Carson.
+    const cached = sharedGroupOptions && sharedGroupOptions.get(t.id);
+    if (cached) return cached;
+    const solos = SOLOS.filter(s => s.team === t.id && eligible(s) && !(breakApartRotta && s.name === ROT));
     const opts = [{ attempts: [], used: new Set(), score: 0, soloCount: 0 }];
     const limit = 1 << solos.length;
     for (let mask = 0; mask < limit; mask++) {
@@ -3938,6 +3931,7 @@ function planRaid(units, eff) {
         });
       }
     }
+    if (sharedGroupOptions && t.id !== 'glnr' && t.id !== 'carson') sharedGroupOptions.set(t.id, opts);
     return opts;
   });
 
@@ -4041,6 +4035,21 @@ function planRaid(units, eff) {
   plan.sort((a, b) => attemptScore(b) - attemptScore(a) || typeRank(a) - typeRank(b) ||
     (a.kind === 'team' ? a.r.t.i - b.r.t.i : SOLOS.indexOf(a.x.s) - SOLOS.indexOf(b.x.s)));
   return plan.slice(0, TEAMS_NEEDED);
+}
+function planRaid(units, eff) {
+  const sharedGroupOptions = new Map();
+  const intactPlan = planRaidMode(units, eff, false, sharedGroupOptions);
+  const brokenPlan = planRaidMode(units, eff, true, sharedGroupOptions);
+  const adaptiveMandoSelected = brokenPlan.some(x =>
+    x.kind === 'team' && x.r.t.id === 'glnr' && x.r.compName === 'Mando · New Republic'
+  );
+  // Breaking Rotta apart is worthwhile only when the complete five-attempt
+  // allocation scores strictly more. This accounts for every replacement team,
+  // solos and character conflicts—not merely Mando's score versus Rotta's score.
+  if (adaptiveMandoSelected && planScore(brokenPlan).total > planScore(intactPlan).total) {
+    return brokenPlan;
+  }
+  return intactPlan;
 }
 function planScore(plan) {                                   // only the selected five attempts count
   const t = plan.slice(0, TEAMS_NEEDED).map(x => x.kind === 'solo' ? 0 : x.r.shown)
