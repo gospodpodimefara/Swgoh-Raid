@@ -368,7 +368,7 @@ button { font-family: inherit; }
 .guild-member-row.is-clickable { cursor:pointer; }
 .guild-member-row.is-clickable:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
 .guild-member-row.selected { border-color:var(--accent); background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 10%,transparent),rgba(0,0,0,.18)); box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent); }
-.altpanel.guild-player-panel { width:min(560px,calc(100vw - 28px)); padding:12px; container-type:inline-size; container-name:guild-player; }
+.altpanel.guild-player-panel { width:min(520px,calc(100vw - 28px)); max-height:min(760px,calc(100vh - 88px)); padding:10px; container-type:inline-size; container-name:guild-player; }
 .guild-player-panel.is-opening { animation:altPanelRise 260ms cubic-bezier(.16,1,.3,1) both; transform-origin:50% 100%; will-change:transform,opacity,filter; }
 .guild-player-panel.is-closing { pointer-events:none; animation:altPanelSink 190ms cubic-bezier(.4,0,1,1) both; transform-origin:50% 100%; }
 .guild-player-panel .ap-top { display:flex; align-items:center; gap:10px; text-align:left; padding:9px 38px 9px 11px; }
@@ -377,28 +377,28 @@ button { font-family: inherit; }
 .guild-player-heading span { max-width:100%; overflow:hidden; color:var(--text); font:600 13px var(--font-body); letter-spacing:.02em; text-overflow:ellipsis; white-space:nowrap; }
 .guild-player-count { flex:none; margin-left:auto; padding:4px 8px; border:1px solid var(--line); border-radius:7px; color:var(--accent); background:rgba(0,0,0,.25); font:700 12px var(--font-mono); font-variant-numeric:tabular-nums; }
 .guild-player-effort { margin:-5px 2px 12px; color:var(--muted); font:700 10px var(--font-display); letter-spacing:.1em; text-align:right; }
-.guild-player-list { display:grid; gap:10px; }
-.guild-team-row { position:relative; min-width:0; padding:8px; overflow:hidden; border:1px solid var(--line); border-radius:12px; background:linear-gradient(120deg,rgba(255,255,255,.025),rgba(0,0,0,.24)); }
-.guild-team-row-title { display:flex; align-items:center; gap:7px; min-width:0; margin:0 2px 7px; color:var(--accent); font:700 10px/1.25 var(--font-display); letter-spacing:.07em; text-transform:uppercase; }
+.guild-player-list { display:grid; gap:7px; }
+.guild-team-row { position:relative; min-width:0; padding:7px; overflow:hidden; border:1px solid var(--line); border-radius:10px; background:linear-gradient(120deg,rgba(255,255,255,.025),rgba(0,0,0,.24)); }
+.guild-team-row-title { display:flex; align-items:center; gap:7px; min-width:0; margin:0 2px 5px; color:var(--accent); font:700 10px/1.25 var(--font-display); letter-spacing:.07em; text-transform:uppercase; }
 .guild-team-row-title span { min-width:0; overflow:hidden; color:var(--muted); font:600 11px var(--font-body); letter-spacing:0; text-overflow:ellipsis; white-space:nowrap; text-transform:none; }
-.guild-team-row-body { display:grid; grid-template-columns:minmax(104px,30%) minmax(0,1fr); align-items:stretch; gap:8px; }
-.guild-team-score { min-width:0; min-height:82px; padding:6px; gap:6px; border-radius:8px; }
-.guild-team-score .badge { width:48px; height:45px; }
-.guild-team-score .badge img { width:48px; height:45px; }
+.guild-team-row-body { display:grid; grid-template-columns:minmax(150px,36%) minmax(0,1fr); align-items:stretch; gap:7px; }
+.guild-team-score { min-width:0; min-height:88px; padding:8px; gap:8px; border-radius:8px; }
+.guild-team-score .badge { width:50px; height:48px; }
+.guild-team-score .badge img { width:50px; height:48px; }
 .guild-team-score .badge .n { font-size:18px; }
 .guild-team-score .pv-r { gap:4px; }
 .guild-team-score .pv-r1 { gap:4px; }
 .guild-team-score .pv-r1 img { width:22px; height:22px; }
 .guild-team-score .pv-r2 { gap:4px; }
 .guild-team-score .pv-r2 img { width:16px; height:16px; }
-.guild-team-score .mult { font-size:14px; }
-.guild-team-score .pts { font-size:12px; }
-.guild-team-score .pv-l { font-size:8px; line-height:1.15; }
+.guild-team-score .mult { font-size:16px; }
+.guild-team-score .pts { font-size:14px; }
+.guild-team-score .pv-l { font-size:9px; line-height:1.15; }
 .guild-team-squad { display:flex; min-width:0; align-items:center; justify-content:center; padding:4px 2px 2px; border:1px solid rgba(143,180,255,.22); border-radius:8px; background:rgba(0,0,0,.22); }
 .guild-team-squad .crew { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:start; justify-content:stretch; width:100%; gap:0; margin:0; padding:0; }
 .guild-team-squad .m { min-width:0; width:100%; gap:1px; }
 .guild-team-squad .m > div:first-child { width:44px; height:48px; max-width:100%; margin:0 auto; overflow:visible; }
-.guild-team-squad .card { transform:scale(.42); transform-origin:top left; }
+.guild-team-squad .card { --pt-zoom:1; transform:scale(.42); transform-origin:top left; }
 .guild-team-squad .mn { width:100%; max-width:100%; overflow-wrap:anywhere; white-space:normal; text-align:center; font:600 8px/1.05 var(--font-body); }
 .guild-team-row.is-loading .guild-team-row-body { filter:blur(2px); opacity:.24; }
 .guild-team-loader { position:absolute; z-index:3; inset:24px 8px 8px; display:flex; align-items:center; justify-content:center; gap:9px; border-radius:8px; background:rgba(3,5,12,.76); color:var(--accent2); font:700 10px var(--font-display); letter-spacing:.1em; }
@@ -431,23 +431,30 @@ button { font-family: inherit; }
 @keyframes guild-team-spin { to { transform:rotate(360deg); } }
 @keyframes guild-team-shimmer { from { transform:translateX(-110%); } to { transform:translateX(310%); } }
 @media (min-width:1330px) {
+  /* Move the complete account header, Raid Readiness strip and Guild Readiness box together. */
+  #mount.guild-member-open .box.main,
+  #mount.guild-member-open .box.strip,
   #mount.guild-member-open .guildbox { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
-  .altpanel.guild-player-panel { left:980px; right:14px; width:auto; box-shadow:0 0 30px -14px var(--accent); }
+  /* Keep the member panel compact and centred in the space to the right of the hub. */
+  .altpanel.guild-player-panel {
+    left:calc(980px + max(0px,(100vw - 1614px) / 2)); right:auto;
+    width:min(620px,calc(100vw - 994px)); max-height:min(760px,calc(100vh - 88px));
+    box-shadow:0 0 30px -14px var(--accent);
+  }
 }
-@media (min-width:1330px) and (max-width:1450px) { .guild-team-squad .card { transform:scale(.38); } }
 @media (max-width:520px) {
   .altpanel.guild-player-panel { padding:10px 8px 6px; }
   .guild-team-row { padding:6px; }
-  .guild-team-row-body { grid-template-columns:minmax(88px,29%) minmax(0,1fr); gap:5px; }
+  .guild-team-row-body { grid-template-columns:minmax(132px,40%) minmax(0,1fr); gap:5px; }
   .guild-team-score { padding:4px; gap:3px; }
-  .guild-team-score .badge, .guild-team-score .badge img { width:39px; height:38px; }
+  .guild-team-score .badge, .guild-team-score .badge img { width:42px; height:40px; }
   .guild-team-score .badge .n { font-size:15px; }
   .guild-team-score .pv-r1 img { width:17px; height:17px; }
   .guild-team-score .pv-r2 img { width:14px; height:14px; }
-  .guild-team-score .mult { font-size:11px; }
-  .guild-team-score .pts { font-size:10px; }
-  .guild-team-squad .m > div:first-child { width:36px; height:40px; }
-  .guild-team-squad .card { transform:scale(.34); }
+  .guild-team-score .mult { font-size:13px; }
+  .guild-team-score .pts { font-size:11px; }
+  .guild-team-squad .m > div:first-child { width:40px; height:44px; }
+  .guild-team-squad .card { --pt-zoom:1; transform:scale(.38); }
   .guild-team-squad .mn { font-size:7px; }
 }
 @media (prefers-reduced-motion:reduce) {
@@ -4693,6 +4700,10 @@ function renderGuildPlayerPanel() {
   void revealGuildPlayerTeams(list, plan, member.units || {}, generation);
 }
 function openGuildPlayerPanel(playerId) {
+  if (guildReadiness.selectedPlayerId === playerId) {
+    closeGuildPlayerPanel();
+    return;
+  }
   const member = guildReadiness.members.find(item => item.player_id === playerId);
   if (!member) return;
   if (guildPlayerPanelCloseTimer) { clearTimeout(guildPlayerPanelCloseTimer); guildPlayerPanelCloseTimer = null; }
