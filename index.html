@@ -1201,6 +1201,10 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [" for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.", ' за бонус ход. Избягвай Head да ходи веднага след първия ход на Luke, тъй като това прави битката значително по-трудна; може да се наложи Luke да бъде малко по-бавен.'],
   ['While under ', 'Докато е под '],
   [' with Luke as leader, each character deals 3 instances of damage instead of 1.', ' с Luke като лидер, всеки герой нанася щети 3 пъти вместо 1.'],
+  ['As noted in Every Turn, Luke should direct his Mass Assist at the ', 'Както е посочено в „Всеки ход“, Luke трябва да насочи своята Mass Assist към '],
+  ['. This should make the ', '. Това трябва да накара '],
+  [' explode immediately after the ', ' да експлодира веднага след като '],
+  [' is defeated. The Detonation stack threshold is automatically adjusted to the selected tier.', ' бъде унищожен. Прагът на Detonation stacks се настройва автоматично според избрания Tier.'],
   ['Counterattacks against ', 'Контраатаките срещу '],
   [' reduce the cooldown of ', ' намаляват времето за презареждане на '],
   [', occasionally requiring a restart.', ', което понякога налага рестартиране.'],
@@ -2650,7 +2654,7 @@ const STRATEGY_TARGET_POSITIONS = {
 const DEFAULT_DROID_KILL_ORDER = ['arm1', 'arm3', 'arm2', 'arm4', 'head2', 'head1'];
 const CARSON_KILL_ORDER = ['arm1', 'head1', 'arm3', 'arm4', 'head2', 'arm2'];
 const REBEL_CASSIAN_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
-const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm1', 'arm4', 'head', 'core', 'arm2'];
+const REBEL_LUKE_KILL_ORDER = ['arm3', 'arm4', 'head', 'core', 'arm1', 'arm2'];
 const REBEL_BOTH_LUKES_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const MANDO_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const BOUNTY_HUNTER_KILL_ORDER = ['core', 'arm3', 'arm1', 'arm4', 'head', 'arm2'];
@@ -3200,6 +3204,7 @@ function strategyRebelGuidePanelsHTML(assets, variant, teamTier = -1) {
       <p>Turn order is important and varies between tiers, so Speed requirements must be adjusted accordingly.</p>
       <p>Ideally, Luke takes his turn immediately after the second turn of ${head}. This puts everyone under ${stealth} for a bonus turn. Avoid having the Head take a turn immediately after Luke's first turn, as this makes the battle considerably harder; a slightly slower Luke might be needed.</p>
       <p>While under ${stealth} with Luke as leader, each character deals 3 instances of damage instead of 1.</p>
+      <p>As noted in Every Turn, Luke should direct his Mass Assist at the ${core}. This should make the ${core} explode immediately after the ${head} is defeated. The Detonation stack threshold is automatically adjusted to the selected tier.</p>
       <p>Counterattacks against ${arm2} reduce the cooldown of <strong data-i18n-ignore>Lob Explosive</strong>, occasionally requiring a restart.</p>
     </div></section>`;
     const opening = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">Opening</h3><div class="sg-steps">
