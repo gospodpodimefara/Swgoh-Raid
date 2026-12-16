@@ -1420,15 +1420,16 @@ def _visitor_identity():
 
 
 def _quota_payload(available, next_refill_at, now=None):
+    """Expose the next refill countdown whenever the token bucket is not full."""
     current = time.time() if now is None else now
     seconds = 0
-    if available < REFRESH_CAPACITY and next_refill_at:
-        seconds = max(0, int(next_refill_at - current + 0.999))
+    if int(available) < REFRESH_CAPACITY and next_refill_at:
+        seconds = max(0, int(float(next_refill_at) - current + 0.999))
     return {
         "available": int(available),
         "capacity": REFRESH_CAPACITY,
         "exhausted": int(available) <= 0,
-        "secondsUntilNext": seconds if int(available) <= 0 else 0,
+        "secondsUntilNext": seconds,
     }
 
 
@@ -1455,12 +1456,17 @@ def _refresh_quota(visitor_hash, consume=False, return_consumed=False):
                 next_refill_at = None
             else:
                 next_refill_at = float(next_refill_at) + gained * REFRESH_REFILL_SECONDS
+        # Keep the refill clock running from the first spent token, not only
+        # after the bucket is completely empty. This also repairs legacy rows
+        # created by the previous exhaust-first refill behaviour.
+        if available >= REFRESH_CAPACITY:
+            next_refill_at = None
+        elif next_refill_at is None:
+            next_refill_at = now + REFRESH_REFILL_SECONDS
         if consume and available > 0:
             consumed = True
             available -= 1
-            # The refill clock starts only when all five initial tokens have been used.
-            # After that, one token returns every five minutes until the bucket is full.
-            if available == 0 and next_refill_at is None:
+            if available < REFRESH_CAPACITY and next_refill_at is None:
                 next_refill_at = now + REFRESH_REFILL_SECONDS
         connection.execute(
             "UPDATE visitor_refresh_quota SET available = ?, next_refill_at = ?, updated_at = ? WHERE visitor_hash = ?",
@@ -1491,7 +1497,7 @@ def _refund_refresh(visitor_hash):
         ).fetchone()
         if row:
             available = min(REFRESH_CAPACITY, int(row[0]) + 1)
-            next_refill_at = None if available >= REFRESH_CAPACITY else row[1]
+            next_refill_at = None if available >= REFRESH_CAPACITY else (row[1] or now + REFRESH_REFILL_SECONDS)
             connection.execute(
                 "UPDATE visitor_refresh_quota SET available = ?, next_refill_at = ?, updated_at = ? WHERE visitor_hash = ?",
                 (available, next_refill_at, now, visitor_hash),

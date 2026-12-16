@@ -960,6 +960,146 @@ button { font-family: inherit; }
   .sg-inline-icon { width:19px; height:19px; }
 }
 
+
+/* ---------------------------------------------------------------------
+   PHONE UX: full-height Guild Readiness and player-team sheets.
+   Keep the desktop/tablet drawer behaviour unchanged.
+   --------------------------------------------------------------------- */
+.guild-mobile-close, .guild-mobile-title { display:none; }
+.guild-crate-track-bar > .guild-crate-track-fill { max-width:100%; }
+@media (max-width:720px) {
+  html.guild-readiness-active,
+  html.guild-player-active { overflow:hidden; overscroll-behavior:none; }
+  html.guild-readiness-active body,
+  html.guild-player-active body { overflow:hidden; overscroll-behavior:none; }
+  .guildbox:not([hidden]) {
+    position:fixed; z-index:40; inset:8px 8px 8px;
+    width:auto; max-width:none; height:auto; max-height:none; margin:0;
+    padding:14px 10px 18px; gap:13px; align-content:start;
+    border-radius:16px; overflow-x:hidden; overflow-y:auto;
+    overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y;
+    box-shadow:0 16px 54px rgba(0,0,0,.78),0 0 30px -14px var(--accent);
+    animation:guildMobileSheetIn .24s cubic-bezier(.16,1,.3,1) both;
+  }
+  .guild-menu-toolbar {
+    position:sticky; top:-14px; z-index:8;
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    min-height:38px; margin:-14px -10px -5px; padding:6px 10px;
+    background:rgba(5,7,15,.96); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,227,163,.16);
+  }
+  .guild-mobile-close {
+    display:grid; place-items:center; flex:0 0 32px; width:32px; height:32px;
+    border:1px solid var(--line); border-radius:8px; background:rgba(255,255,255,.035);
+    color:var(--muted); font:400 23px/1 var(--font-body); cursor:pointer;
+  }
+  .guild-mobile-title { display:block; min-width:0; flex:1; color:var(--accent); text-align:center; font:800 10px var(--font-display); letter-spacing:.12em; }
+  .guild-refresh-btn { flex:none; min-height:32px; padding:5px 7px; gap:5px; font-size:9px; }
+  .guild-refresh-btn svg { width:13px; height:13px; }
+  .guild-refresh-count, .guild-refresh-timer { font-size:9px; }
+  .guild-titlebar { gap:6px; padding:2px 0 3px; }
+  .guild-title-emblem { width:46px; height:46px; }
+  .guild-title-name { font-size:clamp(14px,4vw,18px); letter-spacing:.1em; }
+  .guild-title-count { gap:7px; font-size:11px; }
+  .guild-score-row { grid-template-columns:minmax(0,1fr); gap:10px; padding:11px 10px; border-radius:13px; }
+  .guild-score-main { gap:8px; }
+  .guild-score-kicker { font-size:9px; letter-spacing:.1em; }
+  .guild-score-total { font-size:clamp(27px,8vw,34px); }
+  .guild-score-total img { width:22px; height:22px; margin-right:7px; }
+  /* Put the crate cards side-by-side and move the progress track underneath.
+     This prevents the fill/track from intruding into the next crate card. */
+  .guild-crate-line {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"current next" "track track";
+    width:100%; min-width:0; gap:7px; padding:6px 0 0; margin-top:0;
+  }
+  .guild-crate-line > .guild-crate-end:first-child { grid-area:current; }
+  .guild-crate-line > .guild-crate-track { grid-area:track; }
+  .guild-crate-line > .guild-crate-end:last-child { grid-area:next; }
+  .guild-crate-end {
+    display:grid; grid-template-columns:52px minmax(0,1fr); grid-template-rows:1fr;
+    align-items:center; justify-content:stretch; gap:5px;
+    min-height:67px; padding:5px 6px; border-radius:10px;
+  }
+  .guild-crate-art { width:48px; height:42px; }
+  .guild-crate-fallback { width:36px; height:32px; font-size:14px; border-radius:7px; }
+  .guild-crate-end-name { min-height:0; font-size:8px; line-height:1.2; letter-spacing:.025em; }
+  .guild-crate-track { width:100%; min-width:0; gap:6px; padding:4px 1px 2px; }
+  .guild-crate-track-top { width:100%; min-width:0; gap:8px; font-size:10px; line-height:1.2; }
+  .guild-crate-threshold { min-width:0; max-width:50%; gap:3px; overflow:hidden; font-size:10px; }
+  .guild-crate-threshold:last-child { margin-left:auto; }
+  .guild-crate-threshold img { width:13px; height:13px; }
+  .guild-crate-track-bar { width:100%; max-width:100%; height:11px; overflow:hidden; }
+  .guild-crate-track-fill { height:100%; max-width:100%; }
+  .guild-effort { width:100%; }
+  .guild-effort .effort button { height:35px; font-size:10px; }
+  .guild-members { gap:6px; }
+  .guild-member-row { grid-template-columns:38px minmax(0,1fr) minmax(94px,auto); gap:7px; min-height:52px; padding:5px 7px; border-radius:10px; }
+  .guild-member-avatar.avatar { width:34px; height:34px; }
+  .guild-member-name { font-size:12px; }
+  .guild-member-score { gap:4px; font-size:10px; }
+  .guild-member-score img { width:15px; height:15px; }
+  .altpanel.guild-player-panel:not([hidden]) {
+    position:fixed; z-index:50; inset:8px 8px 8px;
+    left:8px; right:8px; top:8px; bottom:8px;
+    width:auto; max-width:none; height:auto; max-height:none; margin:0;
+    padding:10px 8px 14px; border-radius:16px;
+    overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch; touch-action:pan-y;
+    box-shadow:0 18px 58px rgba(0,0,0,.82),0 0 34px -15px var(--accent);
+  }
+  .guild-player-panel .ap-top {
+    position:sticky; top:-10px; z-index:7; margin:-1px -1px 10px;
+    background:rgba(5,7,15,.97); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  }
+  .guild-player-effort { margin:0 2px 9px; }
+  .guild-player-list { gap:6px; }
+  .guild-team-row { padding:5px; border-radius:9px; }
+  .guild-team-row-body { grid-template-columns:minmax(104px,38%) minmax(0,1fr); gap:5px; }
+  .guild-team-score { display:flex; min-height:76px; padding:4px; gap:4px; border-radius:7px; }
+  .guild-team-score .badge, .guild-team-score .badge img { width:36px; height:34px; }
+  .guild-team-score .badge .n { font-size:13px; }
+  .guild-team-score .pv-r { gap:3px; }
+  .guild-team-score .pv-r1, .guild-team-score .pv-r2 { gap:3px; }
+  .guild-team-score .pv-r1 img { width:15px; height:15px; }
+  .guild-team-score .pv-r2 img { width:12px; height:12px; }
+  .guild-team-score .mult { font-size:12px; }
+  .guild-team-score .pts { font-size:10px; }
+  .guild-team-score .pv-l { font-size:7px; line-height:1.1; }
+  .guild-team-squad { padding:3px 1px 1px; border-radius:7px; }
+  .guild-team-squad .crew { grid-template-columns:repeat(5,minmax(0,1fr)); gap:0; }
+  .guild-team-squad .m { gap:0; }
+  .guild-team-squad .m > div:first-child { width:clamp(32px,10.5vw,43px); height:clamp(35px,11.5vw,48px); }
+  .guild-team-squad .card { transform:scale(.38); transform-origin:top left; }
+  .guild-team-squad .mn { font-size:clamp(6px,1.8vw,8px); line-height:1.02; }
+  .guild-team-loader { inset:23px 6px 6px; gap:7px; font-size:9px; }
+  .guild-player-state { min-height:90px; padding:14px 10px; font-size:12px; }
+}
+@media (max-width:380px) {
+  .guildbox:not([hidden]) { inset:6px; padding:12px 8px 14px; }
+  .guild-mobile-title { font-size:9px; letter-spacing:.08em; }
+  .guild-refresh-btn { gap:4px; padding:4px 5px; letter-spacing:.06em; }
+  .guild-crate-end { grid-template-columns:43px minmax(0,1fr); padding:4px; }
+  .guild-crate-art { width:41px; height:37px; }
+  .guild-crate-fallback { width:32px; height:29px; font-size:13px; }
+  .guild-crate-end-name { font-size:7px; }
+  .altpanel.guild-player-panel:not([hidden]) { inset:6px; padding:8px 6px 12px; }
+  .guild-team-row-body { grid-template-columns:minmax(98px,38%) minmax(0,1fr); }
+  .guild-team-score .badge, .guild-team-score .badge img { width:32px; height:30px; }
+  .guild-team-score .mult { font-size:11px; }
+  .guild-team-score .pts { font-size:9px; }
+  .guild-team-squad .m > div:first-child { width:32px; height:35px; }
+  .guild-team-squad .card { transform:scale(.30); }
+  .guild-team-squad .mn { font-size:6px; }
+}
+@keyframes guildMobileSheetIn {
+  from { opacity:0; transform:translate3d(0,14px,0) scale(.99); filter:blur(4px); }
+  to { opacity:1; transform:translate3d(0,0,0) scale(1); filter:blur(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .guildbox:not([hidden]) { animation:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1674,9 +1814,9 @@ function quotaTimerText(seconds) {
 }
 function applyRefreshQuota(quota) {
   if (!quota || !Number.isFinite(Number(quota.available))) return;
-  refreshQuota.available = Math.max(0, Math.min(5, Number(quota.available)));
   refreshQuota.capacity = Math.max(1, Math.min(5, Number(quota.capacity) || 5));
-  refreshQuota.nextAt = refreshQuota.available === 0
+  refreshQuota.available = Math.max(0, Math.min(refreshQuota.capacity, Number(quota.available)));
+  refreshQuota.nextAt = refreshQuota.available < refreshQuota.capacity
     ? Date.now() + Math.max(0, Number(quota.secondsUntilNext) || 0) * 1000
     : 0;
   refreshQuota.loading = false;
@@ -1707,17 +1847,18 @@ function updateGuildRefreshQuotaDisplay() {
   const count = button.querySelector('[data-guild-refresh-count]');
   const timer = button.querySelector('[data-guild-refresh-timer]');
   if (count) count.textContent = refreshQuota.loading ? '…' : `${refreshQuota.available}/${refreshQuota.capacity}`;
-  const exhausted = !refreshQuota.loading && refreshQuota.available <= 0;
+  const belowCapacity = !refreshQuota.loading && refreshQuota.available < refreshQuota.capacity;
+  const nextIn = quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000));
   if (timer) {
-    timer.hidden = !exhausted;
-    if (exhausted) timer.textContent = quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000));
+    timer.hidden = !belowCapacity;
+    if (belowCapacity) timer.textContent = nextIn;
   }
   const busy = guildReadiness.loading || guildReadiness.processing;
   button.disabled = refreshQuota.loading || refreshQuota.available <= 0 || busy || !guildReadiness.code;
   button.classList.toggle('is-refreshing', busy);
   button.setAttribute('aria-busy', busy ? 'true' : 'false');
   button.title = refreshQuota.loading ? 'Checking refresh availability'
-    : exhausted ? `All refreshes used. Next refresh in ${quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000))}`
+    : belowCapacity ? `Next refresh token in ${nextIn}`
     : busy ? 'Guild readiness is already refreshing'
     : `Refresh Guild Readiness (${refreshQuota.available}/${refreshQuota.capacity} available)`;
 }
@@ -1729,12 +1870,13 @@ function updateRefreshQuotaDisplay() {
     if (!refreshQuota.syncing && Date.now() >= refreshQuota.retryAt) loadRefreshQuota();
     return;
   }
-  const exhausted = refreshQuota.available <= 0;
-  refs.refreshTimer.hidden = !exhausted;
-  if (exhausted) {
+  const belowCapacity = refreshQuota.available < refreshQuota.capacity;
+  refs.refreshTimer.hidden = !belowCapacity;
+  if (belowCapacity) {
     const remaining = Math.max(0, Math.ceil((refreshQuota.nextAt - Date.now()) / 1000));
-    refs.refreshTimer.textContent = quotaTimerText(remaining);
-    refs.refreshTimer.title = `Next refresh available in ${quotaTimerText(remaining)}`;
+    const label = quotaTimerText(remaining);
+    refs.refreshTimer.textContent = label;
+    refs.refreshTimer.title = `Next refresh token in ${label}`;
     if (remaining <= 0 && !refreshQuota.syncing) loadRefreshQuota();
   }
 }
@@ -1882,6 +2024,13 @@ function mount() {
     }
   }, true);
   refs.guildBox.addEventListener('click', e => {
+    if (e.target.closest('[data-guild-close]')) {
+      closeGuildPlayerPanel(true);
+      guildReadiness.open = false;
+      renderGuildReadiness();
+      renderRaid();
+      return;
+    }
     if (e.target.closest('[data-guild-refresh]')) { refreshGuildReadiness(); return; }
     const effort = e.target.closest('[data-guild-effort]');
     if (effort) { guildReadiness.effort = effort.dataset.guildEffort; renderGuildReadiness(); return; }
@@ -2174,7 +2323,7 @@ function renderRoles() {
   refs.refresh.classList.toggle('is-refreshing', !!state.refreshing);
   refs.refresh.title = !activeAccount ? 'Save an account before refreshing'
     : refreshQuota.loading ? 'Checking refresh availability'
-    : refreshQuota.available <= 0 ? `All refreshes used. Next refresh in ${quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000))}`
+    : refreshQuota.available < refreshQuota.capacity ? `Next refresh token in ${quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000))}`
     : `Refresh ${cap(state.active)} account and raid data (${refreshQuota.available}/${refreshQuota.capacity} available)`;
   refs.refresh.setAttribute('aria-busy', state.refreshing ? 'true' : 'false');
   updateRefreshQuotaDisplay();
@@ -4452,6 +4601,8 @@ function guildMemberRowHTML(member, effort) {
 }
 function guildRefreshToolbarHTML() {
   return `<div class="guild-menu-toolbar">
+    <button class="guild-mobile-close" type="button" data-guild-close aria-label="Close Guild Readiness">×</button>
+    <span class="guild-mobile-title">GUILD READINESS</span>
     <button class="guild-refresh-btn" type="button" data-guild-refresh aria-label="Refresh Guild Readiness">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 0 0-14.9-4L4 10"/><path d="M4 17v-5h5"/><path d="M4 12a8 8 0 0 0 14.9 4L20 14"/></svg>
       <span>REFRESH</span>
@@ -4462,6 +4613,8 @@ function guildRefreshToolbarHTML() {
 }
 function renderGuildReadiness() {
   if (!refs.guildBox) return;
+  document.documentElement.classList.toggle('guild-readiness-active', !!guildReadiness.open);
+  document.documentElement.classList.toggle('guild-player-active', !!guildReadiness.open && !!guildReadiness.selectedPlayerId);
   refs.guildBox.hidden = !guildReadiness.open;
   if (!guildReadiness.open) { renderGuildPlayerPanel(); return; }
   if (guildReadiness.loading || !guildReadiness.data) {
