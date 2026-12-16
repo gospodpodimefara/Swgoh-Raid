@@ -2370,8 +2370,8 @@ const NR_POOL = ['Zeb Orrelios (New Republic Pilot)', 'Grogu & Anzellans', 'Mara
 const ST = 'Stormtrooper Luke', CAS = 'Cassian Andor (Undercover)', KLE = 'Kleya Marki', VEL = 'Vel Sartha', CIN = 'Cinta Kaz', SK = 'Starkiller (Luke Concept)';
 const GRO = 'Grogu & Anzellans', ZEB = 'Zeb Orrelios (New Republic Pilot)', R5 = 'R5-D4', ROT = 'Rotta the Hutt', ADE = 'Adelphi Ranger', COL = 'Colonel Ward', CAR = 'Captain Carson Teva';
 const MAUL = 'Maul (Hate-Fueled)', STC = 'Stormtrooper (Concept)', CMD = 'Snowtrooper Commander', PAR = 'Major Partagaz', DED = 'Dedra Meero', KX = 'KX Security Droid';
-// In the Mando New Republic filler pool, R5-D4 and Colonel Ward are the only Healer/Support candidates; Grogu is required and Chewie is excluded from this alternate lineup. Prefer Support fillers only when tier and relic are tied.
-const MANDO_NR_SUPPORT_PRIORITY = Object.freeze({ 'R5-D4': 0, 'Colonel Ward': 0 });
+// Adaptive Mando fillers: R5-D4, Colonel Ward, Adelphi Ranger, Captain Carson Teva, Mara Jade Skywalker and Yoda & Chewie. Grogu and Zeb are fixed; Rotta is deliberately excluded. Prefer Healer/Support fillers only when tier and relic are tied.
+const MANDO_NR_SUPPORT_PRIORITY = Object.freeze({ 'R5-D4': 0, 'Colonel Ward': 0, 'Yoda & Chewie': 0 });
 const ALT_TEAMS = {
   rebels: [
     { name: 'Cassian lead', members: [CAS, KLE, VEL, CIN, SK], best: true },
@@ -2402,7 +2402,7 @@ const ALT_TEAMS = {
     { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
     // One adaptive New Republic option: always a full five, enabled only when replacing Carson is worthwhile.
     { name: 'Mando · New Republic', dynamic: true, mandoAdaptive: true, leader: 'The Mandalorian and Grogu', required: [GRO, ZEB],
-      candidates: ['R5-D4', COL, ADE, CAR], fillCount: 2 }
+      candidates: ['R5-D4', COL, ADE, CAR, 'Mara Jade Skywalker', 'Yoda & Chewie'], fillCount: 2 }
   ],
   carson: [
     { name: 'Adelphi', members: [CAR, ROT, GRO, R5, ADE], best: true, note: 'Best team, but takes units from the Mando squad. Best even if Mando is not activated.' },
