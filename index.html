@@ -1167,6 +1167,17 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' for Offense; mod him for Health.', ' за Offense; използвай Health.'],
   ['During the first turns, many things can change, so read the First Turn instructions carefully.', 'По време на първите ходове много неща могат да се променят, затова прочети внимателно указанията за първия ход.'],
   ['If anyone dies, restart.', 'Ако някой загине, започни отново.'],
+  ['This team is severely weakened without Maul.', 'Този отбор е значително отслабен без Maul.'],
+  [' must take the first turn. The ', ' трябва да вземе първия ход. '],
+  [' effect must have expired on ', ' трябва да е изтекъл върху '],
+  [' before her turn; otherwise, restart.', ' преди нейния ход; в противен случай рестартирай.'],
+  ['You need the ', 'Трябва да унищожиш '],
+  [' to be defeated before it takes a turn and dispels all your buffs. This is RNG-dependent, but it is the ideal outcome; otherwise, you may not deal enough damage to reach the maximum score.', ' преди да вземе ход и да премахне всичките ти buffs. Това зависи от RNG, но е оптималният вариант; в противен случай може да не нанесеш достатъчно щети за максималния резултат.'],
+  ['Once ', 'След като '],
+  [' has been defeated and ', ' бъде унищожено и '],
+  [' returns, focus on ', ' се появи отново, насочи се към '],
+  [' instead of the ', ' вместо към '],
+  ['. Deal as much damage as possible: the goal is to reach the maximum score before the Grenade is thrown. Without Maul\'s 60% Turn Meter reduction, you cannot reliably kill the Core; attacking it is a death sentence.', '. Нанасяй възможно най-много щети: целта е да достигнеш максималния резултат преди хвърлянето на Grenade. Без 60% Turn Meter намаление от Maul не можеш надеждно да унищожиш Core; атакуването му е сигурна смърт.'],
   ['If Maul takes a turn while ', 'Ако Maul вземе ход, докато '],
   ['If Dedra takes a turn while ', 'Ако Dedra вземе ход, докато '],
   [' is still active on ', ' е все още активен върху '],
@@ -2503,6 +2514,7 @@ const REBEL_BOTH_LUKES_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'ar
 const MANDO_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const BOUNTY_HUNTER_KILL_ORDER = ['core', 'arm3', 'arm1', 'arm4', 'head', 'arm2'];
 const ISB_KILL_ORDER = ['arm3', 'core', 'arm4', 'head', 'arm1', 'arm2'];
+const ISB_NO_MAUL_KILL_ORDER = ['arm3', 'arm4', 'head', 'arm1', 'arm2', 'core'];
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -3098,6 +3110,36 @@ function strategyIsbGuidePanelsHTML(assets, variant, targetIconMap = strategyTar
   const torture = strategyEffectBadge(assets, 'Torture', 'DEB', 'debuff');
   const marked = strategyEffectBadge(assets, 'Marked', 'DEB', 'debuff');
 
+  if (variant === 'no-maul') {
+    const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>
+      <p class="sg-tier-warning">This team is severely weakened without Maul.</p>
+      <div class="sg-copy">
+        <p><strong data-i18n-ignore>Dedra</strong> must take the first turn. The ${marked} effect must have expired on ${arm2} before her turn; otherwise, restart.</p>
+        <p>Do not mod <strong data-i18n-ignore>KX</strong> for Offense; mod him for Health.</p>
+        <p>You need the ${head} to be defeated before it takes a turn and dispels all your buffs. This is RNG-dependent, but it is the ideal outcome; otherwise, you may not deal enough damage to reach the maximum score.</p>
+        <p>Once ${arm2} has been defeated and ${arm3} returns, focus on ${arm3} instead of the ${core}. Deal as much damage as possible: the goal is to reach the maximum score before the Grenade is thrown. Without Maul's 60% Turn Meter reduction, you cannot reliably kill the Core; attacking it is a death sentence.</p>
+        <p>If anyone dies, restart.</p>
+      </div></section>`;
+
+    const firstTurnRows = [
+      `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> Use ${dedraSpecial1} on ${arm3}, targeting <strong data-i18n-ignore>KX</strong>. This cleanses the entire team and calls KX to assist.</div></div>`,
+      `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> If the team has ${daze}, restart. Otherwise, use ${partagazSpecial1} on ${arm3} to call a mass assist.</div></div>`,
+      `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>KX:</strong> If you have ${buffImmunity}, use ${kxBasic}. Otherwise, use ${kxSpecial1}. This grants ${alert}, which makes KX assist whenever an ally uses an ability.</div></div>`,
+      `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> If ${marked} is still active on ${arm2} and KX has ${alert}, use ${snowtrooperBasic}. Otherwise, use ${snowtrooperSpecial1} to make him tankier.</div></div>`
+    ];
+    const firstTurn = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">First Turn</h3><div class="sg-steps">${firstTurnRows.join('')}</div></section>`;
+
+    const everyTurnRows = [
+      `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> Always use ${dedraSpecial1} whenever available. It cleanses the entire team; target <strong data-i18n-ignore>KX</strong> while following the kill order. Otherwise, use any available ability.</div></li>`,
+      `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> Use the mass assist whenever available. Otherwise, use ${partagazBasic}, targeting <strong data-i18n-ignore>KX</strong> while following the kill order.</div></li>`,
+      `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>KX:</strong> If you have ${buffImmunity}, use ${kxBasic}. Otherwise, use ${kxSpecial1} to gain ${alert}, which makes KX assist whenever an ally uses an ability.</div></li>`,
+      `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> Use ${snowtrooperSpecial1} whenever possible to make him tankier. Otherwise, use ${snowtrooperSpecial2} only if KX has ${alert}; if not, use ${snowtrooperBasic}.</div></li>`,
+      `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Stormtrooper (Concept):</strong> Prioritize ${conceptSpecial1} while following the kill order.</div></li>`
+    ];
+    const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">${everyTurnRows.join('')}</ul></section>`;
+    return setup + firstTurn + everyTurn;
+  }
+
   const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>
     <p class="sg-tier-warning">CURRENTLY THE TEAM IS BUGGED: Maul receives the ISB/Empire tag too late. This prevents Dedra from receiving her 50% starting Turn Meter and leaves Partagaz targetable. If Partagaz is untargetable in your runs, the bug has been fixed and this warning can be ignored.</p>
     <div class="sg-copy">
@@ -3208,7 +3250,7 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
   const strategyTargetIconMap = mandoVariant
     ? strategyTargetIconsForOrder(MANDO_KILL_ORDER)
     : strategy.teamId === 'isb'
-      ? strategyTargetIconsForOrder(ISB_KILL_ORDER)
+      ? strategyTargetIconsForOrder(isbVariant === 'no-maul' ? ISB_NO_MAUL_KILL_ORDER : ISB_KILL_ORDER)
       : bountyHunterVariant
         ? strategyTargetIconsForOrder(BOUNTY_HUNTER_KILL_ORDER)
         : rebelVariant
@@ -3223,7 +3265,7 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
     : bountyHunterVariant
       ? strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap)
       : strategy.teamId === 'isb'
-        ? (isbVariant === 'maul-snowtrooper' || isbVariant === 'maul-concept'
+        ? (isbVariant === 'maul-snowtrooper' || isbVariant === 'maul-concept' || isbVariant === 'no-maul'
             ? strategyIsbGuidePanelsHTML(assets, isbVariant, strategyTargetIconMap)
             : '')
         : carsonVariant >= 0 && carsonVariant <= 2
@@ -3260,7 +3302,7 @@ function strategyHTML(units, eff, plan) {
   const bountyHunterVariant = strategyBountyHunterVariant(teamInfo);
   const isbVariant = strategyIsbVariant(teamInfo);
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
-  const killOrder = strategy.teamId === 'isb' ? ISB_KILL_ORDER : mandoVariant ? MANDO_KILL_ORDER : bountyHunterVariant ? BOUNTY_HUNTER_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
+  const killOrder = strategy.teamId === 'isb' ? (isbVariant === 'no-maul' ? ISB_NO_MAUL_KILL_ORDER : ISB_KILL_ORDER) : mandoVariant ? MANDO_KILL_ORDER : bountyHunterVariant ? BOUNTY_HUNTER_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
     : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
     : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
     : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
