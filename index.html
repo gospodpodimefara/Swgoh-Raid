@@ -318,6 +318,15 @@ button { font-family: inherit; }
 .guild-open[aria-disabled="true"] { cursor:default; opacity:.72; background:transparent; border-color:transparent; box-shadow:none; }
 .guildbox { padding:26px 22px 22px; display:grid; gap:20px; }
 .guildbox[hidden] { display:none; }
+.guild-menu-toolbar { display:flex; justify-content:flex-end; align-items:center; min-height:30px; margin:-9px -5px -15px 0; }
+.guild-refresh-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:31px; padding:5px 9px; border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line)); border-radius:9px; background:color-mix(in srgb,var(--accent) 7%,var(--field-bg)); color:var(--accent); font:700 10px var(--font-display); letter-spacing:.1em; cursor:pointer; transition:background .16s,border-color .16s,opacity .16s; }
+.guild-refresh-btn:hover:not(:disabled) { background:color-mix(in srgb,var(--accent) 15%,var(--field-bg)); border-color:color-mix(in srgb,var(--accent) 65%,var(--line)); }
+.guild-refresh-btn:disabled { opacity:.42; cursor:not-allowed; }
+.guild-refresh-btn svg { width:14px; height:14px; flex:none; }
+.guild-refresh-btn.is-refreshing svg { animation:guild-refresh-spin .9s linear infinite; }
+.guild-refresh-count { color:var(--text); font:700 10px var(--font-mono); letter-spacing:0; }
+.guild-refresh-timer { min-width:34px; color:var(--muted); font:600 10px var(--font-mono); letter-spacing:0; text-align:right; }
+@keyframes guild-refresh-spin { to { transform:rotate(360deg); } }
 .guild-titlebar { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; text-align:center; padding:2px 0 6px; }
 .guild-title-emblem { width:60px; height:60px; flex:none; display:grid; place-items:center; border-radius:50%; border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line)); background:var(--guild-banner-background,radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--accent) 12%,var(--field-bg)),var(--field-bg))); overflow:hidden; color:var(--accent); box-shadow:0 5px 22px -16px var(--accent); }
 .guild-title-emblem img { width:100%; height:100%; object-fit:contain; display:block; }
@@ -1375,6 +1384,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
 
   // Guild readiness
   ['GUILD READINESS', 'ГОТОВНОСТ НА ГИЛДИЯТА'],
+  ['REFRESH', 'ОПРЕСНИ'],
   ['EXPECTED GUILD SCORE', 'ОЧАКВАН РЕЗУЛТАТ НА ГИЛДИЯТА'],
   ['RETRY', 'ОПИТАЙ ОТНОВО'],
   [' members scored. ', ' играчи оценени. '],
@@ -1591,7 +1601,29 @@ async function loadRefreshQuota() {
     refreshQuota.syncing = false;
   }
 }
+function updateGuildRefreshQuotaDisplay() {
+  if (!refs.guildBox) return;
+  const button = refs.guildBox.querySelector('[data-guild-refresh]');
+  if (!button) return;
+  const count = button.querySelector('[data-guild-refresh-count]');
+  const timer = button.querySelector('[data-guild-refresh-timer]');
+  if (count) count.textContent = refreshQuota.loading ? '…' : `${refreshQuota.available}/${refreshQuota.capacity}`;
+  const exhausted = !refreshQuota.loading && refreshQuota.available <= 0;
+  if (timer) {
+    timer.hidden = !exhausted;
+    if (exhausted) timer.textContent = quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000));
+  }
+  const busy = guildReadiness.loading || guildReadiness.processing;
+  button.disabled = refreshQuota.loading || refreshQuota.available <= 0 || busy || !guildReadiness.code;
+  button.classList.toggle('is-refreshing', busy);
+  button.setAttribute('aria-busy', busy ? 'true' : 'false');
+  button.title = refreshQuota.loading ? 'Checking refresh availability'
+    : exhausted ? `All refreshes used. Next refresh in ${quotaTimerText(Math.max(0, (refreshQuota.nextAt - Date.now()) / 1000))}`
+    : busy ? 'Guild readiness is already refreshing'
+    : `Refresh Guild Readiness (${refreshQuota.available}/${refreshQuota.capacity} available)`;
+}
 function updateRefreshQuotaDisplay() {
+  updateGuildRefreshQuotaDisplay();
   if (!refs.refreshTimer || !refs.refresh) return;
   if (refreshQuota.loading) {
     refs.refreshTimer.hidden = true;
@@ -1750,9 +1782,9 @@ function mount() {
     }
   }, true);
   refs.guildBox.addEventListener('click', e => {
+    if (e.target.closest('[data-guild-refresh]')) { refreshGuildReadiness(); return; }
     const effort = e.target.closest('[data-guild-effort]');
     if (effort) { guildReadiness.effort = effort.dataset.guildEffort; renderGuildReadiness(); return; }
-    if (e.target.closest('[data-guild-retry]')) { reloadGuildReadiness(); }
   });
   refs.raidBox.addEventListener('click', e => {
     const b = e.target.closest('[data-eff]'); if (b) { setEffort(b.dataset.eff); return; }
@@ -4320,15 +4352,26 @@ function guildMemberRowHTML(member, effort) {
   const title = unavailable ? 'Roster unavailable; not included in the total' : '';
   return `<div class="guild-member-row${unavailable ? ' unavailable' : pending ? ' pending' : ''}" title="${title}">${guildMemberAvatarHTML(member)}<div class="guild-member-name" data-i18n-ignore>${esc(displayName)}</div>${scoreHTML}</div>`;
 }
+function guildRefreshToolbarHTML() {
+  return `<div class="guild-menu-toolbar">
+    <button class="guild-refresh-btn" type="button" data-guild-refresh aria-label="Refresh Guild Readiness">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M20 12a8 8 0 0 0-14.9-4L4 10"/><path d="M4 17v-5h5"/><path d="M4 12a8 8 0 0 0 14.9 4L20 14"/></svg>
+      <span>REFRESH</span>
+      <span class="guild-refresh-count" data-guild-refresh-count>5/5</span>
+      <span class="guild-refresh-timer" data-guild-refresh-timer hidden>5:00</span>
+    </button>
+  </div>`;
+}
 function renderGuildReadiness() {
   if (!refs.guildBox) return;
   refs.guildBox.hidden = !guildReadiness.open;
   if (!guildReadiness.open) return;
   if (guildReadiness.loading || !guildReadiness.data) {
-    refs.guildBox.innerHTML = guildReadiness.error
-      ? `<div class="guild-alert">${esc(guildReadiness.error)}</div><div style="text-align:center"><button class="raid-btn" type="button" data-guild-retry>RETRY</button></div>`
-      : `<div class="guild-progress">Checking guild access...</div>`;
+    refs.guildBox.innerHTML = guildRefreshToolbarHTML() + (guildReadiness.error
+      ? `<div class="guild-alert">${esc(guildReadiness.error)}</div>`
+      : `<div class="guild-progress">Checking guild access...</div>`);
     localizeSubtree(refs.guildBox);
+    updateGuildRefreshQuotaDisplay();
     return;
   }
   const effort = guildReadiness.effort;
@@ -4357,7 +4400,7 @@ function renderGuildReadiness() {
   const currentThreshold = crate.current ? GUILD_CRATE_THRESHOLDS[crate.current - 1] : 0;
   const nextThreshold = crate.next ? GUILD_CRATE_THRESHOLDS[crate.next - 1] : GUILD_CRATE_THRESHOLDS[10];
   const progressPercent = Math.round(crate.progress * 100);
-  refs.guildBox.innerHTML = `
+  refs.guildBox.innerHTML = `${guildRefreshToolbarHTML()}
     <div class="guild-titlebar">
       <div class="guild-title-emblem"${guildEmblemStyle}>${guildIcon}</div>
       <div class="guild-title-name" data-i18n-ignore>${esc(data.guild.name)}</div>
@@ -4385,10 +4428,12 @@ function renderGuildReadiness() {
       ${rows}${placeholders}
     </div>`;
   localizeSubtree(refs.guildBox);
+  updateGuildRefreshQuotaDisplay();
 }
 async function postGuildJson(url, payload, generation) {
   let lastError = null;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  const maxAttempts = payload && payload.refresh === true ? 1 : 3;
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
     if (generation !== guildReadiness.generation) throw new Error('cancelled');
     let response;
     try {
@@ -4396,25 +4441,30 @@ async function postGuildJson(url, payload, generation) {
       response = await fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers, body: JSON.stringify(payload) });
     } catch (error) {
       lastError = error;
-      if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+      if (attempt < maxAttempts - 1) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
       continue;
     }
     const body = await response.json().catch(() => ({}));
+    if (body.quota) applyRefreshQuota(body.quota);
     if (response.ok) return body;
     lastError = new Error(body.error || `Server error (${response.status}).`);
-    if (![429, 502, 503].includes(response.status)) throw lastError;
-    if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
+    if (body.quota || ![429, 502, 503].includes(response.status)) throw lastError;
+    if (attempt < maxAttempts - 1) await new Promise(resolve => setTimeout(resolve, 600 * (attempt + 1)));
   }
   throw lastError || new Error('Guild request failed.');
 }
-async function loadGuildReadiness(code) {
+async function loadGuildReadiness(code, forceRefresh = false) {
   if (guildReadiness.promise) return guildReadiness.promise;
   const generation = ++guildReadiness.generation;
+  if (forceRefresh) {
+    guildReadiness.data = null; guildReadiness.members = []; guildReadiness.processed = 0;
+    guildReadiness.processing = false;
+  }
   guildReadiness.loading = true; guildReadiness.error = ''; guildReadiness.open = true;
   renderGuildReadiness();
   guildReadiness.promise = (async () => {
     try {
-      const lookup = await postGuildJson('/api/guild/lookup', { ally_code: String(code) }, generation);
+      const lookup = await postGuildJson('/api/guild/lookup', { ally_code: String(code), refresh: !!forceRefresh }, generation);
       if (generation !== guildReadiness.generation) return;
       guildReadiness.data = lookup;
       guildReadiness.members = (lookup.members || []).map(member => ({
@@ -4458,6 +4508,7 @@ async function loadGuildReadiness(code) {
       }
     } catch (error) {
       if (error.message === 'cancelled' || generation !== guildReadiness.generation) return;
+      if (forceRefresh) void loadRefreshQuota();
       guildReadiness.loading = false; guildReadiness.processing = false;
       guildReadiness.error = error.message || 'Guild information is temporarily unavailable.';
       renderGuildReadiness();
@@ -4467,13 +4518,12 @@ async function loadGuildReadiness(code) {
   })();
   return guildReadiness.promise;
 }
-function reloadGuildReadiness() {
+function refreshGuildReadiness() {
   const code = guildReadiness.code;
-  if (!code) return;
-  guildReadiness.generation++;
-  guildReadiness.promise = null; guildReadiness.loading = false; guildReadiness.processing = false;
-  guildReadiness.data = null; guildReadiness.members = []; guildReadiness.error = ''; guildReadiness.processed = 0;
-  void loadGuildReadiness(code);
+  if (!guildReadiness.open || !code || guildReadiness.loading || guildReadiness.processing) return;
+  if (refreshQuota.loading) { loadRefreshQuota(); return; }
+  if (refreshQuota.available <= 0) { updateRefreshQuotaDisplay(); return; }
+  void loadGuildReadiness(code, true);
 }
 
 /* =====================================================================

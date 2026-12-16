@@ -1432,10 +1432,11 @@ def _quota_payload(available, next_refill_at, now=None):
     }
 
 
-def _refresh_quota(visitor_hash, consume=False):
+def _refresh_quota(visitor_hash, consume=False, return_consumed=False):
     """Atomically refill one token every five minutes and optionally spend one token."""
     now = time.time()
     connection = _quota_connection()
+    consumed = False
     try:
         connection.execute("BEGIN IMMEDIATE")
         connection.execute(
@@ -1455,6 +1456,7 @@ def _refresh_quota(visitor_hash, consume=False):
             else:
                 next_refill_at = float(next_refill_at) + gained * REFRESH_REFILL_SECONDS
         if consume and available > 0:
+            consumed = True
             available -= 1
             # The refill clock starts only when all five initial tokens have been used.
             # After that, one token returns every five minutes until the bucket is full.
@@ -1465,7 +1467,8 @@ def _refresh_quota(visitor_hash, consume=False):
             (available, next_refill_at, now, visitor_hash),
         )
         connection.execute("COMMIT")
-        return _quota_payload(available, next_refill_at, now)
+        payload = _quota_payload(available, next_refill_at, now)
+        return (payload, consumed) if return_consumed else payload
     except Exception:
         try:
             connection.execute("ROLLBACK")
@@ -2334,17 +2337,58 @@ def api_guild_lookup():
         return jsonify(error="Request rejected."), 403
     body = request.get_json(silent=True)
     code = body.get("ally_code") if isinstance(body, dict) else None
+    force_refresh = isinstance(body, dict) and body.get("refresh") is True
     if not isinstance(code, str) or not re.fullmatch(r"\d{9}", code):
         return jsonify(error="Select a valid saved Ally Code first."), 400
+
+    visitor_hash = cookie_value = None
+    quota_consumed = False
+    if force_refresh:
+        visitor_hash, cookie_value = _visitor_identity()
+        try:
+            quota, quota_consumed = _refresh_quota(visitor_hash, consume=True, return_consumed=True)
+        except Exception as exc:
+            print(f"[raid hub] Guild refresh quota storage failed: {type(exc).__name__}: {exc}", flush=True)
+            response = make_response(jsonify(error="Refresh availability is temporarily unavailable."), 503)
+            return _attach_visitor_cookie(response, cookie_value)
+        if not quota_consumed:
+            response = make_response(jsonify(
+                error="All refreshes have been used. Wait for the next refresh token.", quota=quota
+            ), 429)
+            response.headers["Retry-After"] = str(max(1, quota["secondsUntilNext"]))
+            return _attach_visitor_cookie(response, cookie_value)
+
+    def finish(payload, status=200, *, refund=False, retry_after=None):
+        """Attach the shared quota to manual-refresh responses and refund failed lookups."""
+        if force_refresh:
+            if refund and quota_consumed:
+                try:
+                    _refund_refresh(visitor_hash)
+                except Exception as exc:
+                    print(f"[raid hub] Guild refresh quota refund failed: {type(exc).__name__}: {exc}", flush=True)
+            try:
+                payload["quota"] = _refresh_quota(visitor_hash)
+            except Exception as exc:
+                print(f"[raid hub] Guild refresh quota update failed: {type(exc).__name__}: {exc}", flush=True)
+            response = make_response(jsonify(payload), status)
+            if retry_after is not None:
+                response.headers["Retry-After"] = str(retry_after)
+            return _attach_visitor_cookie(response, cookie_value)
+        response = make_response(jsonify(payload), status)
+        response.headers["Cache-Control"] = "no-store"
+        if retry_after is not None:
+            response.headers["Retry-After"] = str(retry_after)
+        return response
+
     if not LOOKUP_SLOTS.acquire(timeout=8):
-        return jsonify(error="The server is busy. Please try again shortly."), 503, {"Retry-After": "5"}
+        return finish({"error": "The server is busy. Please try again shortly."}, 503, refund=True, retry_after=5)
     try:
         profiles = {}
         for allowed_code in AUTHORIZED_GUILD_CODES:
             profiles[allowed_code] = get_player_raw(allowed_code)
         guild_ids = [str(profiles[c].get("guildId") or "") for c in AUTHORIZED_GUILD_CODES]
         if not guild_ids[0] or guild_ids[0] != guild_ids[1]:
-            return jsonify(error="The two authorized profiles are no longer in the same guild. Guild readiness is unavailable."), 403
+            return finish({"error": "The two authorized profiles are no longer in the same guild. Guild readiness is unavailable."}, 403, refund=True)
         authorized_guild_id = guild_ids[0]
         # Resolve the current authorized guild name once so the foreign-guild
         # message remains accurate even if Comlink omits guildName on /player.
@@ -2360,7 +2404,7 @@ def api_guild_lookup():
         if selected is None:
             selected = get_player_raw(code)
         if str(selected.get("guildId") or "") != authorized_guild_id:
-            return jsonify(error=f"Foreign guild lookups are disabled. You can only look up the score for {auth_name}."), 403
+            return finish({"error": f"Foreign guild lookups are disabled. You can only look up the score for {auth_name}."}, 403, refund=True)
 
         members = _guild_member_rows(guild)
         member_ids = []
@@ -2375,9 +2419,17 @@ def api_guild_lookup():
         authorized_ids = [_player_id(profiles[c]) for c in AUTHORIZED_GUILD_CODES]
         selected_id = _player_id(selected)
         if not all(pid and pid in member_lookup for pid in authorized_ids) or not selected_id or selected_id not in member_lookup:
-            return jsonify(error="Guild membership could not be verified. Please try again later."), 403
+            return finish({"error": "Guild membership could not be verified. Please try again later."}, 403, refund=True)
         if not 1 <= len(member_ids) <= 50:
-            return jsonify(error="The guild member list was incomplete or invalid."), 502
+            return finish({"error": "The guild member list was incomplete or invalid."}, 502, refund=True)
+
+        if force_refresh:
+            # A user-requested refresh must bypass the 20-minute member-roster cache.
+            for player_id in member_ids:
+                try:
+                    _guild_roster_cache_path(authorized_guild_id, player_id).unlink(missing_ok=True)
+                except OSError as exc:
+                    raise RuntimeError("The cached guild rosters could not be cleared for refresh.") from exc
 
         guild_name = str(guild_profile.get("name") or auth_name or selected.get("guildName") or "Guild")
         # The emblem is taken from the two fixed, authorized Ally Codes, then
@@ -2400,7 +2452,7 @@ def api_guild_lookup():
                 "icon_url": member_icon_urls[0] if member_icon_urls else None,
             })
         token = _guild_roster_token(authorized_guild_id, member_ids)
-        return jsonify({
+        return finish({
             "guild": {
                 "id": authorized_guild_id,
                 "name": guild_name,
@@ -2411,16 +2463,16 @@ def api_guild_lookup():
             },
             "members": member_rows,
             "roster_token": token,
-        }), 200, {"Cache-Control": "no-store"}
+        })
     except requests.HTTPError as exc:
         status = exc.response.status_code if exc.response is not None else 502
         if status in (400, 404):
-            return jsonify(error="The selected player or guild could not be found."), 404
+            return finish({"error": "The selected player or guild could not be found."}, 404, refund=True)
         print(f"[raid hub] Guild access check failed: {type(exc).__name__}", flush=True)
-        return jsonify(error="Guild information is temporarily unavailable."), 502
+        return finish({"error": "Guild information is temporarily unavailable."}, 502, refund=True)
     except Exception as exc:
         print(f"[raid hub] Guild access check failed: {type(exc).__name__}: {exc}", flush=True)
-        return jsonify(error="Guild information is temporarily unavailable."), 502
+        return finish({"error": "Guild information is temporarily unavailable."}, 502, refund=True)
     finally:
         LOOKUP_SLOTS.release()
 
@@ -2583,13 +2635,13 @@ def api_refresh(code):
 
     visitor_hash, cookie_value = _visitor_identity()
     try:
-        quota = _refresh_quota(visitor_hash, consume=True)
+        quota, quota_consumed = _refresh_quota(visitor_hash, consume=True, return_consumed=True)
     except Exception as e:
         print(f"[raid hub] Refresh quota storage failed: {type(e).__name__}: {e}", flush=True)
         response = make_response(jsonify(error="Refresh availability is temporarily unavailable."), 503)
         return _attach_visitor_cookie(response, cookie_value)
 
-    if quota["available"] <= 0:
+    if not quota_consumed:
         record("busy")
         response = make_response(jsonify(error="All refreshes have been used. Wait for the next refresh token.", quota=quota), 429)
         response.headers["Retry-After"] = str(max(1, quota["secondsUntilNext"]))
