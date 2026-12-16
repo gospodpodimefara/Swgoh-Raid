@@ -1167,10 +1167,10 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' for Offense; mod him for Health.', ' за Offense; използвай Health.'],
   ['During the first turns, many things can change, so read the First Turn instructions carefully.', 'По време на първите ходове много неща могат да се променят, затова прочети внимателно указанията за първия ход.'],
   ['If anyone dies, restart.', 'Ако някой загине, започни отново.'],
-  ['If Maul takes a turn while the ', 'Ако Maul вземе ход, докато '],
-  ['If Dedra takes a turn while the ', 'Ако Dedra вземе ход, докато '],
-  [' debuff is still active on ', ' debuff все още е активен върху '],
-  [' debuff has expired on ', ' debuff е изтекъл върху '],
+  ['If Maul takes a turn while ', 'Ако Maul вземе ход, докато '],
+  ['If Dedra takes a turn while ', 'Ако Dedra вземе ход, докато '],
+  [' is still active on ', ' е все още активен върху '],
+  [' has expired on ', ' е изтекъл върху '],
   [' to deal some damage. If the ', ' за да нанесеш щети. Ако '],
   [' This applies ', ' Това прилага '],
   [', slows the Grenade cooldown, and removes ', ', забавя презареждането на Grenade и премахва '],
@@ -1181,8 +1181,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' This cleanses the entire team and calls KX to assist.', ' Това пречиства целия отбор и вика KX на асистенция.'],
   ['If the team has ', 'Ако отборът е под ефекта '],
   [', restart. Otherwise, use ', ', започни отново. В противен случай използвай '],
-  [' to call a mass assist. During his first turn, Partagaz can ignore the ', ', за да извикаш масова асистенция. По време на първия си ход Partagaz може да игнорира '],
-  [' debuff on ', ' debuff върху '],
+  [' to call a mass assist. During his first turn, Partagaz can ignore ', ', за да извикаш масова асистенция. По време на първия си ход Partagaz може да игнорира '],
   ['If you have ', 'Ако имаш '],
   ['. Otherwise, use ', '. В противен случай използвай '],
   [' This grants ', ' Това дава '],
@@ -3110,13 +3109,13 @@ function strategyIsbGuidePanelsHTML(assets, variant, targetIconMap = strategyTar
     </div></section>`;
 
   const firstTurnRows = [
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Maul:</strong> If Maul takes a turn while the ${marked} debuff is still active on ${arm2}, use ${maulSpecial1} on ${arm3} to deal some damage. If the ${marked} debuff has expired on ${arm2}, use ${maulSpecial2} on the ${core}. This applies ${fracture}, slows the Grenade cooldown, and removes <strong>60% Turn Meter</strong> from all enemies.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> If Dedra takes a turn while the ${marked} debuff is still active on ${arm2}, use ${dedraBasic} to stall; an assist onto ${arm2} would reduce the Grenade cooldown. If the ${marked} debuff has expired on ${arm2}, use ${dedraSpecial1} on ${arm3}, targeting <strong data-i18n-ignore>KX</strong>. This cleanses the entire team and calls KX to assist.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> If the team has ${daze}, restart. Otherwise, use ${partagazSpecial1} on ${arm3} to call a mass assist. During his first turn, Partagaz can ignore the ${marked} debuff on ${arm2}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Maul:</strong> If Maul takes a turn while ${marked} is still active on ${arm2}, use ${maulSpecial1} on ${arm3} to deal some damage. If ${marked} has expired on ${arm2}, use ${maulSpecial2} on the ${core}. This applies ${fracture}, slows the Grenade cooldown, and removes <strong>60% Turn Meter</strong> from all enemies.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Dedra:</strong> If Dedra takes a turn while ${marked} is still active on ${arm2}, use ${dedraBasic} to stall; an assist onto ${arm2} would reduce the Grenade cooldown. If ${marked} has expired on ${arm2}, use ${dedraSpecial1} on ${arm3}, targeting <strong data-i18n-ignore>KX</strong>. This cleanses the entire team and calls KX to assist.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Partagaz:</strong> If the team has ${daze}, restart. Otherwise, use ${partagazSpecial1} on ${arm3} to call a mass assist. During his first turn, Partagaz can ignore ${marked} on ${arm2}.</div></div>`,
     `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>KX:</strong> If you have ${buffImmunity}, use ${kxBasic}. Otherwise, use ${kxSpecial1}. This grants ${alert}, which makes KX assist whenever an ally uses an ability.</div></div>`
   ];
   if (variant === 'maul-snowtrooper') {
-    firstTurnRows.push(`<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> If the ${marked} debuff is still active on ${arm2} and KX has ${alert}, use ${snowtrooperBasic}. Otherwise, use ${snowtrooperSpecial1} to make him tankier.</div></div>`);
+    firstTurnRows.push(`<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Snowtrooper Commander:</strong> If ${marked} is still active on ${arm2} and KX has ${alert}, use ${snowtrooperBasic}. Otherwise, use ${snowtrooperSpecial1} to make him tankier.</div></div>`);
   }
   const firstTurn = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">First Turn</h3><div class="sg-steps">${firstTurnRows.join('')}</div></section>`;
 

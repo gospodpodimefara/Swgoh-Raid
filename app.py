@@ -1708,8 +1708,20 @@ STRATEGY_UNITS = (
     ("4-LOM", "4LOM"),
     ("Mercenary Guard Droid (B1)", "B1MERCDROID"),
     ("Jaxxon", "JAXXON"),
+    # ISB strategy abilities. These four were missing from the server catalogue,
+    # so their Basic/Special icons could not be resolved by the Strategy UI.
+    ("Dedra Meero", "DEDRAMEERO"),
+    ("KX Security Droid", "KXSECURITYDROID"),
+    ("Snowtrooper Commander", "REMNANTSNOWCOMMANDER"),
+    ("Stormtrooper (Concept)", "STORMTROOPERCONCEPT"),
 )
-STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5] + STRATEGY_UNITS[-4:]
+STRATEGY_ISB_REQUIRED_UNITS = (
+    ("Dedra Meero", "DEDRAMEERO"),
+    ("KX Security Droid", "KXSECURITYDROID"),
+    ("Snowtrooper Commander", "REMNANTSNOWCOMMANDER"),
+    ("Stormtrooper (Concept)", "STORMTROOPERCONCEPT"),
+)
+STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5] + STRATEGY_ISB_REQUIRED_UNITS
 # Verified from Comlink's units.basicAttackRef -> ability.id relationship and
 # SWGOH.GG's Clem ability record. This fallback guarantees the guide can show
 # Cassian's Basic icon even if a unit variant omits the direct reference row.
