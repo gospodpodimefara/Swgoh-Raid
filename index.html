@@ -2513,7 +2513,10 @@ function altContext(id, units, eff, plan) {
       note: 'This is an automatically assembled stopgap, not a tested or recommended squad. Use it only because none of the listed full recommended teams is currently ready; work toward one of the established teams in this Alternative Teams panel.'
     });
   }
-  const soloKeys = new Set(SOLOS.map(s => keyOf(units, s.name)));
+  // Only exclude units actually committed to solo attempts. The global SOLOS
+  // list incorrectly blocked Mara Jade as a filler even when Solo Mara was
+  // not selected in the current five-attempt plan.
+  const soloKeys = new Set(solos.map(x => keyOf(units, x.s.name)));
   const evs = list.map(a => {
     const threeFill = r && r.compName === a.name && r.three ? r.three.fill : null;
     const fillMembers = r && r.compName === a.name && Array.isArray(r.compFillMembers) ? r.compFillMembers : null;
