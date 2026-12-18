@@ -1285,6 +1285,25 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Every Turn', 'Всеки ход'],
   ['Everyone else:', 'Всички останали:'],
   ['Important Modifiers', 'Важни модификатори'],
+  ['This team works only up until Tier 1. Follow the kill order, but the team relies on over-relicced units to get the maximum score quickly.', 'Този отбор работи само до Tier 1. Следвай реда за унищожаване, но за бързо достигане на максималния резултат разчита на герои с по-високо Relic ниво.'],
+  ['Killing Arm 3, Arm 4 and then the Head is generally enough for 300k. If not, do a bonus hit on anyone.', 'Унищожаването на Arm 3, Arm 4 и след това Head обикновено е достатъчно за 300k. Ако не е, направи допълнителен удар по когото и да е.'],
+  ["This team works thanks to 4-LOM's Basic damage. It can work up to Tier 1, but might require a restart or two to get the right RNG. Follow the kill order and always use 4-LOM's Basic. The strategy relies on him being at Relics.", 'Този отбор работи благодарение на щетите от Basic атаката на 4-LOM. Може да работи до Tier 1, но може да изисква едно-две рестартирания за правилния RNG. Следвай реда за унищожаване и винаги използвай Basic атаката на 4-LOM. Стратегията разчита той да е на Relic ниво.'],
+  ["This team works thanks to KX's damage. Mod him for Health and watch him kill everything. Do not call assists onto Arm 2 and follow the kill order.", 'Този отбор работи благодарение на щетите на KX. Сложи му модификации за Health и го остави да унищожава всичко. Не извиквай асистенции към Arm 2 и следвай реда за унищожаване.'],
+  ['This is a fallback team and it might underperform, causing early deaths or the kill order to not function due to insufficient damage.', 'Това е резервен отбор и може да се представи слабо, което да доведе до ранни загуби или редът за унищожаване да не работи поради недостатъчни щети.'],
+  ['This team works only on Tier 0, due to it consisting of less than 5 characters!', 'Този отбор работи само на Tier 0, защото препоръчаният състав е под 5 героя!'],
+  ['This is a solo. Preferably mod for as much damage and speed as possible, and follow the kill order. Killing Arm 3, Arm 4 and the Head is generally enough for a win; sometimes you have to do a few more hits.', 'Това е самостоятелен опит. За предпочитане е да сложиш модификации за възможно най-много щети и Speed и да следваш реда за унищожаване. Обикновено унищожаването на Arm 3, Arm 4 и Head е достатъчно за победа; понякога са нужни още няколко удара.'],
+  // These fragments are translated separately because target and ability badges split the text nodes.
+  ['This is a solo. Preferably mod for as much damage and speed as possible, and follow the kill order. Killing ', 'Това е самостоятелен опит. За предпочитане е да сложиш модификации за възможно най-много щети и Speed и да следваш реда за унищожаване. Обикновено унищожаването на '],
+  [' and the ', ' и '],
+  [' is generally enough for a win; sometimes you have to do a few more hits.', ' е достатъчно за победа; понякога са нужни още няколко удара.'],
+  ['Killing ', 'Унищожаването на '],
+  [' and then the ', ' и след това '],
+  [' is generally enough for 300k. If not, do a bonus hit on anyone.', ' обикновено е достатъчно за 300k. Ако не е, направи допълнителен удар по когото и да е.'],
+  ["This team works thanks to KX's damage. Mod him for Health and watch him kill everything. Do not call assists onto ", "Този отбор работи благодарение на щетите на KX. Сложи му модификации за Health и го остави да унищожава всичко. Не извиквай асистенции към "],
+  [' and follow the kill order.', ' и следвай реда за унищожаване.'],
+  ["This team works thanks to 4-LOM's ", 'Този отбор работи благодарение на щетите от '],
+  [' damage. It can work up to Tier 1, but might require a restart or two to get the right RNG. Follow the kill order and always use ', ' атака. Може да работи до Tier 1, но може да изисква едно-две рестартирания за правилния RNG. Следвай реда за унищожаване и винаги използвай '],
+  ['. The strategy relies on him being at Relics.', '. Стратегията разчита той да е на Relic ниво.'],
 
   // New Republic: Mando strategy. Unit names, effect names and ability labels stay English.
   ['Whenever the ', 'Винаги когато '],
@@ -1498,9 +1517,7 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [' is used as a one-man team, so this five is built without ', ' е използван в самостоятелен отбор, затова този състав е изграден без '],
   ['them.', 'тях.'],
   ['that unit.', 'тази единица.'],
-  [' as a one-man attempt: ', ' като самостоятелен опит: '],
-  [' counts as a full team at Gear 13+. ', ' се брои за пълен отбор на Gear 13+. '],
-  [' if you don\'t want to remod.', ' ако не искаш да променяш модификациите.'],
+  [' can solo this tier, relic 5 is preferred if you don\'t want to remod.', ' може да премине този Tier самостоятелно; препоръчва се Relic 5, ако не искаш да променяш модификациите.'],
   ['Needs ', 'Необходими са '],
   [' leftover raid units that aren\'t used in any other attempt; recommended: ', ' останали raid единици, които не се използват в друг опит; препоръчителни: '],
   ['The remaining ', 'Останалият '],
@@ -2395,8 +2412,7 @@ const ALT_TEAMS = {
     { name: 'Snowtrooper Commander + Maul', members: [PAR, DED, KX, CMD, MAUL], best: true, strategyVariant: 'maul-snowtrooper', note: 'The stronger of the two Maul lineups. Prefer this version when both are available.' },
     { name: 'Stormtrooper (Concept) + Maul', members: [PAR, DED, KX, STC, MAUL], strategyVariant: 'maul-concept', note: 'The weaker of the two Maul lineups, but still a viable alternative when Snowtrooper Commander is unavailable.' },
     { name: 'Concept + Commander', members: [PAR, DED, KX, STC, CMD], tag: 'No Maul', strategyVariant: 'no-maul' },
-    { name: 'Partagaz · Dedra · KX + 2 random fillers', members: [PAR, DED, KX, { any: 'Any spare G12+ filler' }, { any: 'Any spare G12+ filler' }], need: 1, fillerNeed: 1, maxTier: 1, lowTier: true, note: 'Tier 0–1 only, up to 450,000 points. Partagaz, Dedra and KX plus any 2 uncommitted spare units at Gear 12+ make the only ISB specialist lineup that can reach Tier 1.' },
-    { name: 'Partagaz · Dedra · KX', members: [PAR, DED, KX], need: 0, maxTier: 0, lowTier: true, note: 'Tier 0 only. These three can run the lower tier without any filler characters.' }
+    { name: 'Partagaz · Dedra · KX', members: [PAR, DED, KX], need: 0, maxTier: 0, lowTier: true, strategyVariant: 'three-man', note: 'Tier 0 only. These three can run the lower tier without any filler characters.' }
   ],
   glnr: [
     { name: 'Mando squad', members: ['The Mandalorian and Grogu', ZEB, GRO, 'Mara Jade Skywalker', 'Yoda & Chewie'], best: true, note: 'Works at every tier.' },
@@ -2812,11 +2828,16 @@ const MANDO_KILL_ORDER = ['core', 'arm3', 'arm4', 'head', 'arm1', 'arm2'];
 const BOUNTY_HUNTER_KILL_ORDER = ['core', 'arm3', 'arm1', 'arm4', 'head', 'arm2'];
 const ISB_KILL_ORDER = ['arm3', 'core', 'arm4', 'head', 'arm1', 'arm2'];
 const ISB_NO_MAUL_KILL_ORDER = ['arm3', 'arm4', 'head', 'arm1', 'arm2', 'core'];
+// All Tier 0 lineups and solos share this order. Tier 1 specialists use the
+// separate specialist order; Sith fallbacks use that same order by request.
+const TIER0_SPECIALIST_KILL_ORDER = Object.freeze(['arm3', 'arm4', 'head', 'arm1', 'arm2', 'core']);
+const TIER1_SPECIALIST_KILL_ORDER = Object.freeze(['arm1', 'arm3', 'arm4', 'head', 'arm2', 'core']);
+const SITH_FALLBACK_KILL_ORDER = Object.freeze(['arm1', 'arm3', 'arm4', 'head', 'arm2', 'core']);
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
   const id = strategy.teamId;
-  if (!id) return { members: [], tier: -1, compName: '', compIndex: -1, entry: null };
+  if (!id) return { members: [], tier: -1, actualTier: -1, compName: '', compIndex: -1, entry: null, isSolo: false, isTemporaryFallback: false };
 
   const manual = raid.sel[id];
   const hasManualSelection = typeof manual === 'number' || manual === 'base' ||
@@ -2826,12 +2847,16 @@ function strategySelectedTeamInfo(units, eff, plan) {
     const selected = pickedSel(id, ctx);
     if (typeof selected === 'number' && ctx.evs[selected]) {
       const evaluation = ctx.evs[selected];
+      const selectedOption = ctx.list[selected] || null;
       return {
         members: [...new Set(evaluation.members.filter(n => typeof n === 'string'))],
         tier: shownOf(evaluation.cap, eff, id),
-        compName: ctx.list[selected] && ctx.list[selected].name || '',
+        actualTier: evaluation.cap,
+        compName: selectedOption && selectedOption.name || '',
         compIndex: selected,
-        entry: null
+        entry: null,
+        isSolo: !!(selectedOption && selectedOption.altOnly),
+        isTemporaryFallback: !!(selectedOption && selectedOption.temporaryFallback)
       };
     }
     if (selected === 'base' && ctx.r) {
@@ -2839,17 +2864,22 @@ function strategySelectedTeamInfo(units, eff, plan) {
       return {
         members: [...new Set(attemptMembers(pseudo).filter(n => typeof n === 'string'))],
         tier: ctx.r.shown,
+        actualTier: ctx.r.tier,
         compName: ctx.r.compName || '',
         compIndex: -1,
-        entry: null
+        entry: null,
+        isSolo: false,
+        isTemporaryFallback: !!ctx.r.temporaryFallback
       };
     }
     if (typeof selected === 'string' && selected.startsWith('solo:')) {
       const name = decodeURIComponent(selected.slice(5));
-      return { members: [name], tier: 0, compName: selected, compIndex: -1, entry: null };
+      return { members: [name], tier: 0, actualTier: 0, compName: selected, compIndex: -1, entry: null, isSolo: true, isTemporaryFallback: false };
     }
   }
-  if (strategy.soloName) return { members: [strategy.soloName], tier: 0, compName: `solo:${strategy.soloName}`, compIndex: -1, entry: null };
+  if (strategy.soloName) {
+    return { members: [strategy.soloName], tier: 0, actualTier: 0, compName: `solo:${strategy.soloName}`, compIndex: -1, entry: null, isSolo: true, isTemporaryFallback: false };
+  }
 
   // Keep the existing fast path for the planner's active recommendation. Most opens
   // need no alternative evaluation; only a deliberate picker selection overrides it.
@@ -2858,26 +2888,40 @@ function strategySelectedTeamInfo(units, eff, plan) {
     const members = [...new Set(attemptMembers(entry).filter(n => typeof n === 'string'))];
     const compName = entry.kind === 'team' ? (entry.r.compName || '') : `solo:${entry.x.s.name}`;
     const compIndex = entry.kind === 'team' ? (ALT_TEAMS[id] || []).findIndex(a => a.name === compName) : -1;
-    return { members, tier: entry.kind === 'team' ? entry.r.shown : 0, compName, compIndex, entry };
+    return {
+      members,
+      tier: entry.kind === 'team' ? entry.r.shown : 0,
+      actualTier: entry.kind === 'team' ? entry.r.tier : 0,
+      compName,
+      compIndex,
+      entry,
+      isSolo: entry.kind === 'solo',
+      isTemporaryFallback: !!(entry.kind === 'team' && entry.r.temporaryFallback)
+    };
   }
 
   const ctx = altContext(id, units, eff, plan);
   const selected = pickedSel(id, ctx);
   if (typeof selected === 'number' && ctx.evs[selected]) {
     const evaluation = ctx.evs[selected];
+    const selectedOption = ctx.list[selected] || null;
     return {
       members: [...new Set(evaluation.members.filter(n => typeof n === 'string'))],
       tier: shownOf(evaluation.cap, eff, id),
-      compName: ctx.list[selected] && ctx.list[selected].name || '',
+      actualTier: evaluation.cap,
+      compName: selectedOption && selectedOption.name || '',
       compIndex: selected,
-      entry: null
+      entry: null,
+      isSolo: !!(selectedOption && selectedOption.altOnly),
+      isTemporaryFallback: !!(selectedOption && selectedOption.temporaryFallback)
     };
   }
-  return { members: [], tier: -1, compName: '', compIndex: -1, entry: null };
+  return { members: [], tier: -1, actualTier: -1, compName: '', compIndex: -1, entry: null, isSolo: false, isTemporaryFallback: false };
 }
 function strategyCarsonVariant(units, eff, plan) {
   if (strategy.teamId !== 'carson' || strategy.soloName) return -1;
   const info = strategySelectedTeamInfo(units, eff, plan);
+  if (info.isSolo) return -1;
   if (info.compIndex >= 0) return info.compIndex;
   if (info.compName) {
     const byName = ALT_TEAMS.carson.findIndex(a => a.name === info.compName);
@@ -2887,19 +2931,22 @@ function strategyCarsonVariant(units, eff, plan) {
   const selected = pickedSel('carson', ctx);
   return typeof selected === 'number' ? selected : -1;
 }
-function strategyMandoVariant() {
-  return strategy.teamId === 'glnr' && !strategy.soloName;
+function strategyMandoVariant(teamInfo) {
+  return strategy.teamId === 'glnr' && !strategy.soloName && !(teamInfo && teamInfo.isSolo);
 }
-// Bounty Hunter teams 3-5 (IG lead specialist, Solo 4-LOM, Solo Zuckuss) have no strategy.
-const BH_NO_STRATEGY_COMPS = Object.freeze(['IG lead · 4-LOM + Zuckuss', 'Solo 4-LOM', 'Solo Zuckuss + friends']);
+// The three-man IG-led specialist has its own Setup-only guide. Solo picks use the
+// shared solo Setup instructions rather than a faction-specific strategy variant.
+const BH_NO_STRATEGY_COMPS = Object.freeze(['Solo 4-LOM', 'Solo Zuckuss + friends']);
 function strategyHasNoStrategy(teamInfo) {
   if (strategy.teamId !== 'bh') return false;
-  if (strategy.soloName) return true;
+  if (strategy.soloName || (teamInfo && teamInfo.isSolo)) return true;
   const name = String((teamInfo && teamInfo.compName) || '');
   return name.startsWith('solo:') || BH_NO_STRATEGY_COMPS.includes(name);
 }
 function strategyBountyHunterVariant(teamInfo) {
   if (strategy.teamId !== 'bh' || strategyHasNoStrategy(teamInfo)) return '';
+  if (teamInfo && teamInfo.compName === 'IG lead · 4-LOM + Zuckuss') return 'ig-specialist';
+  if (teamInfo && teamInfo.isTemporaryFallback) return 'jaxxon';
   const members = new Set((teamInfo && teamInfo.members) || []);
   if (members.has('Mercenary Guard Droid (B1)')) return 'b1';
   if (members.has('Jaxxon')) return 'jaxxon';
@@ -2910,7 +2957,10 @@ function strategyBountyHunterVariant(teamInfo) {
 // of an individual character. This prevents a filler or partial lineup from
 // accidentally receiving one of the Maul strategies.
 function strategyIsbVariant(teamInfo) {
-  if (strategy.teamId !== 'isb' || strategy.soloName) return '';
+  if (strategy.teamId !== 'isb' || strategy.soloName || (teamInfo && teamInfo.isSolo)) return '';
+  // Both generated ISB fallbacks include Maul and Snowtrooper Commander, so reuse
+  // that complete team's guide rather than leaving the fallback without instructions.
+  if (teamInfo && teamInfo.isTemporaryFallback) return 'maul-snowtrooper';
   const options = ALT_TEAMS.isb || [];
   // compName is the stable identity; compIndex can refer to a filtered option list.
   let selected = teamInfo && teamInfo.compName
@@ -2954,6 +3004,10 @@ function strategyMandoRoleNamesHTML(names) {
 function strategyRebelsVariant(units, eff, plan) {
   if (strategy.teamId !== 'rebels' || strategy.soloName) return '';
   const info = strategySelectedTeamInfo(units, eff, plan);
+  if (info.isSolo) return '';
+  // Every generated Rebels fallback has Stormtrooper Luke as its leader. Reuse
+  // the standard Stormtrooper-lead guide for these uncurated five-unit lineups.
+  if (info.isTemporaryFallback) return 'luke';
   const selectedName = strategyKey(info.compName);
   if (selectedName === strategyKey('Cassian lead') || info.compIndex === 0) return 'cassian';
   if (selectedName === strategyKey('Stormtrooper lead') || info.compIndex === 1) return 'luke';
@@ -3222,6 +3276,11 @@ function strategyBountyHunterGuidePanelsHTML(assets, variant, teamTier, targetIc
   const b1Basic = strategyAbilityBadgeByType(assets, 'Mercenary Guard Droid (B1)', 'basic', 1, 'Basic', 'AB');
   const b1Special1 = strategyAbilityBadgeByType(assets, 'Mercenary Guard Droid (B1)', 'special', 1, 'Special 1', 'SP1');
   const jaxxonBasic = strategyAbilityBadgeByType(assets, 'Jaxxon', 'basic', 1, 'Basic', 'AB');
+  const lomBasic = strategyAbilityBadgeByType(assets, '4-LOM', 'basic', 1, 'Basic', 'AB');
+
+  if (variant === 'ig-specialist') {
+    return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>This team works thanks to 4-LOM's ${lomBasic} damage. It can work up to Tier 1, but might require a restart or two to get the right RNG. Follow the kill order and always use ${lomBasic}. The strategy relies on him being at Relics.</p></div></section>`;
+  }
 
   const tierWarning = Number(teamTier) >= 4
     ? `<p class="sg-tier-warning">At Tier 4 and above, everyone has locked Retribution for 1 turn. Everyone will counterattack ${arm2}, reducing the Grenade Throw cooldown from the normal 20 turns to roughly 5–7 turns. If you target the arms first, <strong>YOU WILL DIE.</strong> The Core must be the first target on the first pass.</p>`
@@ -3258,6 +3317,25 @@ function strategyBountyHunterGuidePanelsHTML(assets, variant, teamTier, targetIc
   </ul></section>`;
 
   return setup + opening + everyTurn;
+}
+
+
+function strategySithGuidePanelsHTML(teamInfo, targetIconMap = strategyTargetIconsForOrder(TIER0_SPECIALIST_KILL_ORDER)) {
+  const variant = String((teamInfo && teamInfo.compName) || '');
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
+  const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetIconMap);
+  const head = strategyTargetBadge('Head', 'head', targetIconMap);
+  const tier0Copy = `Killing ${arm3}, ${arm4} and then the ${head} is generally enough for 300k. If not, do a bonus hit on anyone.`;
+  let setupCopy = '';
+  if (variant === '3-man + any 2') {
+    setupCopy = Number(teamInfo.actualTier) >= 1
+      ? 'This team works only up until Tier 1. Follow the kill order, but the team relies on over-relicced units to get the maximum score quickly.'
+      : tier0Copy;
+  } else if (variant === '3-man') {
+    setupCopy = tier0Copy;
+  }
+  if (!setupCopy) return '';
+  return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>${setupCopy}</p></div></section>`;
 }
 
 function strategyMandoGuidePanelsHTML(assets, teamInfo, targetIconMap = strategyTargetIconsForOrder(MANDO_KILL_ORDER)) {
@@ -3408,6 +3486,10 @@ function strategyIsbGuidePanelsHTML(assets, variant, targetIconMap = strategyTar
   const torture = strategyEffectBadge(assets, 'Torture', 'DEB', 'debuff');
   const marked = strategyEffectBadge(assets, 'Marked', 'DEB', 'debuff');
 
+  if (variant === 'three-man') {
+    return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>This team works thanks to KX's damage. Mod him for Health and watch him kill everything. Do not call assists onto ${arm2} and follow the kill order.</p></div></section>`;
+  }
+
   if (variant === 'no-maul') {
     const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>
       <p class="sg-tier-warning">This team is severely weakened without Maul.</p>
@@ -3544,31 +3626,93 @@ function strategyImportantModifiersHTML(assets, modifierData, members, targetIco
   if (!tierBlocks.length) return '';
   return `<section class="sg-panel sg-wide sg-important-modifiers"><h3 class="sg-heading">Important Modifiers</h3>${tierBlocks.join('')}</section>`;
 }
-function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant) {
-  const strategyTargetIconMap = mandoVariant
-    ? strategyTargetIconsForOrder(MANDO_KILL_ORDER)
-    : strategy.teamId === 'isb'
-      ? strategyTargetIconsForOrder(isbVariant === 'no-maul' ? ISB_NO_MAUL_KILL_ORDER : ISB_KILL_ORDER)
-      : bountyHunterVariant
-        ? strategyTargetIconsForOrder(BOUNTY_HUNTER_KILL_ORDER)
-        : rebelVariant
-      ? strategyTargetIconsForOrder(
-          rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
-          : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
-          : REBEL_LUKE_KILL_ORDER
-        )
-      : null;
-  const guide = mandoVariant
-    ? strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap)
-    : bountyHunterVariant
-      ? strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap)
-      : strategy.teamId === 'isb'
-        ? (isbVariant === 'maul-snowtrooper' || isbVariant === 'maul-concept' || isbVariant === 'no-maul'
-            ? strategyIsbGuidePanelsHTML(assets, isbVariant, strategyTargetIconMap)
-            : '')
-        : carsonVariant >= 0 && carsonVariant <= 2
-          ? strategyGuidePanelsHTML(assets, carsonVariant)
-          : strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
+
+function strategySetupNoticeHTML(teamInfo) {
+  const notices = [];
+  if (teamInfo && teamInfo.isSolo || (teamInfo && Array.isArray(teamInfo.members) && teamInfo.members.length < 5)) {
+    notices.push('This team works only on Tier 0, due to it consisting of less than 5 characters!');
+  }
+  if (teamInfo && teamInfo.isTemporaryFallback) {
+    notices.push('This is a fallback team and it might underperform, causing early deaths or the kill order to not function due to insufficient damage.');
+  }
+  return notices.map(copy => `<p class="sg-tier-warning">${copy}</p>`).join('');
+}
+function strategyInjectSetupNotices(guide, teamInfo) {
+  const notices = strategySetupNoticeHTML(teamInfo);
+  if (!notices) return guide || '';
+  const setupHeading = /(<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup<\/h3>)/;
+  if (setupHeading.test(guide || '')) return guide.replace(setupHeading, `$1${notices}`);
+  // A solo or Sith fallback may not have a faction guide yet; still give it a
+  // visible Setup section so the universal warning is never lost.
+  return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>${notices}</section>${guide || ''}`;
+}
+function strategyKillOrderForSelection(teamInfo, carsonSelected, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant) {
+  const id = strategy.teamId;
+  if (teamInfo && teamInfo.isSolo) return TIER0_SPECIALIST_KILL_ORDER;
+  if (id === 'sith' && teamInfo && teamInfo.isTemporaryFallback) return SITH_FALLBACK_KILL_ORDER;
+  if (id === 'sith' && teamInfo && (teamInfo.compName === '3-man + any 2' || teamInfo.compName === '3-man')) {
+    return teamInfo.compName === '3-man + any 2' && Number(teamInfo.actualTier) >= 1
+      ? TIER1_SPECIALIST_KILL_ORDER : TIER0_SPECIALIST_KILL_ORDER;
+  }
+  if (id === 'bh' && teamInfo && teamInfo.compName === 'IG lead · 4-LOM + Zuckuss') {
+    return Number(teamInfo.actualTier) >= 1 ? TIER1_SPECIALIST_KILL_ORDER : TIER0_SPECIALIST_KILL_ORDER;
+  }
+  if (teamInfo && Array.isArray(teamInfo.members) && teamInfo.members.length < 5) return TIER0_SPECIALIST_KILL_ORDER;
+  return id === 'isb' ? (isbVariant === 'no-maul' ? ISB_NO_MAUL_KILL_ORDER : ISB_KILL_ORDER)
+    : mandoVariant ? MANDO_KILL_ORDER
+    : bountyHunterVariant ? BOUNTY_HUNTER_KILL_ORDER
+    : carsonSelected ? CARSON_KILL_ORDER
+    : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
+    : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
+    : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
+    : DEFAULT_DROID_KILL_ORDER;
+}
+
+function strategySoloGuidePanelsHTML(targetIconMap = strategyTargetIconsForOrder(TIER0_SPECIALIST_KILL_ORDER)) {
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
+  const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetIconMap);
+  const head = strategyTargetBadge('Head', 'head', targetIconMap);
+  return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>This is a solo. Preferably mod for as much damage and speed as possible, and follow the kill order. Killing ${arm3}, ${arm4} and the ${head} is generally enough for a win; sometimes you have to do a few more hits.</p></div></section>`;
+}
+function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant, killOrder) {
+  const strategyTargetIconMap = strategyTargetIconsForOrder(killOrder || DEFAULT_DROID_KILL_ORDER);
+  let guide = '';
+
+  if (teamInfo && teamInfo.isSolo) {
+    guide = strategySoloGuidePanelsHTML(strategyTargetIconMap);
+  } else switch (strategy.teamId) {
+    case 'sith':
+      if (teamInfo && teamInfo.isTemporaryFallback) {
+        // TODO for the next AI pass: once the full Sith strategy is written, render
+        // that guide here for Sith temporary fallbacks, keeping the fallback Setup
+        // warning injected below. Sith currently has no normal five-unit guide.
+        guide = '';
+      } else {
+        guide = strategySithGuidePanelsHTML(teamInfo, strategyTargetIconMap);
+      }
+      break;
+    case 'bh':
+      if (bountyHunterVariant) {
+        guide = strategyBountyHunterGuidePanelsHTML(assets, bountyHunterVariant, teamInfo && teamInfo.tier, strategyTargetIconMap);
+      }
+      break;
+    case 'isb':
+      if (isbVariant === 'maul-snowtrooper' || isbVariant === 'maul-concept' || isbVariant === 'no-maul' || isbVariant === 'three-man') {
+        guide = strategyIsbGuidePanelsHTML(assets, isbVariant, strategyTargetIconMap);
+      }
+      break;
+    case 'carson':
+      if (carsonVariant >= 0 && carsonVariant <= 2) guide = strategyGuidePanelsHTML(assets, carsonVariant);
+      break;
+    case 'glnr':
+      if (mandoVariant) guide = strategyMandoGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap);
+      break;
+    case 'rebels':
+      if (rebelVariant) guide = strategyRebelGuidePanelsHTML(assets, rebelVariant, teamInfo && teamInfo.tier);
+      break;
+  }
+
+  guide = strategyInjectSetupNotices(guide, teamInfo);
   const modifiers = strategyImportantModifiersHTML(assets, modifierData, teamInfo.members, strategyTargetIconMap);
   if (!guide && !modifiers) return '<div class="strategy-content" aria-label="Strategy content"></div>';
   return `<div class="strategy-content strategy-guide" aria-label="Strategy content"><div class="sg-grid">${guide}${modifiers}</div></div>`;
@@ -3596,15 +3740,11 @@ function strategyHTML(units, eff, plan) {
   const teamInfo = strategySelectedTeamInfo(units, eff, plan);
   const carsonVariant = strategyCarsonVariant(units, eff, plan);
   const rebelVariant = strategyRebelsVariant(units, eff, plan);
-  const mandoVariant = strategyMandoVariant();
+  const mandoVariant = strategyMandoVariant(teamInfo);
   const bountyHunterVariant = strategyBountyHunterVariant(teamInfo);
   const isbVariant = strategyIsbVariant(teamInfo);
   const carsonSelected = carsonVariant >= 0 && carsonVariant <= 2;
-  const killOrder = strategy.teamId === 'isb' ? (isbVariant === 'no-maul' ? ISB_NO_MAUL_KILL_ORDER : ISB_KILL_ORDER) : mandoVariant ? MANDO_KILL_ORDER : bountyHunterVariant ? BOUNTY_HUNTER_KILL_ORDER : carsonSelected ? CARSON_KILL_ORDER
-    : rebelVariant === 'cassian' ? REBEL_CASSIAN_KILL_ORDER
-    : rebelVariant === 'both-lukes' ? REBEL_BOTH_LUKES_KILL_ORDER
-    : rebelVariant === 'luke' ? REBEL_LUKE_KILL_ORDER
-    : DEFAULT_DROID_KILL_ORDER;
+  const killOrder = strategyKillOrderForSelection(teamInfo, carsonSelected, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant);
   const killOrderLabel = killOrder.map((target, i) => `${i + 1} ${STRATEGY_TARGET_POSITIONS[target].label}`).join(', ');
   const factions = RAID_TEAMS.map(d => strategyFactionHTML(d, units, eff, plan)).join('');
   const showPicker = strategy.altOpen || strategy.altClosing;
@@ -3623,7 +3763,7 @@ function strategyHTML(units, eff, plan) {
             <div class="strategy-selected-actions"><button type="button" class="strategy-alt-toggle" data-strategy-alt-toggle aria-expanded="${strategy.altOpen ? 'true' : 'false'}">Alternative Teams</button></div>
             <button type="button" class="strategy-close" data-strategy-close aria-label="Close strategy">×</button>
           </div>
-          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant)}
+          ${strategyContentHTML(strategyAssets.data, strategyModifiers.data, teamInfo, carsonVariant, rebelVariant, mandoVariant, bountyHunterVariant, isbVariant, killOrder)}
         </div>
       </section>
       ${showPicker ? `<aside class="strategy-picker" aria-label="Choose an alternative team"><div class="strategy-picker-head"><span>CHOOSE A TEAM</span><button type="button" class="strategy-picker-back" data-strategy-alt-close>Back</button></div><div class="strategy-factions">${factions}</div></aside>` : ''}
@@ -4390,10 +4530,11 @@ function soloInnerHTML(x, units) {
   const s = x.s, u = units[s.name], side = (RAID_TEAMS.find(d => d.id === s.team) || {}).side;
   const teamName = x.t.def.name;
   const isDarthVaderSolo = s.name === "Darth Vader (Duel's End)";
-  const p = isDarthVaderSolo
-    ? ["Darth Vader can solo this tier, relic 5 is preferred if you don't want to remod."]
-    : [`<b>Tier 0 only</b> as a one-man attempt: ${esc(soloDisplayName(s))} (${stateText(u)}) counts as a full team at Gear 13+. <b>R5 is recommended</b> if you don't want to remod.`];
-  if (!isDarthVaderSolo && s.fillers) p.push(`Needs ${s.fillers} leftover raid units that aren't used in any other attempt; recommended: ${x.fill.map(n => esc(n)).join(', ')}.`);
+  const soloName = isDarthVaderSolo ? 'Darth Vader' : s.name;
+  const p = [`${esc(soloName)} can solo this tier, relic 5 is preferred if you don't want to remod.`];
+  // Zuckuss is the one exception that needs four uncommitted filler units.
+  if (s.fillers) p.push(`Needs ${s.fillers} leftover raid units that aren't used in any other attempt; recommended: ${x.fill.map(n => esc(n)).join(', ')}.`);
+  // Keep the existing note about what happens to the rest of the faction lineup.
   if (!isDarthVaderSolo) p.push(x.after == null ? `The remaining ${esc(teamName)} lineup is not selected as a separate attempt.`
     : x.after < 0 ? `${esc(teamName)} cannot field a full team without this unit.`
     : `${esc(teamName)} is also fielded without this unit at Tier ${x.after}.`);
