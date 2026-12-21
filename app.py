@@ -135,6 +135,7 @@ GAMEDATA_EFFECTS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/
 GAMEDATA_EFFECT_PRIORITY = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/effectIconPriority.json"
 # gamedata now ships units only as a brotli-compressed file; the old units.json URL returns 404
 GAMEDATA_UNITS = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/units.json.br"
+GAMEDATA_UNITS_PVE = "https://raw.githubusercontent.com/swgoh-utils/gamedata/main/units_pve.json.br"
 
 app = Flask(__name__, static_folder=None)
 app.config["MAX_CONTENT_LENGTH"] = 32 * 1024
@@ -773,6 +774,7 @@ def count_zetas(u, table):
 
 
 _units = {"t": None, "failed_at": 0}
+_pve_units = {"t": None, "failed_at": 0}
 
 
 def get_skill_catalog():
@@ -839,6 +841,46 @@ def get_unit_table():
     except Exception as ex:
         print(f"[raid hub] unit data unavailable (portraits use guessed names, teams a default side): {ex}")
         _units["failed_at"] = time.time()
+        return None
+
+
+def get_pve_unit_table():
+    """Return PVE/summoned unit definitions, including The Ronin's R5-D56 companion."""
+    if _pve_units["t"] is not None:
+        return _pve_units["t"]
+    if time.time() - _pve_units["failed_at"] < 600:
+        return None
+    try:
+        rows = _download_gamedata_json(
+            [GAMEDATA_UNITS_PVE, GAMEDATA_UNITS_PVE[:-3]],
+            "units_pve", compressed=True,
+        )
+        table = {}
+        for entry in rows or []:
+            base = entry.get("baseId") if isinstance(entry, dict) else None
+            if not base:
+                continue
+            item = table.setdefault(str(base), {
+                "side": None, "thumb": None, "char": entry.get("combatType") == 1,
+                "skillRefs": [], "directAbilityRefs": {},
+            })
+            if entry.get("thumbnailName") and not item["thumb"]:
+                item["thumb"] = entry["thumbnailName"]
+            if not item["skillRefs"]:
+                refs = entry.get("skillReferenceList") or entry.get("skillReference") or entry.get("skillList") or []
+                if isinstance(refs, list):
+                    item["skillRefs"] = refs
+            for key in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef"):
+                reference_id = _ref_id(entry.get(key))
+                if reference_id:
+                    item["directAbilityRefs"].setdefault(key, reference_id)
+        if not table:
+            raise ValueError("no PVE unit definitions found")
+        _pve_units["t"] = table
+        return table
+    except Exception as exc:
+        print(f"[raid hub] PVE unit data unavailable (summoned-unit ability icons may be missing): {exc}", flush=True)
+        _pve_units["failed_at"] = time.time()
         return None
 
 
@@ -1702,6 +1744,11 @@ STRATEGY_UNITS = (
     ("Zuckuss", "ZUCKUSS"),
     ("The Mandalorian and Grogu", "MANDOGROGU"),
     ("Darth Jar Jar", "DARTHJARJAR"),
+    # Full Sith guide: these are player units with their own ability catalogues.
+    ("The Ronin", "THERONIN"),
+    ("Yoda (Dark Side Vision)", "YODADSV"),
+    ("Darth Vader (Duel's End)", "VADERDUELSEND"),
+    ("Inquisitor Barriss", "INQUISITORBARRISS"),
     ("Major Partagaz", "MAJORPARTAGAZ"),
     ("Maul (Hate-Fueled)", "MAULHATEFUELED"),
     ("Kleya Marki", "KLEYAMARKI"),
@@ -1730,7 +1777,16 @@ STRATEGY_ISB_REQUIRED_UNITS = (
     ("Snowtrooper Commander", "REMNANTSNOWCOMMANDER"),
     ("Stormtrooper (Concept)", "STORMTROOPERCONCEPT"),
 )
-STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5] + STRATEGY_ISB_REQUIRED_UNITS
+STRATEGY_SITH_REQUIRED_UNITS = (
+    ("Darth Jar Jar", "DARTHJARJAR"),
+    ("The Ronin", "THERONIN"),
+    ("Yoda (Dark Side Vision)", "YODADSV"),
+    ("Darth Vader (Duel's End)", "VADERDUELSEND"),
+    ("Inquisitor Barriss", "INQUISITORBARRISS"),
+)
+# R5-D56 is not R5-D4: it is The Ronin's summoned PVE companion.
+STRATEGY_SUMMON_UNITS = (("R5-D56", "PVE_R5D56"),)
+STRATEGY_REQUIRED_UNITS = STRATEGY_UNITS[:5] + STRATEGY_ISB_REQUIRED_UNITS + STRATEGY_SITH_REQUIRED_UNITS
 # Verified from Comlink's units.basicAttackRef -> ability.id relationship and
 # SWGOH.GG's Clem ability record. This fallback guarantees the guide can show
 # Cassian's Basic icon even if a unit variant omits the direct reference row.
@@ -1746,10 +1802,18 @@ STRATEGY_EFFECT_TYPE_OVERRIDES = {
     "bleed": "debuff",
     "expose": "debuff",
 }
+STRATEGY_EFFECT_TYPE_FORCE_OVERRIDES = {
+    "manipulated": "neutral",
+    "darkmasterstraining": "debuff",
+}
 
 
 def _strategy_effect_type(row, display_name):
-    """Preserve status metadata from game data and fill known SWGoH effect types."""
+    """Preserve game metadata except for explicitly verified guide-specific classifications."""
+    normalized_name = re.sub(r"[^a-z0-9]+", "", str(display_name or "").lower())
+    forced_type = STRATEGY_EFFECT_TYPE_FORCE_OVERRIDES.get(normalized_name)
+    if forced_type:
+        return forced_type
     if isinstance(row, dict):
         for key in ("statusType", "effectType", "effectCategory", "category", "type"):
             value = row.get(key)
@@ -1763,7 +1827,6 @@ def _strategy_effect_type(row, display_name):
             return "debuff"
         if row.get("isBuff") is True:
             return "buff"
-    normalized_name = re.sub(r"[^a-z0-9]+", "", str(display_name or "").lower())
     return STRATEGY_EFFECT_TYPE_OVERRIDES.get(normalized_name, "")
 
 
@@ -1808,6 +1871,7 @@ def build_strategy_assets():
         warnings.append(f"English game localization unavailable: {ex}")
 
     unit_table = get_unit_table() or {}
+    pve_unit_table = get_pve_unit_table() or {}
     try:
         name_index = unit_name_index()
     except Exception:
@@ -1919,6 +1983,64 @@ def build_strategy_assets():
 
         units[display_name] = {"baseId": base_id, "abilities": abilities}
 
+    # Summoned units are deliberately loaded from units_pve.json, not units.json.
+    # R5-D56 has no roster-owned unit entry and must never be resolved as R5-D4.
+    for display_name, summon_base_id in STRATEGY_SUMMON_UNITS:
+        unit_def = pve_unit_table.get(summon_base_id) or {}
+        refs = list(unit_def.get("skillRefs") or [])
+        direct_refs = unit_def.get("directAbilityRefs") or {}
+        abilities = []
+        seen_ability_ids = set()
+
+        for ref in refs:
+            skill_id = _ref_id(ref)
+            skill = skills.get(skill_id, {}) if skill_id else (ref if isinstance(ref, dict) else {})
+            ability_id = skill.get("abilityReference") or skill.get("abilityRef") or skill.get("abilityId")
+            if not ability_id and isinstance(ref, dict):
+                ability_id = ref.get("abilityReference") or ref.get("abilityRef") or ref.get("abilityId")
+            ability = ability_by_id.get(str(ability_id), {}) if ability_id else {}
+            if not ability:
+                continue
+            ability_id = str(ability.get("id") or ability_id)
+            if ability_id in seen_ability_ids:
+                continue
+            seen_ability_ids.add(ability_id)
+            name_key = ability.get("nameKey") or skill.get("nameKey")
+            icon_key = ability.get("icon") or ability.get("iconName")
+            abilities.append({
+                "id": ability_id,
+                "name": _localized_or_pretty(name_key, localization, ability_id),
+                "nameKey": name_key,
+                "skillId": skill.get("id") or skill_id,
+                "skillType": skill.get("skillType"),
+                "icon": icon_key,
+                "iconUrls": _game_asset_urls(icon_key),
+            })
+
+        if isinstance(direct_refs, dict):
+            direct_ref_items = list(direct_refs.items())
+        else:
+            direct_ref_items = [("", ref) for ref in direct_refs]
+        for ref_name, ability_id in direct_ref_items:
+            ability = ability_by_id.get(str(ability_id), {})
+            if not ability or str(ability_id) in seen_ability_ids:
+                continue
+            seen_ability_ids.add(str(ability_id))
+            name_key = ability.get("nameKey")
+            icon_key = ability.get("icon") or ability.get("iconName")
+            skill_type = "basic" if ref_name == "basicAttackRef" else None
+            abilities.append({
+                "id": str(ability_id),
+                "name": _localized_or_pretty(name_key, localization, ability_id),
+                "nameKey": name_key,
+                "skillId": None,
+                "skillType": skill_type,
+                "skillTypes": [skill_type] if skill_type else [],
+                "icon": icon_key,
+                "iconUrls": _game_asset_urls(icon_key),
+            })
+        units[display_name] = {"baseId": summon_base_id, "abilities": abilities}
+
     ability_skill_types = {}
     for skill in skills.values():
         if not isinstance(skill, dict):
@@ -1989,7 +2111,7 @@ def build_strategy_assets():
     # download (for example a failed effect.json.br request) poison that cache.
     complete_catalogue = bool(ability_rows and effect_rows and all(
         units.get(name, {}).get("abilities") for name, _ in STRATEGY_REQUIRED_UNITS
-    ))
+    ) and all(units.get(name, {}).get("abilities") for name, _ in STRATEGY_SUMMON_UNITS))
     if complete_catalogue:
         _strategy_assets_cache.update({"data": result, "built_at": now, "failed_at": 0})
     else:

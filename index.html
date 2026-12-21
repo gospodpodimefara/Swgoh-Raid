@@ -164,12 +164,14 @@ button { font-family: inherit; }
 .sg-ability .sg-icon-frame { border-color:rgba(255,227,163,.7); }
 .sg-effect.is-debuff .sg-icon-frame { border-color:#ff5757; box-shadow:0 0 0 1px rgba(255,87,87,.16),0 0 10px rgba(255,67,67,.2); }
 .sg-effect.is-buff .sg-icon-frame { border-color:#55dc86; box-shadow:0 0 0 1px rgba(85,220,134,.16),0 0 10px rgba(85,220,134,.18); }
+.sg-effect.is-neutral .sg-icon-frame { border-color:#8bd5ff; box-shadow:0 0 0 1px rgba(139,213,255,.2),0 0 10px rgba(95,190,255,.24); }
 .sg-icon-frame img { display:block; width:100%; height:100%; object-fit:contain; border:0; background:transparent; }
 .sg-icon-frame .sg-icon-fallback { position:absolute; inset:0; display:none; }
 .sg-icon-frame.is-missing .sg-icon-fallback { display:grid; }
 .sg-icon-fallback { display:grid; place-items:center; width:100%; height:100%; flex:none; background:rgba(143,180,255,.08); color:var(--accent2); font:700 9px var(--font-mono); }
 .sg-effect.is-debuff .sg-icon-fallback { color:#ffaaaa; }
 .sg-effect.is-buff .sg-icon-fallback { color:#a8f3bf; }
+.sg-effect.is-neutral .sg-icon-fallback { color:#b9e8ff; }
 .sg-target { display:inline-flex; align-items:center; gap:7px; margin:2px 3px; padding:2px 3px; color:#fff1cc; font:800 14px/1.2 var(--font-display); letter-spacing:.025em; white-space:nowrap; vertical-align:middle; }
 .sg-target-icon { display:block; width:30px; height:30px; flex:none; object-fit:contain; filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)); }
 .sg-target-icon-generic { color:#fff; overflow:visible; filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)); }
@@ -1301,12 +1303,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Using ', 'Използването на '],
   [' twice causes the ', ' два пъти нанася на '],
   [' to take 32 instances of damage. If all enemies have ', ' 32 отделни удара. Ако всички противници имат '],
-  [' adds 7 more, leaving the Core at 11 Detonation stacks.', ' добавя още 7, оставяйки Core с 11 Detonation stacks.'],
-  ['Save the ', 'Запази '],
-  [' for ', ' за '],
-  [' until AFTER ', ' докато '],
-  [" has used his second ", ' не е използвал втория си '],
-  [". Jar Jar's Special 2 applies ", '. Special 2 на Jar Jar налага '],
+  [' adds 7 more with his ', ' добавя още 7 с неговата '],
+  [', leaving the Core at 11 Detonation stacks.', ', което оставя Core с 11 Detonation stacks.'],
+  ['Save ', 'Запази '],
+  [' until AFTER ', ' до МОМЕНТА СЛЕД като '],
+  [' has used his ', ' е използвал '],
+  ['. This applies ', '. Това налага '],
+  [' to all enemies.', ' на всички противници.'],
   [' to all enemies until ', ' на всички противници, докато '],
   [' takes a turn.', ' не направи ход.'],
   [' until ', ' до момента, в който '],
@@ -1331,10 +1334,12 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   [', use ', ', използвай '],
   [' to grant him ', ' за да му дадеш '],
   ['; otherwise, use ', '; в противен случай използвай '],
-  [', provided that target still has ', ', ако тази цел все още има '],
+  [', or on ', ', или върху '],
+  [' if it still has ', ' ако все още има '],
   ['Use his ', 'Използвай неговия '],
   [' following the kill order.', ', следвайки реда за унищожаване.'],
   [' to apply ', ', за да наложиш '],
+  [' on all enemies; otherwise, use ', ' върху всички противници; в противен случай използвай '],
   [' to all enemies; otherwise, use ', ' върху всички противници; в противен случай използвай '],
   [' to cleanse the debuffs on your team. If your team has no debuffs AND ', ' за да премахнеш debuffs от отбора. Ако отборът ти няма debuffs И '],
   [' to hit everyone; otherwise, use ', ' за да удариш всички противници; в противен случай използвай '],
@@ -3189,7 +3194,7 @@ function strategyAbilityBadgeByType(assets, unitName, abilityType, ordinal, slot
   const typed = unitAbilities.filter(typeMatches);
   const idOrdinal = ability => {
     const id = strategyKey(ability.id);
-    const match = id.match(/(?:specialability|basicability)[a-z0-9]*?(\d+)$/);
+    const match = id.match(/(?:specialability|basicability)[a-z0-9_]*?(\d+)$/);
     return match ? Number(match[1]) : null;
   };
   const exact = typed.find(ability => {
@@ -3209,6 +3214,7 @@ function strategyAbilityBadgeByType(assets, unitName, abilityType, ordinal, slot
 }
 
 const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
+  manipulated: 'neutral', darkmasterstraining: 'debuff',
   ontherun: 'debuff', bleed: 'debuff', expose: 'debuff', undermine: 'debuff', vulnerable: 'debuff',
   daze: 'debuff', overheat: 'debuff', buffimmunity: 'debuff', marked: 'debuff',
   keenstratagem: 'buff', taunt: 'buff', retribution: 'buff', protectionup: 'buff',
@@ -3216,22 +3222,25 @@ const STRATEGY_EFFECT_TYPE_OVERRIDES = Object.freeze({
   deflectiveward: 'buff', defensepenetration: 'buff', criticalhitimmunity: 'buff'
 });
 function strategyEffectKind(effect, effectName, explicitKind) {
-  // The modifier source's explicit (buff)/(debuff) tag controls the overlay color.
+  // Guide-specific classifications override generic game metadata when explicitly requested.
+  if (explicitKind === 'neutral') return 'neutral';
   if (explicitKind === 'buff' || explicitKind === 'debuff') return explicitKind;
+  const override = STRATEGY_EFFECT_TYPE_OVERRIDES[strategyKey(effectName)];
+  if (override) return override;
   const raw = String((effect && (effect.statusType || effect.effectType || effect.type)) || '').toLowerCase();
   if (/debuff|negative|harmful/.test(raw)) return 'debuff';
   if (/buff|positive|beneficial/.test(raw)) return 'buff';
-  return STRATEGY_EFFECT_TYPE_OVERRIDES[strategyKey(effectName)] || 'neutral';
+  return 'neutral';
 }
 function strategyEffectBadge(assets, effectName, fallback, explicitKind) {
   const effect = strategyFindEffect(assets, effectName);
   const kind = strategyEffectKind(effect, effectName, explicitKind);
-  const kindClass = kind === 'buff' || kind === 'debuff' ? ` is-${kind}` : '';
+  const kindClass = kind === 'buff' || kind === 'debuff' || kind === 'neutral' ? ` is-${kind}` : '';
   return `<span class="sg-effect${kindClass}">${strategyIconFrame(effect, effectName, fallback)}<span data-i18n-ignore>${esc(effectName)}</span></span>`;
 }
 function strategyInlineIcon(item, label, fallback, kind, displayName = label) {
   const urls = item && Array.isArray(item.iconUrls) ? item.iconUrls.filter(Boolean) : [];
-  const kindClass = kind === 'buff' || kind === 'debuff' ? ` is-${kind}` : '';
+  const kindClass = kind === 'buff' || kind === 'debuff' || kind === 'neutral' ? ` is-${kind}` : '';
   const icon = urls.length
     ? `<span class="sg-inline-icon${kindClass}" title="${esc(label)}"><img data-game-icon data-icon-urls="${esc(JSON.stringify(urls))}" src="${esc(urls[0])}" alt=""><span class="sg-inline-fallback" aria-hidden="true">${esc(fallback)}</span></span>`
     : `<span class="sg-inline-icon is-missing${kindClass}" title="${esc(label)}"><span class="sg-inline-fallback">${esc(fallback)}</span></span>`;
@@ -3412,9 +3421,9 @@ function strategySithJarJarGuidePanelsHTML(assets, teamInfo, targetIconMap) {
   const r5Basic = strategyAbilityBadgeByType(assets, 'R5-D56', 'basic', 1, 'Basic', 'AB');
   const r5Special = strategyAbilityBadgeByType(assets, 'R5-D56', 'special', 1, 'Special', 'SP');
 
-  const manipulated = strategyEffectBadge(assets, 'Manipulated', 'DEB', 'debuff');
+  const manipulated = strategyEffectBadge(assets, 'Manipulated', 'NEU', 'neutral');
   const darkInfusion = strategyEffectBadge(assets, 'Dark Infusion', 'BUFF', 'buff');
-  const darkMastersTraining = strategyEffectBadge(assets, "Dark Master's Training", 'BUFF', 'buff');
+  const darkMastersTraining = strategyEffectBadge(assets, "Dark Master's Training", 'DEB', 'debuff');
   const speedDown = strategyEffectBadge(assets, 'Speed Down', 'DEB', 'debuff');
   const marked = strategyEffectBadge(assets, 'Marked', 'DEB', 'debuff');
   const taunt = strategyEffectBadge(assets, 'Taunt', 'BUFF', 'buff');
@@ -3428,8 +3437,8 @@ function strategySithJarJarGuidePanelsHTML(assets, teamInfo, targetIconMap) {
     <p class="sg-tier-warning">At the start of the encounter, a random Sith ally gains 100% Turn Meter. Carefully read the First Turn section; a misplay there can throw the run.</p>
     <div class="sg-copy">
       <p>Mod ${ronin} for as much damage as possible; he and ${r5} are the win conditions.</p>
-      <p>Using ${jarJarSpecial2} twice causes the ${core} to take 32 instances of damage. If all enemies have ${taunt}, ${r5} adds 7 more, leaving the Core at 11 Detonation stacks.</p>
-      <p>Save the ${r5Special} for ${r5} until AFTER ${jarJar} has used his second ${jarJarSpecial2}. That Special 2 applies ${taunt} to all enemies.</p>
+      <p>Using ${jarJarSpecial2} twice causes the ${core} to take 32 instances of damage. If all enemies have ${taunt}, ${r5} adds 7 more with his ${r5Special}, leaving the Core at 11 Detonation stacks.</p>
+      <p>Save ${r5Special} until AFTER ${jarJar} has used his ${jarJarSpecial2}. This applies ${taunt} to all enemies.</p>
       <p>${tauntDurationSentence}</p>
       ${lowerTierTiming}
       <p>Whenever possible, make sure ${r5} gets a turn before the ${taunt} expires; his ${r5Special} deals 7 instances of damage: 1 by default, plus 1 for each enemy with ${taunt}.</p>
@@ -3437,11 +3446,11 @@ function strategySithJarJarGuidePanelsHTML(assets, teamInfo, targetIconMap) {
 
   const firstTurnRows = [
     `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Jar Jar:</strong> Use ${jarJarSpecial1} on ${arm3}. This applies ${manipulated}, reducing Arm 3's Critical Chance by 80%, and grants your entire team a stack of ${darkInfusion}, which gives 35% Offense.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Yoda:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${yodaSpecial2} on ${ronin} to grant him ${darkMastersTraining}; otherwise, use ${yodaBasic} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Yoda:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${yodaSpecial2} on ${ronin} to grant him ${darkMastersTraining}; otherwise, use ${yodaBasic} on ${arm1}, or on ${arm2} if it still has ${marked}.</div></div>`,
     `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>The Ronin:</strong> Use his ${roninSpecial} following the kill order.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Vader:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${vaderSpecial2} to apply ${speedDown} to all enemies; otherwise, use ${vaderSpecial1} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Barriss:</strong> Use ${barrissSpecial2} to cleanse the debuffs on your team. If your team has no debuffs AND ${jarJar} has already used ${jarJarSpecial1}, use ${barrissSpecial1} to hit everyone; otherwise, use ${barrissBasic} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
-    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>R5-D56:</strong> Use ${r5Basic} on ${arm1} or ${arm2}, provided that target still has ${marked}, unless all enemies have ${taunt}; in that case, use his ${r5Special}.</div></div>`
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Vader:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${vaderSpecial2} to apply ${speedDown} on all enemies; otherwise, use ${vaderSpecial1} on ${arm1}, or on ${arm2} if it still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Barriss:</strong> Use ${barrissSpecial2} to cleanse the debuffs on your team. If your team has no debuffs AND ${jarJar} has already used ${jarJarSpecial1}, use ${barrissSpecial1} to hit everyone; otherwise, use ${barrissBasic} on ${arm1}, or on ${arm2} if it still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>R5-D56:</strong> Use ${r5Basic} on ${arm1}, or on ${arm2} if it still has ${marked}, unless all enemies have ${taunt}; in that case, use his ${r5Special}.</div></div>`
   ];
   const firstTurn = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">First Turn</h3><div class="sg-steps">${firstTurnRows.join('')}</div></section>`;
 
