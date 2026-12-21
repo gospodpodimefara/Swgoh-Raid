@@ -1292,6 +1292,68 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['This is a fallback team and it might underperform, causing early deaths or the kill order to not function due to insufficient damage.', 'Това е резервен отбор и може да се представи слабо, което да доведе до ранни загуби или редът за унищожаване да не работи поради недостатъчни щети.'],
   ['This team works only on Tier 0, due to it consisting of less than 5 characters!', 'Този отбор работи само на Tier 0, защото препоръчаният състав е под 5 героя!'],
   ['This is a solo. Preferably mod for as much damage and speed as possible, and follow the kill order. Killing Arm 3, Arm 4 and the Head is generally enough for a win; sometimes you have to do a few more hits.', 'Това е самостоятелен опит. За предпочитане е да сложиш модификации за възможно най-много щети и Speed и да следваш реда за унищожаване. Обикновено унищожаването на Arm 3, Arm 4 и Head е достатъчно за победа; понякога са нужни още няколко удара.'],
+  // Jar Jar Sith strategy. Badge labels (characters, abilities, effects and targets)
+  // stay in English; the prose surrounding each badge is translated independently.
+  ['At the start of the encounter, a random Sith ally gains 100% Turn Meter. Carefully read the First Turn section; a misplay there can throw the run.', 'В началото на битката случаен Sith получава 100% Turn Meter. Прочети внимателно раздела First Turn; грешка там може да провали опита.'],
+  ['Mod ', 'Модифицирай '],
+  [' for as much damage as possible; he and ', ' с възможно най-много щети; той и '],
+  [' are the win conditions.', ' са условията за победа.'],
+  ['Using ', 'Използването на '],
+  [' twice causes the ', ' два пъти нанася на '],
+  [' to take 32 instances of damage. If all enemies have ', ' 32 отделни удара. Ако всички противници имат '],
+  [' adds 7 more, leaving the Core at 11 Detonation stacks.', ' добавя още 7, оставяйки Core с 11 Detonation stacks.'],
+  ['Save the ', 'Запази '],
+  [' for ', ' за '],
+  [' until AFTER ', ' докато '],
+  [" has used his second ", ' не е използвал втория си '],
+  [". Jar Jar's Special 2 applies ", '. Special 2 на Jar Jar налага '],
+  [' to all enemies until ', ' на всички противници, докато '],
+  [' takes a turn.', ' не направи ход.'],
+  [' until ', ' до момента, в който '],
+  ['At Tier 5 and above, the battle becomes considerably easier: everyone stays under Taunt for 2 turns of The Ronin, allowing R5-D56 to reliably deal all 7 instances of damage.', 'На Tier 5 и нагоре битката става значително по-лесна: всички остават под Taunt за 2 хода на The Ronin, което позволява на R5-D56 надеждно да нанесе всичките 7 отделни удара.'],
+  ["At Tiers 0–4, everyone stays under Taunt until the end of The Ronin's next turn.", 'На Tier 0–4 всички остават под Taunt до края на следващия ход на The Ronin.'],
+  ['At these lower tiers, the 1-turn Taunt window can expire when The Ronin takes his turn, before ', 'На тези по-ниски Tier нива прозорецът от 1 ход с Taunt може да изтече, когато The Ronin направи своя ход, преди '],
+  [" gets to act. If that happens, use his ", ' да успее да действа. Ако това се случи, използвай неговия '],
+  [' when his second turn comes around.', ' при втория му ход.'],
+  ['Whenever possible, make sure ', 'Когато е възможно, увери се, че '],
+  [' gets a turn before the ', ' има ход, преди '],
+  [' expires; his ', ' да изтече; неговата '],
+  [' deals 7 instances of damage: 1 by default, plus 1 for each enemy with ', ' нанася 7 отделни удара: 1 по подразбиране плюс 1 за всеки противник с '],
+  ['At Tier 5 and above, it lasts through 2 of The Ronin\'s turns.', 'На Tier 5 и нагоре продължава през 2 хода на The Ronin.'],
+  ["At Tiers 0–4, it lasts through 1 of The Ronin's turns.", 'На Tier 0–4 продължава през 1 ход на The Ronin.'],
+  ['Use ', 'Използвай '],
+  [' on ', ' върху '],
+  ['. This applies ', '. Това прилага '],
+  [", reducing Arm 3's Critical Chance by 80%, and grants your entire team a stack of ", ', намалявайки Critical Chance на Arm 3 с 80% и давайки на целия ти отбор един stack от '],
+  [', which gives 35% Offense.', ', който дава 35% Offense.'],
+  ['If ', 'Ако '],
+  [' has already used ', ' вече е използвал '],
+  [', use ', ', използвай '],
+  [' to grant him ', ' за да му дадеш '],
+  ['; otherwise, use ', '; в противен случай използвай '],
+  [', provided that target still has ', ', ако тази цел все още има '],
+  ['Use his ', 'Използвай неговия '],
+  [' following the kill order.', ', следвайки реда за унищожаване.'],
+  [' to apply ', ', за да наложиш '],
+  [' to all enemies; otherwise, use ', ' върху всички противници; в противен случай използвай '],
+  [' to cleanse the debuffs on your team. If your team has no debuffs AND ', ' за да премахнеш debuffs от отбора. Ако отборът ти няма debuffs И '],
+  [' to hit everyone; otherwise, use ', ' за да удариш всички противници; в противен случай използвай '],
+  [', unless all enemies have ', ', освен ако всички противници нямат '],
+  ['; in that case, use his ', '; в такъв случай използвай неговия '],
+  [' whenever available after the first turn. The Core is considered a Shield Generator in this battle, so it takes 16 instances of damage, rapidly draining its Detonation stacks. All enemies gain ', ' винаги когато е налична след първия ход. В тази битка Core се счита за Shield Generator и понася 16 отделни удара, което бързо изчерпва Detonation stacks. Всички противници получават '],
+  ['At Tier 5 and above, it lasts through 2 of The Ronin\'s turns.', 'На Tier 5 и нагоре продължава през 2 хода на The Ronin.'],
+  [" whenever available on ", ' винаги когато е налична върху '],
+  [', in that order. Otherwise, use any ability while following the kill order.', ', в този ред. В противен случай използвай произволна способност, следвайки реда за унищожаване.'],
+  ['Use his ', 'Използвай неговия '],
+  [' whenever available, exactly 3 times in total. After the third use, use only ', ' винаги когато е налична, общо ТОЧНО 3 пъти. След третото използване използвай само '],
+  ['. Each Special increases the damage of his Basic by 100%, up to a maximum of 300%.', '. Всяка Special увеличава щетите на Basic с 100%, до максимум 300%.'],
+  ['Follow the kill order.', 'Следвай реда за унищожаване.'],
+  ['Save his ', 'Запази неговата '],
+  [' until the FIRST time all enemies have ', ' до ПЪРВИЯ момент, в който всички противници имат '],
+  ['If he takes a turn before the ', 'Ако той направи ход, преди '],
+  [' expires, the Special deals 7 instances of damage: 1 normally, plus 1 for each enemy with ', ' да изтече, Special нанася 7 отделни удара: 1 по принцип плюс 1 за всеки противник с '],
+  ['If you miss the window, use the Special afterwards, but the run may become slightly harder.', 'Ако изпуснеш прозореца, използвай Special след това, но опитът може да стане малко по-труден.'],
+
   // These fragments are translated separately because target and ability badges split the text nodes.
   ['This is a solo. Preferably mod for as much damage and speed as possible, and follow the kill order. Killing ', 'Това е самостоятелен опит. За предпочитане е да сложиш модификации за възможно най-много щети и Speed и да следваш реда за унищожаване. Обикновено унищожаването на '],
   [' and the ', ' и '],
@@ -2833,6 +2895,7 @@ const ISB_NO_MAUL_KILL_ORDER = ['arm3', 'arm4', 'head', 'arm1', 'arm2', 'core'];
 const TIER0_SPECIALIST_KILL_ORDER = Object.freeze(['arm3', 'arm4', 'head', 'arm1', 'arm2', 'core']);
 const TIER1_SPECIALIST_KILL_ORDER = Object.freeze(['arm1', 'arm3', 'arm4', 'head', 'arm2', 'core']);
 const SITH_FALLBACK_KILL_ORDER = Object.freeze(['arm1', 'arm3', 'arm4', 'head', 'arm2', 'core']);
+const SITH_JARJAR_KILL_ORDER = Object.freeze(['arm1', 'core', 'arm3', 'arm4', 'head', 'arm2']);
 const strategyKey = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function strategySelectedTeamInfo(units, eff, plan) {
@@ -3320,7 +3383,85 @@ function strategyBountyHunterGuidePanelsHTML(assets, variant, teamTier, targetIc
 }
 
 
-function strategySithGuidePanelsHTML(teamInfo, targetIconMap = strategyTargetIconsForOrder(TIER0_SPECIALIST_KILL_ORDER)) {
+function strategySithJarJarGuidePanelsHTML(assets, teamInfo, targetIconMap) {
+  const tier = Number(teamInfo && teamInfo.actualTier);
+  const tierFivePlus = Number.isFinite(tier) && tier >= 5;
+
+  const jarJar = '<strong data-i18n-ignore>Darth Jar Jar</strong>';
+  const ronin = '<strong data-i18n-ignore>The Ronin</strong>';
+  const vader = '<strong data-i18n-ignore>Darth Vader</strong>';
+  const barriss = '<strong data-i18n-ignore>Barriss</strong>';
+  const r5 = '<strong data-i18n-ignore>R5-D56</strong>';
+
+  const arm1 = strategyTargetBadge('Arm 1', 'arm1', targetIconMap);
+  const arm2 = strategyTargetBadge('Arm 2', 'arm2', targetIconMap);
+  const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
+  const core = strategyTargetBadge('Core', 'core', targetIconMap);
+
+  const jarJarSpecial1 = strategyAbilityBadgeByType(assets, 'Darth Jar Jar', 'special', 1, 'Special 1', 'SP1');
+  const jarJarSpecial2 = strategyAbilityBadgeByType(assets, 'Darth Jar Jar', 'special', 2, 'Special 2', 'SP2');
+  const yodaBasic = strategyAbilityBadgeByType(assets, 'Yoda (Dark Side Vision)', 'basic', 1, 'Basic', 'AB');
+  const yodaSpecial2 = strategyAbilityBadgeByType(assets, 'Yoda (Dark Side Vision)', 'special', 2, 'Special 2', 'SP2');
+  const roninBasic = strategyAbilityBadgeByType(assets, 'The Ronin', 'basic', 1, 'Basic', 'AB');
+  const roninSpecial = strategyAbilityBadgeByType(assets, 'The Ronin', 'special', 1, 'Special', 'SP');
+  const vaderSpecial1 = strategyAbilityBadgeByType(assets, "Darth Vader (Duel's End)", 'special', 1, 'Special 1', 'SP1');
+  const vaderSpecial2 = strategyAbilityBadgeByType(assets, "Darth Vader (Duel's End)", 'special', 2, 'Special 2', 'SP2');
+  const barrissBasic = strategyAbilityBadgeByType(assets, 'Inquisitor Barriss', 'basic', 1, 'Basic', 'AB');
+  const barrissSpecial1 = strategyAbilityBadgeByType(assets, 'Inquisitor Barriss', 'special', 1, 'Special 1', 'SP1');
+  const barrissSpecial2 = strategyAbilityBadgeByType(assets, 'Inquisitor Barriss', 'special', 2, 'Special 2', 'SP2');
+  const r5Basic = strategyAbilityBadgeByType(assets, 'R5-D56', 'basic', 1, 'Basic', 'AB');
+  const r5Special = strategyAbilityBadgeByType(assets, 'R5-D56', 'special', 1, 'Special', 'SP');
+
+  const manipulated = strategyEffectBadge(assets, 'Manipulated', 'DEB', 'debuff');
+  const darkInfusion = strategyEffectBadge(assets, 'Dark Infusion', 'BUFF', 'buff');
+  const darkMastersTraining = strategyEffectBadge(assets, "Dark Master's Training", 'BUFF', 'buff');
+  const speedDown = strategyEffectBadge(assets, 'Speed Down', 'DEB', 'debuff');
+  const marked = strategyEffectBadge(assets, 'Marked', 'DEB', 'debuff');
+  const taunt = strategyEffectBadge(assets, 'Taunt', 'BUFF', 'buff');
+
+  const tauntDurationSentence = tierFivePlus
+    ? "At Tier 5 and above, the battle becomes considerably easier: everyone stays under Taunt for 2 turns of The Ronin, allowing R5-D56 to reliably deal all 7 instances of damage."
+    : "At Tiers 0–4, everyone stays under Taunt until the end of The Ronin's next turn.";
+  const lowerTierTiming = tierFivePlus ? '' : `<p>At these lower tiers, the 1-turn Taunt window can expire when The Ronin takes his turn, before ${r5} gets to act. If that happens, use his ${r5Special} when his second turn comes around.</p>`;
+
+  const setup = `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3>
+    <p class="sg-tier-warning">At the start of the encounter, a random Sith ally gains 100% Turn Meter. Carefully read the First Turn section; a misplay there can throw the run.</p>
+    <div class="sg-copy">
+      <p>Mod ${ronin} for as much damage as possible; he and ${r5} are the win conditions.</p>
+      <p>Using ${jarJarSpecial2} twice causes the ${core} to take 32 instances of damage. If all enemies have ${taunt}, ${r5} adds 7 more, leaving the Core at 11 Detonation stacks.</p>
+      <p>Save the ${r5Special} for ${r5} until AFTER ${jarJar} has used his second ${jarJarSpecial2}. That Special 2 applies ${taunt} to all enemies.</p>
+      <p>${tauntDurationSentence}</p>
+      ${lowerTierTiming}
+      <p>Whenever possible, make sure ${r5} gets a turn before the ${taunt} expires; his ${r5Special} deals 7 instances of damage: 1 by default, plus 1 for each enemy with ${taunt}.</p>
+    </div></section>`;
+
+  const firstTurnRows = [
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Jar Jar:</strong> Use ${jarJarSpecial1} on ${arm3}. This applies ${manipulated}, reducing Arm 3's Critical Chance by 80%, and grants your entire team a stack of ${darkInfusion}, which gives 35% Offense.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Yoda:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${yodaSpecial2} on ${ronin} to grant him ${darkMastersTraining}; otherwise, use ${yodaBasic} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>The Ronin:</strong> Use his ${roninSpecial} following the kill order.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Vader:</strong> If ${jarJar} has already used ${jarJarSpecial1}, use ${vaderSpecial2} to apply ${speedDown} to all enemies; otherwise, use ${vaderSpecial1} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Barriss:</strong> Use ${barrissSpecial2} to cleanse the debuffs on your team. If your team has no debuffs AND ${jarJar} has already used ${jarJarSpecial1}, use ${barrissSpecial1} to hit everyone; otherwise, use ${barrissBasic} on ${arm1} or ${arm2}, provided that target still has ${marked}.</div></div>`,
+    `<div class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>R5-D56:</strong> Use ${r5Basic} on ${arm1} or ${arm2}, provided that target still has ${marked}, unless all enemies have ${taunt}; in that case, use his ${r5Special}.</div></div>`
+  ];
+  const firstTurn = `<section class="sg-panel sg-wide sg-opening-panel"><h3 class="sg-heading">First Turn</h3><div class="sg-steps">${firstTurnRows.join('')}</div></section>`;
+
+  const jarJarTierTaunt = tierFivePlus
+    ? "At Tier 5 and above, it lasts through 2 of The Ronin's turns."
+    : "At Tiers 0–4, it lasts through 1 of The Ronin's turns.";
+  const everyTurnRows = [
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Jar Jar:</strong> Use ${jarJarSpecial2} whenever available after the first turn. The Core is considered a Shield Generator in this battle, so it takes 16 instances of damage, rapidly draining its Detonation stacks. All enemies gain ${taunt}. ${jarJarTierTaunt}</div></li>`,
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Yoda:</strong> Use ${yodaSpecial2} whenever available on ${ronin} → ${vader} → ${jarJar}, in that order. Otherwise, use any ability while following the kill order.</div></li>`,
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>The Ronin:</strong> Use his ${roninSpecial} whenever available, exactly 3 times in total. After the third use, use only ${roninBasic}. Each Special increases the damage of his Basic by 100%, up to a maximum of 300%.</div></li>`,
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Darth Vader:</strong> Follow the kill order.</div></li>`,
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>Barriss:</strong> Follow the kill order.</div></li>`,
+    `<li class="sg-step"><div class="sg-step-copy"><strong data-i18n-ignore>R5-D56:</strong> Save his ${r5Special} until the FIRST time all enemies have ${taunt}. If he takes a turn before the ${taunt} expires, the Special deals 7 instances of damage: 1 normally, plus 1 for each enemy with ${taunt}. If you miss the window, use the Special afterwards, but the run may become slightly harder.</div></li>`
+  ];
+  const everyTurn = `<section class="sg-panel sg-wide sg-every-turn-panel"><h3 class="sg-heading">Every Turn</h3><ul class="sg-rules">${everyTurnRows.join('')}</ul></section>`;
+
+  return setup + firstTurn + everyTurn;
+}
+
+function strategySithGuidePanelsHTML(assets, teamInfo, targetIconMap = strategyTargetIconsForOrder(TIER0_SPECIALIST_KILL_ORDER)) {
   const variant = String((teamInfo && teamInfo.compName) || '');
   const arm3 = strategyTargetBadge('Arm 3', 'arm3', targetIconMap);
   const arm4 = strategyTargetBadge('Arm 4', 'arm4', targetIconMap);
@@ -3334,8 +3475,15 @@ function strategySithGuidePanelsHTML(teamInfo, targetIconMap = strategyTargetIco
   } else if (variant === '3-man') {
     setupCopy = tier0Copy;
   }
-  if (!setupCopy) return '';
-  return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>${setupCopy}</p></div></section>`;
+  if (setupCopy) {
+    return `<section class="sg-panel sg-wide sg-setup-panel"><h3 class="sg-heading">Setup</h3><div class="sg-copy"><p>${setupCopy}</p></div></section>`;
+  }
+  if (!teamInfo || !Array.isArray(teamInfo.members) || !teamInfo.members.includes('Darth Jar Jar')) return '';
+
+  // The full Jar Jar guide is also used for Sith temporary fallbacks. The fallback
+  // warning is injected by strategyInjectSetupNotices, and their requested fallback
+  // kill order remains selected independently by strategyKillOrderForSelection.
+  return strategySithJarJarGuidePanelsHTML(assets, teamInfo, targetIconMap);
 }
 
 function strategyMandoGuidePanelsHTML(assets, teamInfo, targetIconMap = strategyTargetIconsForOrder(MANDO_KILL_ORDER)) {
@@ -3654,6 +3802,7 @@ function strategyKillOrderForSelection(teamInfo, carsonSelected, rebelVariant, m
     return teamInfo.compName === '3-man + any 2' && Number(teamInfo.actualTier) >= 1
       ? TIER1_SPECIALIST_KILL_ORDER : TIER0_SPECIALIST_KILL_ORDER;
   }
+  if (id === 'sith' && teamInfo && (teamInfo.members || []).includes('Darth Jar Jar')) return SITH_JARJAR_KILL_ORDER;
   if (id === 'bh' && teamInfo && teamInfo.compName === 'IG lead · 4-LOM + Zuckuss') {
     return Number(teamInfo.actualTier) >= 1 ? TIER1_SPECIALIST_KILL_ORDER : TIER0_SPECIALIST_KILL_ORDER;
   }
@@ -3682,14 +3831,7 @@ function strategyContentHTML(assets, modifierData, teamInfo, carsonVariant, rebe
     guide = strategySoloGuidePanelsHTML(strategyTargetIconMap);
   } else switch (strategy.teamId) {
     case 'sith':
-      if (teamInfo && teamInfo.isTemporaryFallback) {
-        // TODO for the next AI pass: once the full Sith strategy is written, render
-        // that guide here for Sith temporary fallbacks, keeping the fallback Setup
-        // warning injected below. Sith currently has no normal five-unit guide.
-        guide = '';
-      } else {
-        guide = strategySithGuidePanelsHTML(teamInfo, strategyTargetIconMap);
-      }
+      guide = strategySithGuidePanelsHTML(assets, teamInfo, strategyTargetIconMap);
       break;
     case 'bh':
       if (bountyHunterVariant) {
