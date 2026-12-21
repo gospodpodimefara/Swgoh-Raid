@@ -845,7 +845,13 @@ def get_unit_table():
 
 
 def get_pve_unit_table():
-    """Return PVE/summoned unit definitions, including The Ronin's R5-D56 companion."""
+    """Return PVE/summoned unit definitions indexed by baseId and summon definition ID.
+
+    SWGOH.GG identifies R5-D56's summon as
+    PVE_R5D56:R5D56_SUMMON_SCALAR_1. PVE rows can expose that identifier in
+    `id` while `baseId` identifies the inherited/parent unit, so indexing only
+    by baseId silently loses the summon-specific ability list.
+    """
     if _pve_units["t"] is not None:
         return _pve_units["t"]
     if time.time() - _pve_units["failed_at"] < 600:
@@ -856,27 +862,56 @@ def get_pve_unit_table():
             "units_pve", compressed=True,
         )
         table = {}
-        for entry in rows or []:
-            base = entry.get("baseId") if isinstance(entry, dict) else None
-            if not base:
-                continue
-            item = table.setdefault(str(base), {
+
+        def add_row(key, entry):
+            if not key:
+                return
+            item = table.setdefault(str(key), {
                 "side": None, "thumb": None, "char": entry.get("combatType") == 1,
-                "skillRefs": [], "directAbilityRefs": {},
+                "skillRefs": [], "directAbilityRefs": {}, "definitionIds": [],
             })
             if entry.get("thumbnailName") and not item["thumb"]:
                 item["thumb"] = entry["thumbnailName"]
-            if not item["skillRefs"]:
-                refs = entry.get("skillReferenceList") or entry.get("skillReference") or entry.get("skillList") or []
-                if isinstance(refs, list):
-                    item["skillRefs"] = refs
-            for key in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef"):
-                reference_id = _ref_id(entry.get(key))
+            refs = entry.get("skillReferenceList") or entry.get("skillReference") or entry.get("skillList") or []
+            if isinstance(refs, list):
+                known = {_ref_id(ref) for ref in item["skillRefs"]}
+                for ref in refs:
+                    ref_id = _ref_id(ref)
+                    if ref_id and ref_id not in known:
+                        item["skillRefs"].append(ref)
+                        known.add(ref_id)
+            for ref_name in ("basicAttackRef", "limitBreakRef", "leaderAbilityRef", "uniqueAbilityRef"):
+                reference_id = _ref_id(entry.get(ref_name))
                 if reference_id:
-                    item["directAbilityRefs"].setdefault(key, reference_id)
+                    item["directAbilityRefs"].setdefault(ref_name, reference_id)
+            definition_id = entry.get("id") or entry.get("definitionId")
+            if definition_id and str(definition_id) not in item["definitionIds"]:
+                item["definitionIds"].append(str(definition_id))
+
+        for entry in rows or []:
+            if not isinstance(entry, dict):
+                continue
+            # Index by every stable identifier. In particular, keep the prefix
+            # before ':' so PVE_R5D56 resolves independently of its scalar variant.
+            add_row(entry.get("baseId"), entry)
+            definition_id = entry.get("id") or entry.get("definitionId")
+            if definition_id:
+                definition_id = str(definition_id)
+                add_row(definition_id, entry)
+                add_row(definition_id.split(":", 1)[0], entry)
         if not table:
             raise ValueError("no PVE unit definitions found")
         _pve_units["t"] = table
+        r5 = table.get("PVE_R5D56")
+        if r5:
+            print(
+                f"[raid hub] R5-D56 PVE definition found: "
+                f"{len(r5.get('skillRefs') or [])} skill refs, "
+                f"{len(r5.get('directAbilityRefs') or {})} direct ability refs.",
+                flush=True,
+            )
+        else:
+            print("[raid hub] R5-D56 definition PVE_R5D56 was not found in units_pve data.", flush=True)
         return table
     except Exception as exc:
         print(f"[raid hub] PVE unit data unavailable (summoned-unit ability icons may be missing): {exc}", flush=True)
@@ -1985,8 +2020,10 @@ def build_strategy_assets():
 
     # Summoned units are deliberately loaded from units_pve.json, not units.json.
     # R5-D56 has no roster-owned unit entry and must never be resolved as R5-D4.
-    for display_name, summon_base_id in STRATEGY_SUMMON_UNITS:
-        unit_def = pve_unit_table.get(summon_base_id) or {}
+    for display_name, summon_definition_id in STRATEGY_SUMMON_UNITS:
+        unit_def = pve_unit_table.get(summon_definition_id) or {}
+        if not unit_def:
+            warnings.append(f"{display_name} summon definition {summon_definition_id} was not found in units_pve.")
         refs = list(unit_def.get("skillRefs") or [])
         direct_refs = unit_def.get("directAbilityRefs") or {}
         abilities = []
@@ -2039,7 +2076,13 @@ def build_strategy_assets():
                 "icon": icon_key,
                 "iconUrls": _game_asset_urls(icon_key),
             })
-        units[display_name] = {"baseId": summon_base_id, "abilities": abilities}
+        units[display_name] = {"baseId": summon_definition_id, "abilities": abilities}
+        if not abilities:
+            warnings.append(f"{display_name} was found but no ability references could be resolved.")
+        elif not any(str(item.get("name", "")).casefold() == "arc jab" for item in abilities):
+            warnings.append(f"{display_name} ability catalogue is missing Arc Jab (Basic).")
+        elif not any(str(item.get("name", "")).casefold() == "guided payload" for item in abilities):
+            warnings.append(f"{display_name} ability catalogue is missing Guided Payload (Special).")
 
     ability_skill_types = {}
     for skill in skills.values():
