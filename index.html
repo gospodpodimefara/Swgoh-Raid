@@ -1159,15 +1159,18 @@ button { font-family: inherit; }
 .fleet-tier-ship img.show { opacity:1; }
 .fleet-tier-ship span { max-width:100%; color:var(--text); text-align:center; font:600 12px/1.12 var(--font-body); overflow-wrap:anywhere; }
 
-/* Conditional check badges mirror the regular 1–6 tier header badges. */
-.fleet-conditional-block { display:grid; gap:9px; }
-.fleet-conditional-title { margin:1px 0 1px; color:var(--accent2); font:800 11px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
-.fleet-conditional-line { position:relative; display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(143,180,255,.18); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
-.fleet-conditional-head { display:grid; align-items:start; justify-items:start; gap:4px; min-width:0; }
-/* Conditional rows use a clear label followed by the estimated tier range. */
-.fleet-conditional-label { display:block; color:var(--text); font:800 11px var(--font-display); letter-spacing:.04em; }
-.fleet-conditional-description { display:block; min-width:0; color:var(--muted); font:600 12px/1.35 var(--font-body); }
-.fleet-conditional-line .fleet-info-btn { position:absolute; right:10px; bottom:10px; color:var(--accent2); }
+/* One shared reference panel contains straight checks and conditional Hardware checks. */
+.fleet-checks-panel { display:grid; gap:9px; min-width:0; padding:9px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.2); box-shadow:inset 0 1px rgba(255,255,255,.025); }
+.fleet-tier-list { display:grid; gap:8px; min-width:0; }
+.fleet-conditional-block { display:grid; gap:8px; min-width:0; padding-top:9px; border-top:1px solid rgba(255,255,255,.1); }
+.fleet-conditional-line { position:relative; display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(255,255,255,.11); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
+.fleet-conditional-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; min-width:0; padding-right:32px; }
+/* The conditional label mirrors the weight and hierarchy of the numbered tier labels. */
+.fleet-conditional-label { display:inline; color:var(--text); font:800 13px/1.25 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
+.fleet-conditional-separator { color:var(--text); font:800 12px/1.35 var(--font-body); }
+.fleet-conditional-description { display:inline; min-width:0; color:var(--text); font:800 12px/1.35 var(--font-body); }
+.fleet-conditional-line .fleet-info-btn { position:absolute; top:9px; right:9px; color:var(--accent2); }
+.fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:flex-start; gap:9px; min-width:0; }
 
 /* Conditional-order notes are informational, not an error state. */
 .fleet-conditional-warning { display:grid; gap:8px; padding:11px 12px; border:1px solid rgba(143,180,255,.22); border-left:3px solid var(--accent2); border-radius:11px; background:linear-gradient(110deg,rgba(143,180,255,.055),rgba(0,0,0,.12)); color:var(--text); }
@@ -1374,12 +1377,20 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['AI priority checks', 'Проверки за приоритет на AI'],
   ['AI PRIORITY CHECKS', 'ПРОВЕРКИ ЗА ПРИОРИТЕТ НА AI'],
   ['- Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.', '- Корабите от по-нисък ранг няма да бъдат извикани преди тези от по-висок ранг. Корабите от един и същи ранг се извикват според подредбата им в слотовете.'],
-  ['Conditional checks', 'Условни проверки'],
   ['Team Heal', 'Отборно лечение'],
+  ['Kill', 'Унищожаване'],
   ['Enemy Dispel', 'Премахване на вражески ефекти'],
-  ['Priority changes based on team health, usually between 2 (Reinforce) and 3 (AOE)', 'Приоритетът се променя според здравето на отбора, обикновено между 2 (Подкрепление) и 3 (AOE)'],
-  ['Priority changes based on enemy ship health, usually between 2 (Reinforce) and 4 (Damage)', 'Приоритетът се променя според здравето на вражеските кораби, обикновено между 2 (Подкрепление) и 4 (Щета)'],
-  ['Priority changes based on the buffs the enemy has, usually between 3 (AOE) and 4 (Damage)', 'Приоритетът се променя според ефектите върху врага, обикновено между 3 (AOE) и 4 (Щета)'],
+  ['Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.', 'Приоритетът се променя според здравето на отбора. Ако проверката е успешна, корабът се премества между Reinforce и AOE. В противен случай попада в None.'],
+  ['Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.', 'Приоритетът се променя според здравето на вражеските кораби. Ако проверката е успешна, корабът се премества между Reinforce и Damage. В противен случай попада в None.'],
+  ['Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.', 'Приоритетът се променя според ефектите върху врага. Ако проверката е успешна, корабът се премества между AOE и Damage. В противен случай попада в None.'],
+  ['HOW CONDITIONAL CHECKS WORK', 'КАК РАБОТЯТ УСЛОВНИТЕ ПРОВЕРКИ'],
+  ['TEAM HEAL', 'ОТБОРНО ЛЕЧЕНИЕ'],
+  ['KILL', 'УНИЩОЖАВАНЕ'],
+  ['ENEMY DISPEL', 'ПРЕМАХВАНЕ НА ВРАЖЕСКИ ЕФЕКТИ'],
+  ["The Team Heal Hardware tag is checked at two points in the reinforcement tree. The AI looks for a living, deployed ally carrying the need-protection marker and evaluates the team's health using its team-healing thresholds. The target must also pass the ally-target filters, including the ignore_me exclusion. If the required ally and health conditions are not met, Team Heal does not promote the ship and the AI continues to the next check.", 'Хардуерният маркер Team Heal се проверява на две места в дървото за подкрепления. AI търси жив и разположен съюзнически кораб с маркера need-protection и оценява здравето на отбора чрез праговете за отборно лечение. Целта трябва да премине и филтрите за съюзнически цели, включително изключването ignore_me. Ако необходимите условия за съюзник и здраве не са изпълнени, Team Heal не повишава приоритета на кораба и AI продължава към следващата проверка.'],
+  ['The AI can evaluate Kill twice using the same Hardware tag. The earlier check looks for low-health enemy targets. If that check does not qualify, the decision tree continues and a later check looks for high-health enemy targets. These are separate opportunities with different health conditions, not one continuous check. If neither check finds a qualifying target, Kill does not promote the ship.', 'AI може да провери Kill два пъти чрез един и същ хардуерен маркер. По-ранната проверка търси вражески цели с ниско здраве. Ако тя не е успешна, дървото продължава и по-късна проверка търси вражески цели с високо здраве. Това са отделни възможности с различни условия за здравето, а не една обща проверка. Ако нито една проверка не открие подходяща цел, Kill не повишава приоритета на кораба.'],
+  ['The Enemy Dispel Hardware tag is checked against the enemy fleet. The AI looks for an eligible enemy carrying an effect that matches its configured Enemy Dispel effect tag. The presence of any buff does not automatically guarantee that the check passes. If no valid enemy and matching effect are found, the check fails and the AI continues to the next point in the decision tree.', 'Хардуерният маркер Enemy Dispel се проверява спрямо вражеския флот. AI търси подходящ вражески кораб с ефект, който съвпада с конфигурирания маркер за Enemy Dispel. Наличието на произволен положителен ефект не гарантира успешна проверка. Ако не бъде намерен валиден враг с подходящ ефект, проверката е неуспешна и AI продължава към следващата стъпка в дървото.'],
+  ['A failed conditional check does not automatically assign the ship to the next category. The AI moves on to the next check, and that ship can only qualify there if its own Hardware data matches that check. None is this planner’s final fallback when no applicable Hardware priority check qualifies.', 'Неуспешната условна проверка не присвоява автоматично следващата категория на кораба. AI преминава към следващата проверка, а корабът може да се класира там само ако собствените му хардуерни данни съвпадат с тази проверка. None е последният резервен ранг в този планировчик, когато нито една приложима хардуерна проверка за приоритет не е успешна.'],
   ['CONDITIONAL ORDER NOTE', 'БЕЛЕЖКА ЗА УСЛОВНИЯ РЕД'],
   ['A listed ship may be called before another when its battlefield requirement is met. This is a possible order change, not a prediction that it will be called first.', 'Посочен кораб може да бъде извикан преди друг, когато условието на бойното поле е изпълнено. Това е възможна промяна в реда, а не прогноза, че той непременно ще бъде извикан първи.'],
   ['The following ship', 'Следният кораб'],
@@ -4580,10 +4591,11 @@ function fleetConditionalLine(label, description, ships, infoKey) {
   return `<div class="fleet-conditional-line">
     <div class="fleet-conditional-head">
       <strong class="fleet-conditional-label">${label}</strong>
-      <span class="fleet-conditional-description">${description}</span>
+      <span class="fleet-conditional-separator">|</span>
+      <strong class="fleet-conditional-description">${description}</strong>
+      <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
     </div>
     <div class="fleet-conditional-ships">${ships.map(fleetTierShipTile).join('')}</div>
-    <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
   </div>`;
 }
 function fleetConditionalWarnings(selected) {
@@ -4617,6 +4629,14 @@ function fleetWarningHTML(selected) {
     <div class="fleet-warning-footer">How these checks work <button type="button" class="fleet-info-btn" data-fleet-info="all" aria-label="Explain conditional checks" title="Explain conditional checks">i</button></div>
   </section>`;
 }
+function fleetConditionalReferenceHTML(ships) {
+  const lines = [
+    fleetConditionalLine('Team Heal', 'Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.', fleetShipsForTags(ships, ['team_heal_excluding_self']), 'team_heal'),
+    fleetConditionalLine('Kill', 'Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.', fleetShipsForTags(ships, ['kill']), 'kill'),
+    fleetConditionalLine('Enemy Dispel', 'Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.', fleetShipsForTags(ships, ['enemy_dispel']), 'enemy_dispel')
+  ].join('');
+  return lines ? `<div class="fleet-conditional-block" aria-label="Conditional checks">${lines}</div>` : '';
+}
 function fleetTagReferenceHTML(ships) {
   let visibleTier = 0;
   const straight = FLEET_STRAIGHT_CHECKS.map(check => {
@@ -4625,31 +4645,29 @@ function fleetTagReferenceHTML(ships) {
     visibleTier += 1;
     return fleetTierLine(visibleTier, check.label, matching);
   }).join('');
+  const conditional = fleetConditionalReferenceHTML(ships);
   return `<section class="fleet-priority-checks">
     <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><span class="fleet-priority-checks-inline"> - Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
-    <div class="fleet-tier-list">${straight}</div>
-  </section>`;
-}
-function fleetConditionalReferenceHTML(ships) {
-  return `<section class="fleet-conditional-block">
-    <h3 class="fleet-conditional-title">Conditional checks</h3>
-    ${fleetConditionalLine('Team Heal', 'Priority changes based on team health, usually between 2 (Reinforce) and 3 (AOE)', fleetShipsForTags(ships, ['team_heal_excluding_self']), 'team_heal')}
-    ${fleetConditionalLine('Kill', 'Priority changes based on enemy ship health, usually between 2 (Reinforce) and 4 (Damage)', fleetShipsForTags(ships, ['kill']), 'kill')}
-    ${fleetConditionalLine('Enemy Dispel', 'Priority changes based on the buffs the enemy has, usually between 3 (AOE) and 4 (Damage)', fleetShipsForTags(ships, ['enemy_dispel']), 'enemy_dispel')}
+    <div class="fleet-checks-panel">
+      <div class="fleet-tier-list">${straight}</div>
+      ${conditional}
+    </div>
   </section>`;
 }
 function fleetInfoHTML() {
   return `<div class="fleet-info-dialog" role="dialog" aria-modal="true" aria-label="Conditional reinforcement checks">
     <button type="button" class="fleet-info-close" data-fleet-info-close aria-label="Close">×</button>
     <h3>HOW CONDITIONAL CHECKS WORK</h3>
-    <div class="fleet-info-section"><h4>TEAM HEAL</h4><p>These ships look for an ally carrying the AI's need-protection marker. When an eligible ally exists, the Team Heal check can move ahead of AOE, Enemy Dispel and Damage, but it cannot move ahead of Priority or Reinforce.</p></div>
-    <div class="fleet-info-section"><h4>KILL</h4><p>Kill is evaluated in two separate situations: an earlier check against low-health enemies and a later check against high-health enemies. The earlier opportunity can move Kill ahead of AOE and Enemy Dispel. The later opportunity can move it ahead of Damage.</p></div>
-    <div class="fleet-info-section"><h4>ENEMY DISPEL</h4><p>Enemy Dispel looks for useful enemy buffs. The U-wing Rogue One prefers buffed enemies, but its preferred-target setting is not a hard requirement. When this check succeeds, it can move ahead of the later Kill check and Damage.</p></div>
-    <p><strong>Important:</strong> The warning identifies ships that <em>could</em> pass another selected ship if their requirements are met. It does not predict that the required battlefield situation will occur.</p>
+    <p>These categories come from the ships' Hardware reinforcement tags. The capital ship AI evaluates the tag at specific points in its reinforcement decision tree. A successful condition can move a ship ahead of checks that would normally be evaluated earlier or later. A failed condition does not automatically give the ship the next category.</p>
+    <div class="fleet-info-section"><h4>TEAM HEAL</h4><p>The Team Heal Hardware tag is checked at two points in the reinforcement tree. The AI looks for a living, deployed ally carrying the need-protection marker and evaluates the team's health using its team-healing thresholds. The target must also pass the ally-target filters, including the ignore_me exclusion. If the required ally and health conditions are not met, Team Heal does not promote the ship and the AI continues to the next check.</p></div>
+    <div class="fleet-info-section"><h4>KILL</h4><p>The AI can evaluate Kill twice using the same Hardware tag. The earlier check looks for low-health enemy targets. If that check does not qualify, the decision tree continues and a later check looks for high-health enemy targets. These are separate opportunities with different health conditions, not one continuous check. If neither check finds a qualifying target, Kill does not promote the ship.</p></div>
+    <div class="fleet-info-section"><h4>ENEMY DISPEL</h4><p>The Enemy Dispel Hardware tag is checked against the enemy fleet. The AI looks for an eligible enemy carrying an effect that matches its configured Enemy Dispel effect tag. The presence of any buff does not automatically guarantee that the check passes. If no valid enemy and matching effect are found, the check fails and the AI continues to the next point in the decision tree.</p></div>
+    <p><strong>Important:</strong> A failed check only skips that particular check. The AI continues through the decision tree, and the ship can qualify at a later point only if its own Hardware data matches that later check. In this planner, None is the final fallback when no applicable Hardware priority check qualifies.</p>
   </div>`;
 }
 function openFleetInfo() {
   refs.fleetInfoLayer.innerHTML = fleetInfoHTML();
+  localizeSubtree(refs.fleetInfoLayer);
   refs.fleetInfoLayer.hidden = false;
   refs.fleetInfoLayer.setAttribute('aria-hidden', 'false');
   document.body.classList.add('fleet-info-active');
@@ -4686,8 +4704,7 @@ function renderFleetPriority() {
       ${fleetRankLegendHTML()}
       ${fleetWarningHTML(selected)}
     </div>
-    ${fleetTagReferenceHTML(ships)}
-    ${fleetConditionalReferenceHTML(ships)}`;
+    ${fleetTagReferenceHTML(ships)}`;
   localizeSubtree(refs.fleetPriorityBox);
 }
 function onFleetPriorityBoxClick(event) {
