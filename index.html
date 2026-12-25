@@ -1111,43 +1111,57 @@ button { font-family: inherit; }
 .fleet-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .fleet-heading h2 { margin:0; color:#b9dfff; font:800 14px var(--font-display); letter-spacing:.14em; }
 .fleet-heading p { margin:5px 0 0; color:var(--muted); font:600 13px/1.35 var(--font-body); }
-/* One shared tray contains all four assignment rectangles. */
-.fleet-slot-tray { min-width:0; padding:10px; border:1px solid rgba(143,180,255,.34); border-radius:16px; background:linear-gradient(145deg,rgba(18,34,58,.42),rgba(7,14,27,.28)); box-shadow:inset 0 1px rgba(255,255,255,.035),0 10px 24px -22px #83c8ff; }
+
+/* The four assignment cards always share one tray. Its warning lives inside this tray. */
+.fleet-slot-tray { min-width:0; display:grid; gap:11px; padding:10px; border:1px solid rgba(143,180,255,.34); border-radius:14px; background:linear-gradient(145deg,rgba(18,34,58,.42),rgba(7,14,27,.28)); box-shadow:inset 0 1px rgba(255,255,255,.035),0 10px 24px -22px #83c8ff; }
 .fleet-slot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
 .fleet-slot-wrap { position:relative; min-width:0; }
-.fleet-slot-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:100%; height:166px; min-width:0; min-height:166px; box-sizing:border-box; padding:7px 8px 31px; overflow:hidden; border:1px solid rgba(143,180,255,.27); border-radius:11px; background:linear-gradient(155deg,rgba(42,65,95,.32),rgba(15,26,44,.26)); color:var(--text); cursor:pointer; transition:border-color .18s,background .18s,transform .18s,box-shadow .18s; }
+.fleet-slot-card {
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+  width:100%; height:136px; min-width:0; min-height:136px; box-sizing:border-box;
+  padding:7px 30px 8px 8px; overflow:hidden; border:1px solid rgba(143,180,255,.34);
+  border-radius:0; clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
+  background:linear-gradient(155deg,rgba(42,65,95,.32),rgba(15,26,44,.26)); color:var(--text);
+  cursor:pointer; transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
+}
 .fleet-slot-card:hover { border-color:#83c8ff; background:rgba(48,84,125,.26); transform:translateY(-2px); box-shadow:0 8px 24px -17px #83c8ff; }
 .fleet-slot-label { align-self:flex-start; color:#9fb4ca; font:800 9px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
-.fleet-slot-portrait { display:grid; place-items:center; width:100%; height:70px; flex:none; margin:2px 0 3px; overflow:hidden; }
-.fleet-slot-portrait img { display:block; max-width:100%; width:146px; height:70px; object-fit:contain; background:transparent!important; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); opacity:0; transition:opacity .55s ease; filter:brightness(1.05) drop-shadow(0 4px 7px rgba(0,0,0,.24)); }
+.fleet-slot-portrait { display:grid; place-items:center; width:100%; height:65px; flex:none; margin:1px 0 3px; overflow:visible; }
+/* Ship art is converted to a genuinely transparent PNG in JS; CSS must not crop or screen-blend it. */
+.fleet-slot-portrait img { display:block; max-width:100%; width:150px; height:65px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 3px 6px rgba(0,0,0,.24)); }
 .fleet-slot-portrait img.show { opacity:1; }
 .fleet-ship-placeholder { display:grid; place-items:center; width:54px; height:54px; border:1px dashed rgba(143,180,255,.35); border-radius:50%; color:#91b8e3; font:300 28px var(--font-body); }
-.fleet-slot-empty { display:grid; place-items:center; width:58px; height:58px; border:1px dashed rgba(143,180,255,.48); border-radius:50%; color:#91b8e3; font:300 31px/1 var(--font-body); background:rgba(75,105,145,.08); }
-.fleet-slot-name { width:100%; min-height:24px; color:#f4f1e8; text-align:center; font:700 12px/1.18 var(--font-body); overflow-wrap:anywhere; }
-.fleet-slot-hint { margin-top:2px; color:#91b6d8; font:600 9px var(--font-body); text-align:center; }
-.fleet-slot-rank { position:absolute; z-index:3; top:5px; right:6px; width:50px; height:44px; object-fit:contain; object-position:center; background:transparent!important; pointer-events:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.65)); }
-.fleet-slot-clear { position:absolute; z-index:5; right:8px; bottom:6px; display:grid; place-items:center; width:22px; height:22px; padding:0; border:1px solid rgba(255,120,120,.5); border-radius:50%; color:#ffb5b5; background:rgba(30,18,24,.88); font:500 15px/1 var(--font-body); cursor:pointer; }
-.fleet-slot-clear:hover { border-color:#ff7777; background:rgba(100,20,25,.7); }
+.fleet-slot-empty { display:grid; place-items:center; width:50px; height:50px; border:1px dashed rgba(143,180,255,.48); border-radius:50%; color:#91b8e3; font:300 29px/1 var(--font-body); background:rgba(75,105,145,.08); }
+.fleet-slot-name { width:100%; min-height:22px; color:#f4f1e8; text-align:center; font:700 12px/1.12 var(--font-body); overflow-wrap:anywhere; }
+.fleet-slot-hint { margin-top:1px; color:#91b6d8; font:600 9px var(--font-body); text-align:center; }
+/* The clear X is in the top-right corner. The rank badge sits just below it. */
+.fleet-slot-clear { position:absolute; z-index:8; top:5px; right:5px; display:grid; place-items:center; width:19px; height:19px; padding:0; border:1px solid rgba(255,120,120,.58); border-radius:50%; color:#ffb5b5; background:rgba(30,18,24,.92); font:500 14px/1 var(--font-body); cursor:pointer; }
+.fleet-slot-clear:hover { border-color:#ff7777; background:rgba(100,20,25,.82); }
+.fleet-slot-rank { position:absolute; z-index:4; top:26px; right:4px; width:30px; height:30px; object-fit:contain; object-position:center; background:transparent!important; pointer-events:none; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)); }
+/* The Reinforce-tag badge is smaller and anchored bottom-left, clear of the slot label/X. */
+.fleet-slot-card[data-fleet-tag="reinforce"] .fleet-slot-rank { top:auto; right:auto; bottom:5px; left:5px; width:25px; height:25px; }
+.fleet-slot-card[data-fleet-tag="reinforce"] .fleet-slot-name { padding-left:26px; }
+
 .fleet-priority-checks { display:grid; gap:8px; }
-.fleet-priority-checks-title { margin:0; color:#b9dfff; font:800 12px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
-.fleet-priority-subtitle { margin:0; color:#c7d2e1; font:600 12px/1.4 var(--font-body); }
-.fleet-tier-list { display:grid; gap:7px; }
-.fleet-tier-line { display:grid; grid-template-columns:28px minmax(0,1fr) 14px 132px; align-items:center; gap:8px; min-width:0; padding:8px 9px; border:1px solid rgba(143,180,255,.17); border-radius:9px; background:linear-gradient(100deg,rgba(22,39,62,.28),rgba(8,15,28,.14)); }
-.fleet-tier-number { display:grid; place-items:center; width:26px; height:26px; border:1px solid rgba(143,180,255,.3); border-radius:7px; color:#b9dfff; font:800 13px var(--font-display); }
-.fleet-tier-ships,.fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:center; gap:7px; min-width:0; }
-.fleet-tier-ship { display:flex; flex-direction:column; align-items:center; justify-content:center; width:134px; min-width:0; padding:2px 3px; gap:3px; background:transparent!important; }
-.fleet-tier-ship img { display:block; width:126px; height:84px; object-fit:contain; background:transparent!important; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); opacity:0; transition:opacity .55s ease; filter:brightness(1.06) drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
+.fleet-priority-checks-title { margin:0; color:#b9dfff; font:800 14px var(--font-display); letter-spacing:.14em; text-transform:uppercase; }
+.fleet-priority-subtitle { margin:0; color:var(--muted); font:600 13px/1.35 var(--font-body); }
+.fleet-tier-list { display:grid; gap:8px; }
+.fleet-tier-line { display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(143,180,255,.17); border-radius:9px; background:linear-gradient(100deg,rgba(22,39,62,.28),rgba(8,15,28,.14)); }
+.fleet-tier-head { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:27px; }
+.fleet-tier-number { display:grid; place-items:center; flex:none; width:27px; height:27px; border:1px solid rgba(143,180,255,.34); border-radius:5px; color:#b9dfff; font:800 13px var(--font-display); }
+.fleet-tier-label { color:#e7edf7; font:800 12px/1.2 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
+.fleet-tier-ships,.fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; min-width:0; }
+.fleet-tier-ship { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:151px; min-width:0; padding:1px 3px 3px; gap:4px; background:transparent!important; }
+.fleet-tier-ship img { display:block; width:145px; height:100px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
 .fleet-tier-ship img.show { opacity:1; }
-.fleet-tier-ship span { max-width:100%; color:#e2e8f2; text-align:center; font:600 10px/1.08 var(--font-body); overflow-wrap:anywhere; }
-.fleet-tier-colon { color:#b9dfff; font:800 17px var(--font-mono); text-align:center; }
-.fleet-tier-label { color:#e7edf7; font:800 11px/1.2 var(--font-display); letter-spacing:.04em; }
+.fleet-tier-ship span { max-width:100%; color:#e2e8f2; text-align:center; font:600 11px/1.08 var(--font-body); overflow-wrap:anywhere; }
 .fleet-conditional-warning { display:grid; gap:9px; padding:12px 13px; border:1px solid rgba(255,91,91,.76); border-left:5px solid #ff5b5b; border-radius:10px; background:linear-gradient(100deg,rgba(110,15,20,.3),rgba(0,0,0,.12)); color:#ffe4e4; }
 .fleet-warning-heading { display:flex; align-items:center; gap:8px; color:#ffaaaa; font:800 10px var(--font-display); letter-spacing:.12em; }
 .fleet-warning-heading svg { width:16px; height:16px; flex:none; }
 .fleet-warning-copy { color:#f2dede; font:600 12px/1.35 var(--font-body); }
 .fleet-warning-list { display:grid; gap:6px; }
 .fleet-warning-line { display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:6px 7px; border:1px solid rgba(255,130,130,.18); border-radius:8px; background:rgba(70,18,24,.12); color:#ffe8e8; font:600 12px/1.3 var(--font-body); }
-.fleet-warning-line img { width:64px; height:48px; object-fit:contain; background:transparent!important; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); filter:brightness(1.05) drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.fleet-warning-line img { width:82px; height:58px; object-fit:contain; object-position:center; background:transparent!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 .fleet-warning-line strong { color:#fff; font-weight:800; }
 .fleet-warning-line em { color:#ffc0a6; font-style:normal; }
 .fleet-warning-footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; color:#e7caca; font:600 11px var(--font-body); }
@@ -1161,7 +1175,7 @@ button { font-family: inherit; }
 .fleet-empty-note,.fleet-catalog-status { padding:20px 10px; color:var(--muted); text-align:center; font:600 13px var(--font-body); }
 .fleet-catalog-warning { padding:9px 11px; border:1px solid rgba(255,157,46,.4); border-radius:8px; color:#ffcf91; background:rgba(110,60,10,.12); font:600 11px/1.35 var(--font-body); }
 
-/* Right-side fleet selector: compact image rectangles in several columns, with its own full-height scroll area. */
+/* Right-side fleet selector: four visual columns on desktop, three on smaller screens. */
 .fleet-picker-panel { top:14px; bottom:14px; max-height:none; display:flex; flex-direction:column; gap:9px; overflow:hidden; padding:12px; }
 .fleet-picker-head { display:flex; align-items:center; gap:9px; min-height:42px; }
 .fleet-picker-title { flex:0 0 auto; min-width:115px; color:#b9dfff; font:800 11px var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
@@ -1180,13 +1194,61 @@ button { font-family: inherit; }
 .fleet-ship-choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-height:118px; padding:6px 4px; border:1px solid rgba(143,180,255,.2); border-radius:9px; color:#eee; background:linear-gradient(145deg,rgba(40,61,88,.28),rgba(15,26,43,.18)); cursor:pointer; text-align:center; transition:border-color .16s,background .16s,transform .16s; }
 .fleet-ship-choice:hover:not(:disabled) { transform:translateY(-2px); border-color:#9bcfff; background:rgba(55,91,132,.18); }
 .fleet-ship-choice:disabled { opacity:.42; cursor:not-allowed; filter:grayscale(.4); }
-.fleet-ship-choice img { display:block; width:100%; height:68px; object-fit:contain; background:transparent!important; mix-blend-mode:screen; -webkit-mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); mask-image:radial-gradient(closest-side,#000 20%,transparent 92%); opacity:0; transition:opacity .55s ease; filter:brightness(1.06) drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
+.fleet-ship-choice img { display:block; width:100%; height:78px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
 .fleet-ship-choice img.show { opacity:1; }
 .fleet-ship-choice strong { color:#f5f2e9; font:700 10px/1.08 var(--font-body); overflow-wrap:anywhere; }
 .fleet-ship-used { position:absolute; top:4px; right:4px; padding:2px 4px; border-radius:4px; color:#ffe1a3; background:rgba(20,30,44,.86); font:700 7px var(--font-display); }
 .fleet-picker-panel.is-opening .fleet-picker-head,.fleet-picker-panel.is-opening .fleet-picker-search,.fleet-picker-panel.is-opening .fleet-picker-toolbar { animation:altPanelHeaderIn 230ms cubic-bezier(.16,1,.3,1) both; }
 .fleet-picker-panel.is-opening .fleet-ship-entry { animation:altTeamRise 240ms cubic-bezier(.16,1,.3,1) both; animation-delay:calc(40ms + var(--row-index,0) * 4ms); }
 .fleet-picker-panel.is-closing .fleet-ship-entry { animation:altTeamSink 110ms ease-in both; }
+
+@media (min-width:1330px) {
+  #mount.fleet-picker-open .box { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
+  .fleet-picker-panel { left:980px; right:14px; width:auto; }
+}
+@media (max-width:760px) {
+  .fleet-priority-box { padding:16px 10px 14px; gap:12px; }
+  .fleet-slot-tray { padding:7px; }
+  .fleet-slot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .fleet-slot-card { height:134px; min-height:134px; padding:7px 28px 8px 7px; }
+  .fleet-slot-portrait { height:63px; }
+  .fleet-slot-portrait img { height:63px; }
+  .fleet-slot-rank { width:28px; height:28px; top:25px; right:3px; }
+  .fleet-slot-card[data-fleet-tag="reinforce"] .fleet-slot-rank { width:24px; height:24px; bottom:4px; left:4px; }
+  .fleet-slot-card[data-fleet-tag="reinforce"] .fleet-slot-name { padding-left:25px; }
+  .fleet-slot-label { font-size:8px; }
+  .fleet-slot-name { font-size:11px; }
+  .fleet-tier-line { padding:8px; }
+  .fleet-tier-ship { width:132px; }
+  .fleet-tier-ship img { width:126px; height:90px; }
+  .fleet-tier-ship span { font-size:10px; }
+  .fleet-conditional-line { grid-template-columns:100px minmax(0,1fr) 25px; gap:6px; padding:7px; }
+  .fleet-picker-panel:not([hidden]) { position:fixed; z-index:55; inset:7px; left:7px; right:7px; top:7px; bottom:7px; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:9px 8px; border-radius:15px; }
+  .fleet-picker-head { flex-wrap:wrap; }
+  .fleet-picker-title { flex:1 1 100%; }
+  .fleet-picker-search { order:2; flex:1 1 auto; }
+  .fleet-picker-close { order:3; }
+  .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .fleet-ship-choice { min-height:108px; padding:5px 3px; }
+  .fleet-ship-choice img { height:68px; }
+  .fleet-ship-choice strong { font-size:9px; }
+  .fleet-info-dialog { padding:18px 14px 14px; }
+}
+@media (max-width:390px) {
+  .fleet-slot-card { height:126px; min-height:126px; padding:6px 26px 7px 6px; }
+  .fleet-slot-portrait { height:58px; }
+  .fleet-slot-portrait img { height:58px; }
+  .fleet-slot-name { font-size:10px; }
+  .fleet-tier-ship { width:112px; }
+  .fleet-tier-ship img { width:106px; height:78px; }
+  .fleet-tier-ship span { font-size:9px; }
+  .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .fleet-ship-choice img { height:58px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fleet-picker-panel.is-opening,.fleet-picker-panel.is-closing,.fleet-picker-panel.is-opening * { animation:none !important; }
+  .fleet-slot-card,.fleet-ship-choice { transition:none !important; }
+}
 
 .fleet-info-layer { position:fixed; z-index:110; inset:0; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
 .fleet-info-layer[hidden] { display:none; }
@@ -4318,7 +4380,7 @@ const FLEET_TAG_LABELS = {
   priority: 'Priority', reinforce: 'Reinforce',
   team_heal_excluding_self: 'Team Heal', kill: 'Kill',
   aoe: 'AOE', enemy_dispel: 'Enemy Dispel', damage: 'Damage',
-  default_special: 'Default Special', none: 'None / Other'
+  default_special: 'Default Special', none: 'None'
 };
 const FLEET_CONDITIONAL_POSITIONS = {
   team_heal_excluding_self: [8, 9],
@@ -4333,7 +4395,7 @@ const FLEET_STRAIGHT_CHECKS = [
   { tier: 3, label: 'AOE', tag: 'aoe' },
   { tier: 4, label: 'Damage', tag: 'damage' },
   { tier: 5, label: 'Default Special', tag: 'default_special' },
-  { tier: 6, label: 'None / Other', tag: 'none' }
+  { tier: 6, label: 'None', tag: 'none' }
 ];
 function fleetNormalizeSearch(value) {
   return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -4372,18 +4434,113 @@ function handleFleetImageError(event) {
   img.classList.add('is-missing');
   img.hidden = true;
 }
-function handleFleetImageLoad(event) {
+const FLEET_TRANSPARENT_PNG_CACHE = new Map();
+const FLEET_TRANSPARENT_PNG_URLS = new Set();
+function fleetTransparentPNGFromLoadedImage(img, sourceKey) {
+  if (FLEET_TRANSPARENT_PNG_CACHE.has(sourceKey)) return FLEET_TRANSPARENT_PNG_CACHE.get(sourceKey);
+  const task = new Promise((resolve, reject) => {
+    try {
+      const width = img.naturalWidth;
+      const height = img.naturalHeight;
+      if (!width || !height) throw new Error('Ship portrait has no image dimensions.');
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Canvas 2D context is unavailable.');
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(img, 0, 0, width, height);
+      const frame = ctx.getImageData(0, 0, width, height);
+      const pixels = frame.data;
+      const count = width * height;
+      const seen = new Uint8Array(count);
+      const stack = new Uint32Array(count);
+      let stackSize = 0;
+      const push = index => {
+        if (index >= 0 && index < count && !seen[index]) {
+          seen[index] = 1;
+          stack[stackSize++] = index;
+        }
+      };
+      // Seed the flood fill from every outer-edge pixel, as in the supplied method.
+      for (let x = 0; x < width; x++) {
+        push(x);
+        push((height - 1) * width + x);
+      }
+      for (let y = 0; y < height; y++) {
+        push(y * width);
+        push(y * width + width - 1);
+      }
+      const threshold = 8;
+      while (stackSize) {
+        const pixel = stack[--stackSize];
+        const offset = pixel * 4;
+        const brightest = Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]);
+        if (brightest > threshold) continue;
+        // Clear only edge-connected near-black pixels. No cropping or edge masks are applied.
+        pixels[offset + 3] = 0;
+        const x = pixel % width;
+        if (x > 0) push(pixel - 1);
+        if (x < width - 1) push(pixel + 1);
+        if (pixel >= width) push(pixel - width);
+        if (pixel < count - width) push(pixel + width);
+      }
+      ctx.putImageData(frame, 0, 0);
+      canvas.toBlob(blob => {
+        if (!blob) { reject(new Error('Could not encode transparent ship portrait.')); return; }
+        const objectURL = URL.createObjectURL(blob);
+        FLEET_TRANSPARENT_PNG_URLS.add(objectURL);
+        resolve(objectURL);
+      }, 'image/png');
+    } catch (error) {
+      reject(error);
+    }
+  });
+  FLEET_TRANSPARENT_PNG_CACHE.set(sourceKey, task);
+  task.catch(() => FLEET_TRANSPARENT_PNG_CACHE.delete(sourceKey));
+  return task;
+}
+async function handleFleetImageLoad(event) {
   const img = event.target;
   if (!(img instanceof HTMLImageElement) || !img.hasAttribute('data-fleet-image')) return;
-  requestAnimationFrame(() => img.classList.add('show'));
+  if (img.dataset.fleetTransparentReady === '1') {
+    requestAnimationFrame(() => { if (img.isConnected) img.classList.add('show'); });
+    return;
+  }
+  if (img.dataset.fleetTransparentProcessing === '1') return;
+  const sourceKey = img.currentSrc || img.src;
+  img.dataset.fleetTransparentProcessing = '1';
+  try {
+    const transparentURL = await fleetTransparentPNGFromLoadedImage(img, sourceKey);
+    if (!img.isConnected) return;
+    img.dataset.fleetTransparentReady = '1';
+    if (img.src !== transparentURL) {
+      img.src = transparentURL;
+      return;
+    }
+    requestAnimationFrame(() => { if (img.isConnected) img.classList.add('show'); });
+  } catch (error) {
+    // Same-origin local portraits should be canvas-readable. If a browser blocks it,
+    // show the unmodified art rather than crop, mask, blend, or hide any part of it.
+    console.warn('[Raid Hub] Could not make a ship portrait background transparent:', error);
+    if (!img.isConnected) return;
+    img.dataset.fleetTransparentReady = '1';
+    requestAnimationFrame(() => { if (img.isConnected) img.classList.add('show'); });
+  } finally {
+    img.dataset.fleetTransparentProcessing = '0';
+  }
 }
+window.addEventListener('pagehide', () => {
+  for (const url of FLEET_TRANSPARENT_PNG_URLS) URL.revokeObjectURL(url);
+  FLEET_TRANSPARENT_PNG_URLS.clear();
+}, { once: true });
 function fleetPriorityMarker(number) {
   return `/raid/icons/fleet-priority-${number}.webp`;
 }
 function fleetImageMarkup(ship, className = '') {
   if (ship && ship.imageUrl) {
     const fallbacks = Array.isArray(ship.imageFallbackUrls) ? ship.imageFallbackUrls : [];
-    return `<img class="${className}" data-fleet-image data-fleet-fallbacks="${esc(JSON.stringify(fallbacks))}" src="${esc(ship.imageUrl)}" alt="${esc(ship.name)}" loading="lazy">`;
+    return `<img class="${className}" data-fleet-image data-fleet-fallbacks="${esc(JSON.stringify(fallbacks))}" crossorigin="anonymous" src="${esc(ship.imageUrl)}" alt="${esc(ship.name)}" loading="lazy">`;
   }
   return `<span class="fleet-ship-placeholder" aria-label="Ship portrait unavailable">◇</span>`;
 }
@@ -4394,7 +4551,7 @@ function fleetSlotHTML(slot, orderBySlot) {
   const ship = fleetShipById(fleetPriority.selected[slot]);
   const priorityNumber = orderBySlot.get(slot) || null;
   return `<div class="fleet-slot-wrap">
-    <button type="button" class="fleet-slot-card" data-fleet-slot="${slot}" aria-label="${ship ? `Change Slot ${slot + 1}: ${esc(ship.name)}` : `Assign ship to Slot ${slot + 1}`}" title="${ship ? 'Click to change ship' : 'Click to assign a ship'}">
+    <button type="button" class="fleet-slot-card" data-fleet-slot="${slot}" data-fleet-tag="${ship ? esc(ship.tag) : ''}" aria-label="${ship ? `Change Slot ${slot + 1}: ${esc(ship.name)}` : `Assign ship to Slot ${slot + 1}`}" title="${ship ? 'Click to change ship' : 'Click to assign a ship'}">
       <span class="fleet-slot-label">SLOT ${slot + 1}</span>
       ${priorityNumber ? `<img class="fleet-slot-rank" src="${fleetPriorityMarker(priorityNumber)}" alt="" aria-label="Priority ${priorityNumber}" title="Expected call priority ${priorityNumber}" loading="eager">` : ''}
       <span class="fleet-slot-portrait">${ship ? fleetImageMarkup(ship) : '<span class="fleet-slot-empty">＋</span>'}</span>
@@ -4412,11 +4569,10 @@ function fleetTierShipTile(ship) {
   return `<span class="fleet-tier-ship">${fleetImageMarkup(ship)}<span>${esc(ship.name)}</span></span>`;
 }
 function fleetTierLine(tier, label, ships) {
+  if (!ships.length) return '';
   return `<div class="fleet-tier-line">
-    <span class="fleet-tier-number">${tier}</span>
+    <div class="fleet-tier-head"><span class="fleet-tier-number">${tier}</span><strong class="fleet-tier-label">${label}</strong></div>
     <div class="fleet-tier-ships">${ships.map(fleetTierShipTile).join('')}</div>
-    <span class="fleet-tier-colon">:</span>
-    <strong class="fleet-tier-label">${label}</strong>
   </div>`;
 }
 function fleetConditionalLine(label, ships, infoKey) {
@@ -4459,9 +4615,13 @@ function fleetWarningHTML(selected) {
   </section>`;
 }
 function fleetTagReferenceHTML(ships) {
-  const straight = FLEET_STRAIGHT_CHECKS.map(check =>
-    fleetTierLine(check.tier, check.label, fleetShipsForTags(ships, [check.tag]))
-  ).join('');
+  let visibleTier = 0;
+  const straight = FLEET_STRAIGHT_CHECKS.map(check => {
+    const matching = fleetShipsForTags(ships, [check.tag]);
+    if (!matching.length) return '';
+    visibleTier += 1;
+    return fleetTierLine(visibleTier, check.label, matching);
+  }).join('');
   return `<section class="fleet-priority-checks">
     <h3 class="fleet-priority-checks-title">AI priority checks</h3>
     <p class="fleet-priority-subtitle">Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</p>
@@ -4519,9 +4679,11 @@ function renderFleetPriority() {
   const ships = fleetPriority.ships || [];
   refs.fleetPriorityBox.innerHTML = `
     <div class="fleet-heading"><div><h2>FLEET PRIORITY</h2><p>Choose your reinforcement ships and the AI deployment order on defense will be calculated.</p></div></div>
-    <div class="fleet-slot-tray"><div class="fleet-slot-grid">${Array.from({ length: 4 }, (_, slot) => fleetSlotHTML(slot, orderBySlot)).join('')}</div></div>
+    <div class="fleet-slot-tray">
+      <div class="fleet-slot-grid">${Array.from({ length: 4 }, (_, slot) => fleetSlotHTML(slot, orderBySlot)).join('')}</div>
+      ${fleetWarningHTML(selected)}
+    </div>
     ${fleetTagReferenceHTML(ships)}
-    ${fleetWarningHTML(selected)}
     ${fleetConditionalReferenceHTML(ships)}`;
   localizeSubtree(refs.fleetPriorityBox);
 }

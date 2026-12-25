@@ -154,7 +154,7 @@ FLEET_PRIORITY_SHIPS = [
     {"name": "Punishing One", "lookup_names": ["Punishing One"], "tag": "default_special", "aliases": ["Dengar"]},
     {"name": "First Order SF TIE Fighter", "lookup_names": ["First Order SF TIE Fighter", "First Order TIE Fighter (Special Forces)"], "tag": "default_special", "aliases": ["First Order SF TIE Pilot", "Special Forces TIE Pilot"]},
 
-    # None / Other — no generic reinforcement tag; deliberately dead last in this planner.
+    # None — ships without a generic reinforcement tag; deliberately dead last in this planner.
     {"name": "Fury-class Interceptor", "lookup_names": ["Fury-class Interceptor"], "tag": "none", "aliases": ["Darth Malgus"]},
     {"name": "Marauder", "lookup_names": ["Marauder"], "tag": "none", "aliases": ["Tech", "Hunter", "Wrecker"]},
     {"name": "Raven's Claw", "lookup_names": ["Raven's Claw"], "tag": "none", "aliases": ["Kyle Katarn"]},
@@ -173,7 +173,7 @@ FLEET_PRIORITY_TAG_META = {
     "enemy_dispel": {"label": "Enemy Dispel", "order": 16, "conditional": True},
     "damage": {"label": "Damage", "order": 18, "conditional": False},
     "default_special": {"label": "Default Special", "order": 20, "conditional": False},
-    "none": {"label": "None / Other", "order": 21, "conditional": False},
+    "none": {"label": "None", "order": 21, "conditional": False},
 }
 REFRESH_REFILL_SECONDS = 300
 VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"  # functional refresh-quota cookie; not used for analytics
@@ -1000,7 +1000,7 @@ def _fleet_ship_catalog():
                 "localizedName": localized_name or spec["name"],
                 "canonicalName": spec["name"],
                 "tag": spec["tag"],
-                "tagLabel": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("label", "None / Other"),
+                "tagLabel": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("label", "None"),
                 "treeOrder": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("order", 21),
                 "conditional": bool(FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("conditional", False)),
                 "aliases": list(spec.get("aliases") or []),
