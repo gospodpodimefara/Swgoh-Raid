@@ -1965,13 +1965,13 @@ def _attach_activity_cookies(response, context):
     return response
 
 
-def _write_activity_event(context, event, *, ally_code=None, account_name=None, result=None, role=None):
+def _write_activity_event(context, event, *, ally_code=None, account_name=None, result=None, role=None, selected_ship_count=None):
     """Append one allowlisted JSON event. Failure never interrupts the player's normal request."""
     if not context:
         return False
     if event not in {
         "site_entry", "account_search", "account_saved", "account_selected", "account_present",
-        "raid_readiness_check", "guild_readiness_opened", "account_refresh",
+        "raid_readiness_check", "guild_readiness_opened", "account_refresh", "fleet_priority_clicked",
     }:
         return False
 
@@ -1989,8 +1989,10 @@ def _write_activity_event(context, event, *, ally_code=None, account_name=None, 
         record["ally_code"] = ally_code
     if isinstance(account_name, str) and account_name.strip():
         record["account_name"] = account_name.strip()[:100]
-    if result in {"success", "opened", "not_found", "busy", "upstream_error", "invalid_data"}:
+    if result in {"success", "opened", "closed", "not_found", "busy", "upstream_error", "invalid_data"}:
         record["result"] = result
+    if isinstance(selected_ship_count, int) and not isinstance(selected_ship_count, bool) and 0 <= selected_ship_count <= 4:
+        record["selected_ship_count"] = selected_ship_count
     if role in {"main", "alt"}:
         record["role"] = role
 
@@ -2729,6 +2731,29 @@ def api_activity_session():
         httponly=False, samesite="Lax",
     )
     return _attach_activity_cookies(response, context)
+
+
+@app.route("/api/activity/fleet-priority", methods=["POST"])
+def api_activity_fleet_priority():
+    """Record each deliberate click on the Fleet Priority panel toggle."""
+    if not _same_origin_mutation():
+        return jsonify(error="Request rejected."), 403
+    if request.headers.get("X-RaidHub-Activity") != "fleet-priority-click":
+        return jsonify(error="Request rejected."), 403
+    context = _activity_context(create=False)
+    if not context:
+        return jsonify({"recorded": False}), 200, {"Cache-Control": "no-store"}
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify(error="Invalid Fleet Priority activity."), 400
+    state = body.get("state")
+    count = body.get("selected_ship_count", 0)
+    if state not in {"opened", "closed"} or not isinstance(count, int) or isinstance(count, bool) or not 0 <= count <= 4:
+        return jsonify(error="Invalid Fleet Priority activity."), 400
+    recorded = _write_activity_event(
+        context, "fleet_priority_clicked", result=state, selected_ship_count=count,
+    )
+    return jsonify({"recorded": bool(recorded)}), 200, {"Cache-Control": "no-store"}
 
 
 @app.route("/api/activity/account", methods=["POST"])

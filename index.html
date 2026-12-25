@@ -1298,7 +1298,118 @@ button { font-family: inherit; }
   object-position:center!important;
   background:transparent!important;
 }
-.fleet-slot-card .fleet-slot-name { padding-left:29px!important; }
+/* Final Fleet Priority polish: category labels, touch targets and narrow-screen layout. */
+.fleet-tier-label,
+.fleet-conditional-number {
+  color:#ead6a1!important;
+  font-weight:800!important;
+}
+.fleet-conditional-head {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr) max-content;
+  align-items:start;
+  gap:10px;
+  min-width:0;
+}
+.fleet-conditional-number {
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  width:auto!important;
+  min-width:0!important;
+  min-height:27px;
+  padding:0 10px!important;
+  border-color:rgba(234,214,161,.38)!important;
+  border-radius:5px;
+  background:rgba(255,227,163,.055)!important;
+  white-space:nowrap;
+  font:800 12px/1 var(--font-display)!important;
+  letter-spacing:.045em!important;
+}
+.fleet-conditional-description {
+  min-width:0;
+  color:var(--text)!important;
+  font:700 11px/1.4 var(--font-body)!important;
+  overflow-wrap:anywhere;
+}
+.fleet-conditional-line .fleet-info-btn { margin:0; align-self:start; }
+.fleet-slot-clear {
+  width:24px!important;
+  height:24px!important;
+  top:5px!important;
+  right:5px!important;
+  font-size:17px!important;
+  line-height:1!important;
+  box-shadow:0 1px 5px rgba(0,0,0,.4);
+}
+.fleet-priority-box { width:100%; min-width:0; box-sizing:border-box; }
+
+@media (max-width:760px) {
+  .fleet-priority-box { padding:16px 10px 14px; gap:13px; }
+  .fleet-heading h2 { font-size:13px; }
+  .fleet-heading p { font-size:13px; line-height:1.35; }
+  .fleet-slot-tray { padding:8px; gap:9px; }
+  .fleet-slot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+  .fleet-slot-card { min-height:138px; height:138px; padding:7px 30px 8px 7px; }
+  .fleet-slot-clear { width:26px!important; height:26px!important; top:5px!important; right:5px!important; font-size:18px!important; }
+  .fleet-rank-legend { grid-template-columns:1fr; gap:6px; padding-top:9px; }
+  .fleet-rank-legend-items { justify-content:flex-start; }
+  .fleet-rank-legend-copy { font-size:12px; line-height:1.35; }
+  .fleet-checks-panel { padding:7px; gap:7px; }
+  .fleet-tier-line,.fleet-conditional-line { padding:8px; }
+  .fleet-tier-head { gap:8px; }
+  .fleet-tier-label { font-size:11px; }
+  .fleet-tier-ship { width:clamp(86px,27%,110px); }
+  .fleet-tier-ship img { width:100%; height:70px; }
+  .fleet-tier-ship span { font-size:10px; }
+  .fleet-conditional-head { grid-template-columns:max-content minmax(0,1fr) max-content; gap:7px; }
+  .fleet-conditional-number { min-height:26px; padding:0 8px!important; font-size:10px!important; }
+  .fleet-conditional-description { font-size:11px!important; line-height:1.35!important; }
+  .fleet-conditional-line .fleet-info-btn { width:24px; height:24px; }
+  .fleet-conditional-line .fleet-tier-ship { width:clamp(86px,27%,110px); }
+  .fleet-conditional-line .fleet-tier-ship img { width:100%; height:70px; }
+  .fleet-info-dialog { width:100%; max-height:calc(100vh - 28px); max-height:calc(100dvh - 28px); padding:17px 13px 14px; overscroll-behavior:contain; }
+  .fleet-info-dialog p { font-size:13px; }
+  .fleet-picker-panel:not([hidden]) {
+    position:fixed; z-index:55;
+    top:max(8px,env(safe-area-inset-top));
+    right:max(8px,env(safe-area-inset-right));
+    bottom:max(8px,env(safe-area-inset-bottom));
+    left:max(8px,env(safe-area-inset-left));
+    width:auto; max-width:none; height:auto; max-height:none;
+    margin:0; padding:10px 9px; border-radius:15px;
+  }
+  .fleet-picker-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; }
+  .fleet-picker-title { grid-column:1/-1; min-width:0; font-size:12px; }
+  .fleet-picker-search { grid-column:1; grid-row:2; min-width:0; min-height:44px; }
+  .fleet-picker-search input { height:42px; font-size:14px; }
+  .fleet-picker-close { grid-column:2; grid-row:2; min-width:76px; min-height:42px; padding:7px 9px; font-size:10px; }
+  .fleet-picker-toolbar { min-height:24px; font-size:11px; }
+  .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; padding-right:1px; }
+  .fleet-ship-choice { min-height:116px; padding:6px 4px; }
+  .fleet-ship-choice img { height:68px; }
+  .fleet-ship-choice strong { font-size:11px; line-height:1.15; }
+}
+@media (max-width:480px) {
+  .fleet-slot-name { font-size:11px; line-height:1.15; }
+  .fleet-slot-hint { font-size:10px; }
+  .fleet-tier-ship { width:clamp(84px,42%,108px); }
+  .fleet-tier-ship img { height:64px; }
+  .fleet-conditional-line .fleet-tier-ship { width:clamp(84px,42%,108px); }
+  .fleet-conditional-line .fleet-tier-ship img { height:64px; }
+  .fleet-picker-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .fleet-ship-choice { min-height:124px; }
+  .fleet-ship-choice img { height:76px; }
+  .fleet-ship-choice strong { font-size:12px; }
+}
+@media (max-width:360px) {
+  .fleet-priority-box { padding:14px 8px 12px; }
+  .fleet-conditional-head { grid-template-columns:max-content minmax(0,1fr) 24px; gap:6px; }
+  .fleet-conditional-number { padding:0 7px!important; font-size:11px!important; }
+  .fleet-conditional-description { font-size:11px!important; }
+  .fleet-rank-legend-item { width:25px; height:25px; }
+  .fleet-rank-legend-item img { width:23px; height:23px; }
+}
 
 </style>
 </head>
@@ -1372,16 +1483,69 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['SCANNING', 'СКАНИРАНЕ...'],
   ['RAID READINESS', 'ГОТОВНОСТ ЗА РЕЙДА'],
   ['FLEET PRIORITY', 'ПРИОРИТЕТ НА ФЛОТА'],
+  ['AI REINFORCE ORDER', 'РЕД ЗА ИЗВИКВАНЕ НА ПОДКРЕПЛЕНИЯ'],
+  ['CHOOSE A SHIP', 'ИЗБЕРИ КОРАБ'],
+  ['non-capital ships only', 'само кораби, които не са столици'],
+  ['Search ships or pilots', 'Търси кораби или пилоти'],
+  ['Ship name or pilot…', 'Име на кораб или пилот…'],
+  ['Search ship name or pilot', 'Търси име на кораб или пилот'],
+  ['CLOSE ×', 'ЗАТВОРИ ×'],
+  ['All ships', 'Всички кораби'],
+  ['Loading ship catalogue and caching portraits…', 'Зареждане на списъка с кораби и кеширане на портретите…'],
+  ['Loading ship catalogue…', 'Зареждане на списъка с кораби…'],
+  ['Loading the ship catalogue and ship portraits…', 'Зареждане на списъка с кораби и портретите им…'],
+  ['Loading ships', 'Зареждане на кораби'],
+  ['No ships or pilots match that search.', 'Няма кораби или пилоти, които да съвпадат с търсенето.'],
+  ['IN THIS SLOT', 'В ТОЗИ СЛОТ'],
+  ['Already assigned to Slot ', 'Вече е зададен в слот '],
+  ['Already assigned to Slot', 'Вече е зададен в слот'],
+  ['Change Slot ', 'Промени слот '],
+  ['Assign ship to Slot ', 'Задай кораб в слот '],
+  ['Click to assign a ship', 'Натисни, за да зададеш кораб'],
+  ['Slot ', 'Слот '],
+  ['Fleet ship data is temporarily unavailable.', 'Данните за корабите временно не са налични.'],
+  ['Fleet ship catalogue is temporarily unavailable.', 'Каталогът с кораби временно не е наличен.'],
+  ['Fleet ship catalogue failed', 'Зареждането на каталога с кораби е неуспешно'],
+  ['Assign ship', 'Задай кораб'],
+  ['Click to choose', 'Натисни, за да избереш'],
+  ['Click to change ship', 'Натисни, за да смениш кораба'],
+  ['Change ship', 'Смени кораба'],
+  ['Remove ship', 'Премахни кораба'],
+  ['Expected call priority', 'Очакван приоритет за извикване'],
+  ['Expected reinforcement order badge legend', 'Легенда на значките за очаквания ред на подкрепленията'],
+  ['These badges show the calculated order in which the AI checks your selected ships for reinforcement on defense (1 = first, 4 = last). Conditional checks can change this order when their battlefield requirements are met.', 'Тези значки показват изчисления ред, в който AI проверява избраните от теб кораби за подкрепление в защита (1 = първи, 4 = последен). Условните проверки могат да променят този ред, когато изискванията им на бойното поле са изпълнени.'],
+  ['Ship portrait unavailable', 'Портретът на кораба не е наличен'],
+  ['Close ship selector', 'Затвори избора на кораб'],
+  ['Conditional checks', 'Условни проверки'],
+  ['Remove ', 'Премахни '],
+  [' from Slot ', ' от слот '],
+  ['More about', 'Повече за'],
+  ['Explain conditional checks', 'Обяснение на условните проверки'],
+  ['Conditional reinforcement checks', 'Условни проверки за подкрепления'],
+  ['Close', 'Затвори'],
+  ['Important:', 'Важно:'],
+  ['How these checks work', 'Как работят тези проверки'],
+  ['CONDITIONAL ORDER NOTE', 'БЕЛЕЖКА ЗА УСЛОВНИЯ РЕД'],
+  ['A listed ship may be called before another when its battlefield requirement is met. This is a possible order change, not a prediction that it will be called first.', 'Посочен кораб може да бъде извикан преди друг, когато условието на бойното поле е изпълнено. Това е възможна промяна в реда, а не прогноза, че непременно ще бъде извикан първи.'],
+  ['Priority', 'Приоритет'],
+  ['Reinforce', 'Подкрепление'],
+  ['AOE', 'Масова атака'],
+  ['Damage', 'Щети'],
+  ['Default Special', 'Стандартна специална атака'],
+  ['None', 'Няма'],
+  ['of ', 'от '],
+  [' ships', ' кораба'],
+  ['SLOT ', 'СЛОТ '],
+  ['RETRY', 'ПОВТОРИ'],
+  ['Assign ', 'Задай '],
   ['Choose your reinforcement ships and the AI deployment order on defense will be calculated.', 'Избери корабите за подкрепление и ще бъде изчислен редът, по който AI ще ги извиква в защита.'],
-  ['AI priority checks', 'Проверки за приоритет на AI'],
-  ['AI PRIORITY CHECKS', 'ПРОВЕРКИ ЗА ПРИОРИТЕТ НА AI'],
   ['- Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.', '- Корабите от по-нисък ранг няма да бъдат извикани преди тези от по-висок ранг. Корабите от един и същи ранг се извикват според подредбата им в слотовете.'],
   ['Team Heal', 'Отборно лечение'],
   ['Kill', 'Унищожаване'],
   ['Enemy Dispel', 'Премахване на вражески ефекти'],
-  ['Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.', 'Приоритетът се променя според здравето на отбора. Ако проверката е успешна, корабът се премества между Reinforce и AOE. В противен случай попада в None.'],
-  ['Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.', 'Приоритетът се променя според здравето на вражеските кораби. Ако проверката е успешна, корабът се премества между Reinforce и Damage. В противен случай попада в None.'],
-  ['Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.', 'Приоритетът се променя според ефектите върху врага. Ако проверката е успешна, корабът се премества между AOE и Damage. В противен случай попада в None.'],
+  ['Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.', 'Приоритетът се променя според здравето на отбора. Ако проверката е успешна, корабът се премества между Подкрепление и Масова атака. В противен случай попада в Няма.'],
+  ['Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.', 'Приоритетът се променя според здравето на вражеските кораби. Ако проверката е успешна, корабът се премества между Подкрепление и Щети. В противен случай попада в Няма.'],
+  ['Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.', 'Приоритетът се променя според ефектите върху врага. Ако проверката е успешна, корабът се премества между Масова атака и Щети. В противен случай попада в Няма.'],
   ['HOW CONDITIONAL CHECKS WORK', 'КАК РАБОТЯТ УСЛОВНИТЕ ПРОВЕРКИ'],
   ['TEAM HEAL', 'ОТБОРНО ЛЕЧЕНИЕ'],
   ['KILL', 'УНИЩОЖАВАНЕ'],
@@ -1411,6 +1575,10 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Loading the ship catalogue and caching ship portraits on this server…', 'Зареждане на каталога с кораби и локално кеширане на изображенията им…'],
   ['Loading ship catalogue and caching portraits…', 'Зареждане на каталога и кеширане на изображенията…'],
   ['Some ship definitions did not match the current localization catalogue:', 'Някои дефиниции на кораби не съвпадат с текущия каталог за локализация:'],
+  ['Alternative Teams', 'Алтернативни отбори'],
+  ['Player Name', 'Име на играча'],
+  ['SOLO', 'СОЛО'],
+  ['Solo', 'Самостоятелен опит'],
   ['Alternative teams', 'Алтернативни отбори'],
   ['Show alternative teams', 'Покажи алтернативните отбори'],
   ['Open strategy for this team', 'Отвори стратегията за този отбор'],
@@ -1983,14 +2151,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Refresh guild scores', 'Обнови резултатите на гилдията'],
   ['RAID READINESS', 'ГОТОВНОСТ ЗА РЕЙДА'],
 ]);
-const BG_UI_TRANSLATIONS_SORTED = [...BG_UI_TRANSLATIONS].sort((a, b) => b[0].length - a[0].length);
+const BG_UI_TRANSLATIONS_SORTED = [...new Map(BG_UI_TRANSLATIONS).entries()].sort((a, b) => b[0].length - a[0].length);
+const BG_UI_TRANSLATION_MAP = new Map(BG_UI_TRANSLATIONS_SORTED);
+const escapeTranslationPattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const BG_UI_TRANSLATION_PATTERN = new RegExp(BG_UI_TRANSLATIONS_SORTED.map(([source]) => escapeTranslationPattern(source)).join('|'), 'g');
 function translateUIString(value, language = currentLanguage) {
   if (language !== 'bg' || !value) return value;
-  let translated = String(value);
-  for (const [source, target] of BG_UI_TRANSLATIONS_SORTED) {
-    if (translated.includes(source)) translated = translated.split(source).join(target);
-  }
-  return translated;
+  return String(value).replace(BG_UI_TRANSLATION_PATTERN, match => BG_UI_TRANSLATION_MAP.get(match) || match);
 }
 const translatedTextNodes = new WeakMap();
 const translatedAttributes = new WeakMap();
@@ -2036,7 +2203,17 @@ function localizeSubtree(root) {
   for (const child of Array.from(root.childNodes || [])) localizeSubtree(child);
 }
 let languageObserver = null;
+const LANGUAGE_OBSERVER_OPTIONS = {
+  subtree: true, childList: true, characterData: true, attributes: true,
+  attributeFilter: ['title', 'aria-label', 'placeholder', 'alt']
+};
+function observeLanguageMutations() {
+  if (languageObserver) languageObserver.observe(document.body, LANGUAGE_OBSERVER_OPTIONS);
+}
 function applyLanguage() {
+  // Disconnect while applying a complete language pass. This prevents the observer
+  // from re-processing thousands of text/attribute mutations created by translation.
+  if (languageObserver) languageObserver.disconnect();
   document.documentElement.lang = currentLanguage;
   const switcher = refs.languageSwitch;
   if (switcher) switcher.querySelectorAll('[data-language]').forEach(button => {
@@ -2045,6 +2222,7 @@ function applyLanguage() {
     button.classList.toggle('on', active);
   });
   localizeSubtree(document.body);
+  observeLanguageMutations();
 }
 function setLanguage(language) {
   currentLanguage = language === 'bg' ? 'bg' : 'en';
@@ -2054,19 +2232,32 @@ function setLanguage(language) {
 function installLanguageObserver() {
   if (languageObserver) languageObserver.disconnect();
   languageObserver = new MutationObserver(records => {
+    // Handle a batch while disconnected so translated mutations cannot recursively
+    // schedule another full localization pass.
+    languageObserver.disconnect();
+    const roots = new Set();
+    const addRoot = node => {
+      if (!node || (node.nodeType === Node.ELEMENT_NODE && node.closest('[data-i18n-ignore]'))) return;
+      for (const existing of roots) {
+        if (existing === node || (existing.nodeType === Node.ELEMENT_NODE && existing.contains && existing.contains(node))) return;
+      }
+      for (const existing of [...roots]) {
+        if (node.nodeType === Node.ELEMENT_NODE && node.contains && node.contains(existing)) roots.delete(existing);
+      }
+      roots.add(node);
+    };
     for (const record of records) {
-      if (record.type === 'characterData') localizeSubtree(record.target);
+      if (record.type === 'characterData') addRoot(record.target);
       else if (record.type === 'attributes') {
         if (!record.target.closest || !record.target.closest('[data-i18n-ignore]')) updateLocalizedAttribute(record.target, record.attributeName);
       } else {
-        record.addedNodes.forEach(localizeSubtree);
+        record.addedNodes.forEach(addRoot);
       }
     }
+    roots.forEach(localizeSubtree);
+    observeLanguageMutations();
   });
-  languageObserver.observe(document.body, {
-    subtree: true, childList: true, characterData: true, attributes: true,
-    attributeFilter: ['title', 'aria-label', 'placeholder', 'alt']
-  });
+  observeLanguageMutations();
 }
 
 /* ---------- markup ---------- */
@@ -2292,6 +2483,17 @@ async function recordAccountUse(code, role, action) {
       body: JSON.stringify({ ally_code: String(code), role, action })
     });
   } catch (_) { /* Activity logging must never interrupt account selection. */ }
+}
+async function recordFleetPriorityClick(stateAfterClick, selectedShipCount) {
+  // Activity logging is deliberately fire-and-forget from the UI's perspective.
+  if (!(await ensureActivitySession())) return;
+  try {
+    await fetch('/api/activity/fleet-priority', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-RaidHub-Activity': 'fleet-priority-click' },
+      body: JSON.stringify({ state: stateAfterClick, selected_ship_count: selectedShipCount })
+    });
+  } catch (_) { /* Activity logging must never interrupt Fleet Priority. */ }
 }
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtCode = d => `${d.slice(0,3)}-${d.slice(3,6)}-${d.slice(6,9)}`;
@@ -4589,7 +4791,6 @@ function fleetConditionalLine(label, description, ships, infoKey) {
   return `<div class="fleet-conditional-line">
     <div class="fleet-conditional-head">
       <span class="fleet-tier-number fleet-conditional-number">${label}</span>
-      <span class="fleet-conditional-separator">|</span>
       <strong class="fleet-conditional-description">${description}</strong>
       <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
     </div>
@@ -4645,7 +4846,7 @@ function fleetTagReferenceHTML(ships) {
   }).join('');
   const conditional = fleetConditionalReferenceHTML(ships);
   return `<section class="fleet-priority-checks">
-    <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><span class="fleet-priority-checks-inline"> - Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
+    <h3 class="fleet-priority-checks-title"><span>AI REINFORCE ORDER</span><span class="fleet-priority-checks-inline"> - Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
     <div class="fleet-checks-panel">
       <div class="fleet-tier-list">${straight}</div>
       ${conditional}
@@ -4842,6 +5043,9 @@ async function loadFleetShipCatalog(force = false) {
   }
 }
 function onFleetPriorityBtn() {
+  const nextState = fleetPriority.open ? 'closed' : 'opened';
+  const selectedShipCount = fleetPriority.selected.filter(Boolean).length;
+  void recordFleetPriorityClick(nextState, selectedShipCount);
   if (fleetPriority.open) {
     fleetPriority.open = false;
     closeFleetPicker(true);
