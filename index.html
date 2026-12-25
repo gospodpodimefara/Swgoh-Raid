@@ -1417,6 +1417,53 @@ button { font-family: inherit; }
   .fleet-rank-legend-item img { width:23px; height:23px; }
 }
 
+/* Keep conditional explanations aligned regardless of badge-label width. */
+.fleet-conditional-head {
+  display:grid!important;
+  grid-template-columns:126px minmax(0,1fr) 24px!important;
+  align-items:start!important;
+  gap:10px!important;
+  min-width:0;
+}
+.fleet-conditional-number {
+  justify-self:start;
+  align-self:start;
+}
+.fleet-conditional-description {
+  display:block;
+  align-self:start;
+  min-width:0;
+  margin:2px 0 0;
+  color:var(--text)!important;
+  font:700 11px/1.45 var(--font-body)!important;
+  overflow-wrap:anywhere;
+}
+.fleet-priority-term {
+  color:#ead6a1!important;
+  font-weight:800!important;
+  text-shadow:0 0 8px rgba(234,214,161,.12);
+}
+.fleet-conditional-line .fleet-info-btn {
+  justify-self:end;
+  align-self:start;
+  margin:0!important;
+}
+@media (max-width:760px) {
+  .fleet-conditional-head {
+    grid-template-columns:122px minmax(0,1fr) 24px!important;
+    gap:8px!important;
+  }
+  .fleet-conditional-description { font-size:11px!important; line-height:1.4!important; }
+}
+@media (max-width:390px) {
+  .fleet-conditional-head {
+    grid-template-columns:116px minmax(0,1fr) 23px!important;
+    gap:6px!important;
+  }
+  .fleet-conditional-number { padding:0 7px!important; font-size:10px!important; }
+  .fleet-conditional-description { font-size:10px!important; line-height:1.35!important; }
+}
+
 </style>
 </head>
 <body>
@@ -2222,6 +2269,7 @@ function applyLanguage() {
     button.classList.toggle('on', active);
   });
   localizeSubtree(document.body);
+  updateFleetConditionalDescriptions();
   observeLanguageMutations();
 }
 function setLanguage(language) {
@@ -4787,14 +4835,39 @@ function fleetTierLine(tier, label, ships) {
     <div class="fleet-tier-ships">${ships.map(fleetTierShipTile).join('')}</div>
   </div>`;
 }
-function fleetConditionalLine(label, description, ships, infoKey) {
-  return `<div class="fleet-conditional-line">
-    <div class="fleet-conditional-head">
-      <span class="fleet-tier-number fleet-conditional-number" data-i18n-ignore>${label}</span>
-      <strong class="fleet-conditional-description">${description}</strong>
-      <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
+const FLEET_CONDITIONAL_COPY = {
+  team_heal: {
+    en: 'Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.',
+    bg: 'Приоритетът се променя според здравето на отбора. Ако проверката е успешна, редът се премества между Reinforce и AOE. В противен случай корабът попада в None.'
+  },
+  kill: {
+    en: 'Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.',
+    bg: 'Приоритетът се променя според здравето на вражеските кораби. Ако проверката е успешна, редът се премества между Reinforce и Damage. В противен случай корабът попада в None.'
+  },
+  enemy_dispel: {
+    en: 'Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.',
+    bg: 'Приоритетът се променя според ефектите върху врага. Ако проверката е успешна, редът се премества между AOE и Damage. В противен случай корабът попада в None.'
+  }
+};
+function fleetConditionalDescriptionHTML(infoKey) {
+  const entry = FLEET_CONDITIONAL_COPY[infoKey];
+  const copy = entry ? (currentLanguage === 'bg' ? entry.bg : entry.en) : '';
+  return esc(copy).replace(/\b(Priority|Reinforce|AOE|Damage|None)\b/g, term => `<span class=\"fleet-priority-term\" data-i18n-ignore>${term}</span>`);
+}
+function updateFleetConditionalDescriptions(root = document) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.fleet-conditional-description[data-fleet-copy]').forEach(node => {
+    node.innerHTML = fleetConditionalDescriptionHTML(node.dataset.fleetCopy);
+  });
+}
+function fleetConditionalLine(label, infoKey, ships) {
+  return `<div class=\"fleet-conditional-line\">
+    <div class=\"fleet-conditional-head\">
+      <span class=\"fleet-tier-number fleet-conditional-number\" data-i18n-ignore>${label}</span>
+      <strong class=\"fleet-conditional-description\" data-fleet-copy=\"${infoKey}\" data-i18n-ignore>${fleetConditionalDescriptionHTML(infoKey)}</strong>
+      <button type=\"button\" class=\"fleet-info-btn\" data-fleet-info=\"${infoKey}\" aria-label=\"More about ${label}\" title=\"More about ${label}\">i</button>
     </div>
-    <div class="fleet-conditional-ships">${(ships || []).map(fleetTierShipTile).join('')}</div>
+    <div class=\"fleet-conditional-ships\">${(ships || []).map(fleetTierShipTile).join('')}</div>
   </div>`;
 }
 function fleetConditionalWarnings(selected) {
@@ -4830,9 +4903,9 @@ function fleetWarningHTML(selected) {
 }
 function fleetConditionalReferenceHTML(ships) {
   const lines = [
-    fleetConditionalLine('Team Heal', 'Priority changes based on team health, if the check is true the order jump to between Reinforce and AOE, otherwise it falls under None.', fleetShipsForTags(ships, ['team_heal_excluding_self']), 'team_heal'),
-    fleetConditionalLine('Kill', 'Priority changes based on enemy ship health, if the check is true the order jump to between Reinforce and Damage, otherwise it falls under None.', fleetShipsForTags(ships, ['kill']), 'kill'),
-    fleetConditionalLine('Enemy Dispel', 'Priority changes based on the buffs the enemy has, if the check is true the order jump to between AOE and Damage, otherwise it falls under None.', fleetShipsForTags(ships, ['enemy_dispel']), 'enemy_dispel')
+    fleetConditionalLine('Team Heal', 'team_heal', fleetShipsForTags(ships, ['team_heal_excluding_self'])),
+    fleetConditionalLine('Kill', 'kill', fleetShipsForTags(ships, ['kill'])),
+    fleetConditionalLine('Enemy Dispel', 'enemy_dispel', fleetShipsForTags(ships, ['enemy_dispel']))
   ].join('');
   return `<section class="fleet-priority-checks fleet-conditional-section">
     <h3 class="fleet-priority-checks-title"><span>CONDITIONAL REINFORCEMENTS</span><span class="fleet-priority-checks-inline"> - Ships that can jump between tiers if the opportunity arises, otherwise they're in the <span data-i18n-ignore>None</span> category with the rest of the ships there.</span></h3>
