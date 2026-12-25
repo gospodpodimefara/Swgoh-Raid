@@ -282,30 +282,51 @@ document.querySelectorAll('[data-language]').forEach(button => {
 applyMaintenanceLanguage(currentLanguage);
 
 /*
- * Only the maintenance page polls for the site returning to service.
- * The normal RaidHub page has no corresponding poll, so enabling maintenance
- * never automatically refreshes visitors into this page.
+ * The maintenance page checks for the normal site returning to service.
+ * The normal RaidHub page has its own check for maintenance starting, so the
+ * handoff works in both directions without either page polling the other.
  */
 let completionNavigationStarted = false;
+let maintenanceStatusRequestInFlight = false;
 async function checkMaintenanceCompletion() {
-  if (completionNavigationStarted || document.visibilityState === 'hidden') return;
+  if (completionNavigationStarted || maintenanceStatusRequestInFlight || document.visibilityState === 'hidden') return;
+
+  maintenanceStatusRequestInFlight = true;
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 5000);
   try {
     const response = await fetch('/maintenance-status?check=' + Date.now(), {
-      method: 'GET', cache: 'no-store', credentials: 'same-origin',
-      headers: {'Accept': 'application/json'}
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: {'Accept': 'application/json'},
+      signal: controller.signal
     });
     if (!response.ok) return;
+
     const status = await response.json();
     if (status && status.maintenance === false) {
       completionNavigationStarted = true;
-      window.location.reload();
+      window.location.replace('/');
     }
   } catch (_) {
     // A temporary connection failure should not interrupt the maintenance page.
+    // The next scheduled check will retry automatically.
+  } finally {
+    window.clearTimeout(timeoutId);
+    maintenanceStatusRequestInFlight = false;
   }
 }
-window.setTimeout(checkMaintenanceCompletion, 2500);
-window.setInterval(checkMaintenanceCompletion, 5000);
+
+// Check shortly after the page opens, then keep checking while it is visible.
+window.setTimeout(checkMaintenanceCompletion, 1500);
+window.setInterval(checkMaintenanceCompletion, 3000);
+
+// Do not make a visitor wait for the next interval after returning to this tab.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkMaintenanceCompletion();
+});
+window.addEventListener('pageshow', checkMaintenanceCompletion);
 </script>
 </body>
 </html>

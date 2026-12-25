@@ -6407,6 +6407,44 @@ window.addEventListener('resize', () => { sizeSky(); seedSky(); if (REDUCED) dra
 sizeSky(); seedSky();
 mount();
 if (REDUCED) drawSky(performance.now()); else requestAnimationFrame(loop);
+
+/*
+ * Keep already-open RaidHub tabs in sync with runtime maintenance mode.
+ * The server leaves /maintenance-status available while API routes are paused.
+ * When maintenance begins, navigate to / so app.py serves maintenance.html.
+ * The maintenance page has the matching poll that returns visitors here
+ * once the flag is removed.
+ */
+let maintenanceNavigationStarted = false;
+let maintenanceStatusCheckRunning = false;
+async function checkForMaintenanceMode() {
+  if (maintenanceNavigationStarted || maintenanceStatusCheckRunning || document.visibilityState === 'hidden') return;
+  maintenanceStatusCheckRunning = true;
+  try {
+    const response = await fetch('/maintenance-status?check=' + Date.now(), {
+      method: 'GET',
+      cache: 'no-store',
+      credentials: 'same-origin',
+      headers: {'Accept': 'application/json'}
+    });
+    if (!response.ok) return;
+    const status = await response.json();
+    if (status && status.maintenance === true) {
+      maintenanceNavigationStarted = true;
+      window.location.replace('/');
+    }
+  } catch (_) {
+    // Keep the normal site usable during brief network interruptions.
+    // The next poll will retry and switch pages once the status endpoint responds.
+  } finally {
+    maintenanceStatusCheckRunning = false;
+  }
+}
+window.setTimeout(checkForMaintenanceMode, 1000);
+window.setInterval(checkForMaintenanceMode, 3000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') checkForMaintenanceMode();
+});
 </script>
 </body>
 </html>
