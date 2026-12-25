@@ -1163,13 +1163,13 @@ button { font-family: inherit; }
 .fleet-checks-panel { display:grid; gap:9px; min-width:0; padding:9px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.2); box-shadow:inset 0 1px rgba(255,255,255,.025); }
 .fleet-tier-list { display:grid; gap:8px; min-width:0; }
 .fleet-conditional-block { display:grid; gap:8px; min-width:0; padding-top:9px; border-top:1px solid rgba(255,255,255,.1); }
-.fleet-conditional-line { position:relative; display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(255,255,255,.11); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
-.fleet-conditional-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px; min-width:0; padding-right:32px; }
-/* The conditional label mirrors the weight and hierarchy of the numbered tier labels. */
-.fleet-conditional-label { display:inline; color:var(--text); font:800 13px/1.25 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
-.fleet-conditional-separator { color:var(--text); font:800 12px/1.35 var(--font-body); }
-.fleet-conditional-description { display:inline; min-width:0; color:var(--text); font:800 12px/1.35 var(--font-body); }
-.fleet-conditional-line .fleet-info-btn { position:absolute; top:9px; right:9px; color:var(--accent2); }
+/* Conditional checks use the exact same row/card treatment as numbered checks. */
+.fleet-conditional-line { display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(255,255,255,.11); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
+.fleet-conditional-head { display:flex; align-items:center; gap:8px; min-height:27px; min-width:0; }
+.fleet-conditional-number { width:auto; min-width:27px; padding:0 8px; white-space:nowrap; font-size:10px; letter-spacing:.035em; }
+.fleet-conditional-separator { flex:none; color:var(--text); font:800 12px/1.35 var(--font-body); }
+.fleet-conditional-description { flex:1 1 auto; min-width:0; color:var(--text); font:800 12px/1.35 var(--font-body); }
+.fleet-conditional-line .fleet-info-btn { flex:none; margin-left:auto; color:var(--accent2); }
 .fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:flex-start; gap:9px; min-width:0; }
 
 /* Conditional-order notes are informational, not an error state. */
@@ -1246,7 +1246,6 @@ button { font-family: inherit; }
   .fleet-tier-ship { width:118px; }
   .fleet-tier-ship img { width:112px; height:78px; }
   .fleet-tier-ship span { font-size:10px; }
-  .fleet-conditional-line { padding-right:39px; }
   .fleet-warning-line { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px 8px; }
   .fleet-warning-ship { gap:4px; }
   .fleet-warning-ship img { width:40px; height:35px; }
@@ -4587,15 +4586,14 @@ function fleetTierLine(tier, label, ships) {
   </div>`;
 }
 function fleetConditionalLine(label, description, ships, infoKey) {
-  if (!ships.length) return '';
   return `<div class="fleet-conditional-line">
     <div class="fleet-conditional-head">
-      <strong class="fleet-conditional-label">${label}</strong>
+      <span class="fleet-tier-number fleet-conditional-number">${label}</span>
       <span class="fleet-conditional-separator">|</span>
       <strong class="fleet-conditional-description">${description}</strong>
       <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
     </div>
-    <div class="fleet-conditional-ships">${ships.map(fleetTierShipTile).join('')}</div>
+    <div class="fleet-conditional-ships">${(ships || []).map(fleetTierShipTile).join('')}</div>
   </div>`;
 }
 function fleetConditionalWarnings(selected) {
