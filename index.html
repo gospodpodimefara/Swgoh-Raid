@@ -1102,6 +1102,140 @@ button { font-family: inherit; }
   .guildbox:not([hidden]) { animation:none !important; }
 }
 
+
+/* ---- Fleet Priority ------------------------------------------------------- */
+.fleet-priority-btn { --fleet-accent:#a8d7ff; background:linear-gradient(135deg,#83c8ff,#b9a7ff); }
+.fleet-priority-btn.on { box-shadow:0 0 0 3px rgba(131,200,255,.22),0 0 22px -6px #83c8ff; }
+.fleet-priority-box { padding:24px 22px 22px; display:grid; gap:20px; }
+.fleet-priority-box[hidden] { display:none; }
+.fleet-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.fleet-heading h2 { margin:0; color:#b9dfff; font:800 14px var(--font-display); letter-spacing:.14em; }
+.fleet-heading p { margin:5px 0 0; color:var(--muted); font:600 13px/1.35 var(--font-body); }
+.fleet-slot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.fleet-slot-wrap { position:relative; min-width:0; }
+.fleet-slot-card { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; min-width:0; min-height:178px; padding:12px 9px 10px; border:1px solid rgba(143,180,255,.28); border-radius:14px; background:linear-gradient(155deg,rgba(17,30,54,.68),rgba(0,0,0,.34)); color:var(--text); cursor:pointer; transition:border-color .18s,background .18s,transform .18s,box-shadow .18s; }
+.fleet-slot-card:hover { border-color:#83c8ff; background:rgba(48,84,125,.22); transform:translateY(-2px); box-shadow:0 8px 24px -17px #83c8ff; }
+.fleet-slot-label { align-self:flex-start; color:#9fb4ca; font:800 9px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
+.fleet-slot-portrait { display:grid; place-items:center; width:100%; height:104px; margin:4px 0 5px; }
+.fleet-slot-portrait img { display:block; max-width:100%; width:128px; height:100px; object-fit:contain; filter:drop-shadow(0 5px 8px rgba(0,0,0,.5)); }
+.fleet-ship-placeholder { display:grid; place-items:center; width:58px; height:58px; border:1px dashed rgba(143,180,255,.35); border-radius:50%; color:#91b8e3; font:300 28px var(--font-body); }
+.fleet-slot-empty { display:grid; place-items:center; width:68px; height:68px; border:1px dashed rgba(143,180,255,.48); border-radius:50%; color:#91b8e3; font:300 35px/1 var(--font-body); background:rgba(0,0,0,.18); }
+.fleet-slot-name { width:100%; min-height:30px; color:#f4f1e8; text-align:center; font:700 12px/1.18 var(--font-body); overflow-wrap:anywhere; }
+.fleet-slot-tag { margin-top:3px; color:#91b6d8; font:600 9px var(--font-mono); text-align:center; }
+.fleet-slot-rank { position:absolute; z-index:2; top:7px; right:7px; width:38px; height:32px; object-fit:contain; filter:drop-shadow(0 2px 3px #000); }
+.fleet-slot-clear { position:absolute; top:7px; left:7px; z-index:3; display:grid; place-items:center; width:23px; height:23px; padding:0; border:1px solid rgba(255,120,120,.35); border-radius:50%; color:#ffaaaa; background:rgba(0,0,0,.55); font:500 16px/1 var(--font-body); cursor:pointer; }
+.fleet-slot-clear:hover { border-color:#ff7777; background:rgba(100,20,25,.7); }
+.fleet-subpanel { min-width:0; padding:14px 15px; border:1px solid rgba(143,180,255,.2); border-radius:13px; background:rgba(0,0,0,.22); }
+.fleet-subtitle { margin:0 0 11px; color:#b9dfff; font:800 10px var(--font-display); letter-spacing:.14em; text-transform:uppercase; }
+.fleet-ranked-list { display:grid; gap:7px; }
+.fleet-ranked-row { display:grid; grid-template-columns:42px 62px 10px minmax(0,1fr) auto; align-items:center; gap:10px; min-width:0; padding:7px 9px; border:1px solid rgba(143,180,255,.14); border-radius:9px; background:rgba(0,0,0,.22); }
+.fleet-ranked-marker { width:38px; height:32px; object-fit:contain; }
+.fleet-ranked-ship { width:60px; height:48px; object-fit:contain; filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)); }
+.fleet-ranked-colon { color:#b9dfff; font:800 16px var(--font-mono); text-align:center; }
+.fleet-ranked-copy { min-width:0; display:grid; gap:2px; }
+.fleet-ranked-copy strong { color:#f7f3e8; font:700 13px/1.15 var(--font-body); overflow-wrap:anywhere; }
+.fleet-ranked-copy small { color:#8f9db3; font:600 10px var(--font-mono); }
+.fleet-ranked-slot { color:#8f9db3; text-align:right; white-space:nowrap; font:600 10px var(--font-mono); }
+.fleet-priority-explanation { margin:11px 1px 0; color:#c7cddd; font:600 12px/1.4 var(--font-body); }
+.fleet-priority-explanation strong { color:#b9dfff; }
+.fleet-conditional-warning { display:grid; gap:9px; padding:12px 13px; border:1px solid rgba(255,91,91,.76); border-left:5px solid #ff5b5b; border-radius:10px; background:linear-gradient(100deg,rgba(110,15,20,.3),rgba(0,0,0,.25)); color:#ffe4e4; }
+.fleet-warning-heading { display:flex; align-items:center; gap:8px; color:#ffaaaa; font:800 10px var(--font-display); letter-spacing:.12em; }
+.fleet-warning-heading svg { width:16px; height:16px; flex:none; }
+.fleet-warning-copy { color:#f2dede; font:600 12px/1.35 var(--font-body); }
+.fleet-warning-list { display:grid; gap:7px; }
+.fleet-warning-line { display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:7px 8px; border:1px solid rgba(255,130,130,.18); border-radius:8px; background:rgba(0,0,0,.22); color:#ffe8e8; font:600 12px/1.3 var(--font-body); }
+.fleet-warning-line img { width:35px; height:30px; object-fit:contain; filter:drop-shadow(0 2px 3px #000); }
+.fleet-warning-line strong { color:#fff; font-weight:800; }
+.fleet-warning-line em { color:#ffc0a6; font-style:normal; }
+.fleet-warning-footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; color:#e7caca; font:600 11px var(--font-body); }
+.fleet-info-btn { display:inline-grid; place-items:center; flex:none; width:20px; height:20px; padding:0; border:1px solid currentColor; border-radius:50%; background:rgba(0,0,0,.24); color:#9dcfff; font:800 12px/1 var(--font-body); cursor:pointer; }
+.fleet-info-btn:hover { color:#fff; background:rgba(131,200,255,.18); box-shadow:0 0 10px -4px #83c8ff; }
+.fleet-tag-reference { display:grid; gap:13px; }
+.fleet-tag-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 12px; }
+.fleet-tag-row { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; padding:6px 8px; border-bottom:1px solid rgba(143,180,255,.12); color:#d5d9e3; font:600 12px var(--font-body); }
+.fleet-tag-row code { color:#8ebfe9; font:600 10px var(--font-mono); }
+.fleet-tag-row .fleet-tag-position { flex:none; color:#93a5ba; font:600 10px var(--font-mono); }
+.fleet-conditional-tags { display:grid; gap:7px; padding-top:10px; border-top:1px solid rgba(143,180,255,.16); }
+.fleet-conditional-tag { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:7px 9px; border:1px solid rgba(255,170,115,.18); border-radius:8px; background:rgba(90,45,20,.12); color:#f0d7c3; font:700 12px var(--font-body); }
+.fleet-conditional-tag span { min-width:0; }
+.fleet-conditional-tag code { display:block; margin-top:2px; color:#c99e80; font:600 10px var(--font-mono); }
+.fleet-conditional-tag .fleet-info-btn { color:#ffc49c; }
+.fleet-empty-note,.fleet-catalog-status { padding:20px 10px; color:var(--muted); text-align:center; font:600 13px var(--font-body); }
+.fleet-catalog-warning { padding:9px 11px; border:1px solid rgba(255,157,46,.4); border-radius:8px; color:#ffcf91; background:rgba(110,60,10,.12); font:600 11px/1.35 var(--font-body); }
+
+/* Right-hand ship assignment drawer. Its row list owns the scroll area. */
+.fleet-picker-panel { top:14px; bottom:14px; max-height:none; display:flex; flex-direction:column; gap:10px; overflow:hidden; padding:12px; }
+.fleet-picker-head { display:flex; align-items:center; gap:8px; min-height:36px; }
+.fleet-picker-title { flex:1; min-width:0; color:#b9dfff; font:800 11px var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
+.fleet-picker-title small { display:block; margin-top:3px; color:var(--muted); font:600 10px var(--font-body); letter-spacing:.02em; text-transform:none; }
+.fleet-picker-search { display:flex; align-items:center; gap:9px; min-height:42px; padding:0 11px; border:1px solid rgba(143,180,255,.35); border-radius:10px; background:rgba(0,0,0,.4); }
+.fleet-picker-search svg { width:18px; height:18px; flex:none; color:#9ecfff; }
+.fleet-picker-search input { width:100%; min-width:0; height:40px; padding:0; border:0; outline:0; color:#f4f1e8; background:transparent; font:600 13px var(--font-body); }
+.fleet-picker-search input::placeholder { color:#818ba0; }
+.fleet-picker-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font:600 10px var(--font-mono); }
+.fleet-picker-clear { padding:5px 8px; border:1px solid rgba(255,125,125,.3); border-radius:6px; color:#ffabab; background:rgba(90,20,20,.15); font:700 9px var(--font-display); letter-spacing:.06em; cursor:pointer; }
+.fleet-picker-clear:hover { border-color:#ff8585; background:rgba(90,20,20,.35); }
+.fleet-picker-list { flex:1; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; gap:8px; overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding:2px 3px 5px 0; }
+.fleet-ship-entry { min-width:0; }
+.fleet-ship-choice { position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; width:100%; min-height:138px; padding:8px 6px; border:1px solid rgba(143,180,255,.18); border-radius:10px; color:#eee; background:rgba(0,0,0,.28); cursor:pointer; text-align:center; transition:border-color .16s,background .16s,transform .16s; }
+.fleet-ship-choice:hover:not(:disabled) { transform:translateY(-2px); border-color:#9bcfff; background:rgba(55,91,132,.2); }
+.fleet-ship-choice:disabled { opacity:.42; cursor:not-allowed; filter:grayscale(.4); }
+.fleet-ship-choice img { display:block; width:100%; height:76px; object-fit:contain; filter:drop-shadow(0 3px 5px #000); }
+.fleet-ship-choice strong { color:#f5f2e9; font:700 11px/1.12 var(--font-body); overflow-wrap:anywhere; }
+.fleet-ship-choice small { color:#90a6c0; font:600 9px var(--font-mono); }
+.fleet-ship-used { position:absolute; top:6px; right:6px; padding:2px 5px; border-radius:4px; color:#ffe1a3; background:rgba(0,0,0,.78); font:700 8px var(--font-display); }
+.fleet-picker-panel.is-opening .fleet-picker-head,.fleet-picker-panel.is-opening .fleet-picker-search,.fleet-picker-panel.is-opening .fleet-picker-toolbar { animation:altPanelHeaderIn 230ms cubic-bezier(.16,1,.3,1) both; }
+.fleet-picker-panel.is-opening .fleet-ship-entry { animation:altTeamRise 240ms cubic-bezier(.16,1,.3,1) both; animation-delay:calc(45ms + var(--row-index,0) * 5ms); }
+.fleet-picker-panel.is-closing .fleet-ship-entry { animation:altTeamSink 110ms ease-in both; }
+
+/* Shared conditional-information dialog, opened from either the warning or the conditional tag legend. */
+.fleet-info-layer { position:fixed; z-index:110; inset:0; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.fleet-info-layer[hidden] { display:none; }
+.fleet-info-dialog { position:relative; width:min(620px,100%); max-height:min(82vh,760px); overflow:auto; padding:20px 20px 18px; border:1px solid rgba(143,180,255,.4); border-radius:16px; color:#f4f1e8; background:rgba(5,9,20,.98); box-shadow:0 18px 70px rgba(0,0,0,.78),0 0 35px -14px #83c8ff; font-family:var(--font-body); }
+.fleet-info-dialog h3 { margin:0 34px 12px 0; color:#b9dfff; font:800 12px var(--font-display); letter-spacing:.13em; }
+.fleet-info-dialog p { margin:0 0 10px; color:#d6dbe7; font:600 13px/1.45 var(--font-body); }
+.fleet-info-dialog p:last-child { margin-bottom:0; }
+.fleet-info-dialog strong { color:#fff0c4; }
+.fleet-info-section { padding:10px 0; border-top:1px solid rgba(143,180,255,.16); }
+.fleet-info-section h4 { margin:0 0 5px; color:#ffcf9f; font:800 10px var(--font-display); letter-spacing:.1em; }
+.fleet-info-close { position:absolute; top:11px; right:11px; display:grid; place-items:center; width:28px; height:28px; border:1px solid rgba(143,180,255,.24); border-radius:50%; color:#b7c8dc; background:rgba(255,255,255,.04); font:400 20px/1 var(--font-body); cursor:pointer; }
+.fleet-info-close:hover { color:#fff; border-color:#9bcfff; }
+
+@media (min-width:1330px) {
+  #mount.fleet-picker-open .box { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
+  .fleet-picker-panel { left:980px; right:14px; width:auto; }
+}
+@media (max-width:760px) {
+  .fleet-priority-box { padding:17px 11px 15px; gap:14px; }
+  .fleet-slot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .fleet-slot-card { min-height:153px; padding:9px 6px 8px; }
+  .fleet-slot-portrait { height:87px; }
+  .fleet-slot-portrait img { height:84px; }
+  .fleet-slot-rank { width:32px; height:27px; top:5px; right:5px; }
+  .fleet-ranked-row { grid-template-columns:34px 48px 8px minmax(0,1fr); gap:7px; padding:6px; }
+  .fleet-ranked-marker { width:31px; height:27px; }
+  .fleet-ranked-ship { width:47px; height:40px; }
+  .fleet-ranked-slot { grid-column:3; text-align:left; }
+  .fleet-tag-list { grid-template-columns:1fr; gap:3px; }
+  .fleet-picker-panel:not([hidden]) { position:fixed; z-index:55; inset:8px; left:8px; right:8px; top:8px; bottom:8px; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:10px 8px; border-radius:16px; }
+  .fleet-picker-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .fleet-ship-choice { min-height:126px; padding:6px 5px; }
+  .fleet-ship-choice img { height:66px; }
+  .fleet-info-dialog { padding:18px 14px 14px; }
+}
+@media (max-width:380px) {
+  .fleet-slot-card { min-height:142px; }
+  .fleet-slot-portrait { height:76px; }
+  .fleet-slot-portrait img { height:75px; }
+  .fleet-slot-name { font-size:11px; }
+  .fleet-ship-choice strong { font-size:10px; }
+  .fleet-ship-choice img { height:58px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .fleet-picker-panel.is-opening,.fleet-picker-panel.is-closing,.fleet-picker-panel.is-opening * { animation:none !important; }
+  .fleet-slot-card,.fleet-ship-choice { transition:none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -1173,6 +1307,28 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['SCAN', 'СКАНИРАНЕ'],
   ['SCANNING', 'СКАНИРАНЕ...'],
   ['RAID READINESS', 'ГОТОВНОСТ ЗА РЕЙДА'],
+  ['FLEET PRIORITY', 'ПРИОРИТЕТ НА ФЛОТА'],
+  ['Assign up to four non-capital ships in the same order as your in-game reinforcement slots.', 'Задай до четири кораба, различни от капиталните, в същия ред като слотовете за подкрепления в играта.'],
+  ['Expected reinforcement calling order', 'Очакван ред за извикване на подкрепленията'],
+  ['Assign up to four ships above to see their expected calling order.', 'Задай до четири кораба по-горе, за да видиш очаквания ред за извикването им.'],
+  ['Priority I, II, III and IV', 'Приоритет I, II, III и IV'],
+  ['show the expected order in which the AI would call the selected ships.', 'показват очаквания ред, в който AI ще извика избраните кораби.'],
+  ['The decision-tree tag is checked first; reinforcement slot order breaks ties between ships carrying the same tag.', 'Първо се проверява тагът от дървото на решенията; редът на слотовете разрешава равенството между кораби със същия таг.'],
+  ['CONDITIONAL REINFORCEMENT ORDER', 'УСЛОВЕН РЕД НА ПОДКРЕПЛЕНИЯТА'],
+  ['These are possible order changes, not guaranteed calls.', 'Това са възможни промени в реда, а не гарантирани извиквания.'],
+  ['A listed ship can move ahead only when its corresponding battlefield check succeeds.', 'Посочен кораб може да изпревари друг само когато съответната проверка на бойното поле е успешна.'],
+  ['Read how these checks work', 'Виж как работят тези проверки'],
+  ['Straight-line reinforcement tags', 'Тагове за подкрепления с постоянен ред'],
+  ['Conditional tags', 'Условни тагове'],
+  ['ASSIGN REINFORCEMENT', 'ЗАДАЙ ПОДКРЕПЛЕНИЕ'],
+  ['Choose a ship for slot ', 'Избери кораб за слот '],
+  ['Search ship names or pilots…', 'Търси имена на кораби или пилоти…'],
+  ['All reinforcement ships · no capital ships', 'Всички кораби за подкрепление · без капитални кораби'],
+  ['No ships or pilots match that search.', 'Няма кораби или пилоти, съвпадащи с търсенето.'],
+  ['CLEAR SLOT', 'ИЗЧИСТИ СЛОТА'],
+  ['Loading the ship catalogue and caching ship portraits on this server…', 'Зареждане на каталога с кораби и локално кеширане на изображенията им…'],
+  ['Loading ship catalogue and caching portraits…', 'Зареждане на каталога и кеширане на изображенията…'],
+  ['Some ship definitions did not match the current localization catalogue:', 'Някои дефиниции на кораби не съвпадат с текущия каталог за локализация:'],
   ['Alternative teams', 'Алтернативни отбори'],
   ['Show alternative teams', 'Покажи алтернативните отбори'],
   ['Open strategy for this team', 'Отвори стратегията за този отбор'],
@@ -1874,11 +2030,15 @@ const template = () => `<div class="box main">
 </div>
 <div class="box sub strip">
   <button class="raid-btn" data-ref="raidBtn" type="button" disabled>RAID READINESS</button>
+  <button class="raid-btn fleet-priority-btn" data-ref="fleetPriorityBtn" type="button">FLEET PRIORITY</button>
   <div class="strip-note" data-ref="raidNote"></div>
 </div>
 <div class="box sub raidbox" data-ref="raidBox" hidden></div>
+<div class="box sub fleet-priority-box" data-ref="fleetPriorityBox" hidden></div>
 <div class="box sub guildbox" data-ref="guildBox" hidden></div>
 <aside class="altpanel" data-ref="altPanel" hidden aria-label="Alternative teams"></aside>
+<aside class="altpanel fleet-picker-panel" data-ref="fleetPickerPanel" hidden aria-label="Choose a reinforcement ship"></aside>
+<div class="fleet-info-layer" data-ref="fleetInfoLayer" hidden aria-hidden="true"></div>
 <aside class="altpanel guild-player-panel" data-ref="guildPlayerPanel" hidden aria-label="Guild member top teams"></aside>
 <div class="strategy-layer" data-ref="strategyLayer" hidden aria-hidden="true"></div>
 <footer class="legal-footer" aria-label="Legal information">
@@ -2082,6 +2242,13 @@ function mount() {
     if (img.hasAttribute('data-fallback-on-error')) imgFail(img);
   }, true);
   refs.raidBtn.addEventListener('click', onRaidBtn);
+  refs.fleetPriorityBtn.addEventListener('click', onFleetPriorityBtn);
+  refs.fleetPriorityBox.addEventListener('click', onFleetPriorityBoxClick);
+  refs.fleetPriorityBox.addEventListener('error', event => { const img = event.target; if (img instanceof HTMLImageElement && img.hasAttribute('data-fleet-image')) { img.classList.add('is-missing'); img.hidden = true; } }, true);
+  refs.fleetPickerPanel.addEventListener('click', onFleetPickerClick);
+  refs.fleetPickerPanel.addEventListener('input', event => { if (event.target.matches('[data-fleet-search]')) { fleetPriority.search = event.target.value; renderFleetPickerResults(); } });
+  refs.fleetPickerPanel.addEventListener('error', event => { const img = event.target; if (img instanceof HTMLImageElement && img.hasAttribute('data-fleet-image')) img.hidden = true; }, true);
+  refs.fleetInfoLayer.addEventListener('click', event => { if (event.target === refs.fleetInfoLayer || event.target.closest('[data-fleet-info-close]')) closeFleetInfo(); });
   refs.guildBtn.addEventListener('click', onGuildBtn);
   refs.guildBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onGuildBtn(); } });
   refs.guildBox.addEventListener('error', event => {
@@ -2165,6 +2332,8 @@ function mount() {
   }, true);
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
+    if (!refs.fleetInfoLayer.hidden) { closeFleetInfo(); return; }
+    if (fleetPriority.pickerOpen) { closeFleetPicker(); return; }
     if (strategy.open) { closeStrategy(); return; }
     if (guildReadiness.selectedPlayerId) { closeGuildPlayerPanel(); return; }
     if (raid.alt) { raid.alt = null; renderAlt(); }
@@ -2412,7 +2581,7 @@ function renderRoles() {
   refs.refresh.setAttribute('aria-busy', state.refreshing ? 'true' : 'false');
   updateRefreshQuotaDisplay();
 }
-function update() { renderMask(); renderActive(); renderHeader(); renderRoles(); renderStatus(); renderRaid(); renderGuildReadiness(); }
+function update() { renderMask(); renderActive(); renderHeader(); renderRoles(); renderStatus(); renderRaid(); renderGuildReadiness(); renderFleetPriority(); }
 
 
 /* =====================================================================
@@ -2771,6 +2940,21 @@ function renderAlt() {
     if (p._altOpenTimer) { clearTimeout(p._altOpenTimer); p._altOpenTimer = null; }
   }
   p.style.setProperty('--alt-row-count', p.querySelectorAll('.ar-entry').length || 1);
+}
+function closeAltPanelImmediately() {
+  const panel = refs.altPanel;
+  if (!panel) return;
+  if (panel._altCloseTimer) { clearTimeout(panel._altCloseTimer); panel._altCloseTimer = null; }
+  if (panel._altOpenTimer) { clearTimeout(panel._altOpenTimer); panel._altOpenTimer = null; }
+  panel.hidden = true;
+  panel.classList.remove('is-opening', 'is-closing');
+  panel.dataset.visible = 'false';
+  panel.dataset.altId = '';
+  panel.setAttribute('aria-hidden', 'true');
+  panel.innerHTML = '';
+  refs.mount.classList.remove('alt-open');
+  raid.alt = null;
+  if (document.body.classList.contains('alt-active')) setAltBackgroundLock(false);
 }
 function openAlt(id) {
   raid.alt = (raid.alt && raid.alt.id === id) ? null : { id };
@@ -4066,6 +4250,368 @@ const resolveDef = (d, eff) => ({ ...d, ...(d.by ? d.by[eff] : {}) });
 const RAID_NAMES = [...new Set(RAID_TEAMS.flatMap(d => ['low', 'high'].flatMap(e => { const r = resolveDef(d, e); return [...r.leaders, ...r.core, ...r.alts]; })))];
 
 const raid = { open: false, loading: false, code: null, failed: null, data: null, error: '', effort: 'high', key: '', alt: null, sel: {}, view: null };
+
+const FLEET_PRIORITY_COOKIE = 'raid-hub-fleet-priority-v1';
+const FLEET_PRIORITY_FALLBACK_KEY = 'raid-hub-fleet-priority-v1';
+function readFleetPrioritySlots() {
+  const parse = raw => {
+    try {
+      const value = JSON.parse(raw);
+      if (!Array.isArray(value)) return null;
+      return Array.from({ length: 4 }, (_, i) => typeof value[i] === 'string' ? value[i] : null);
+    } catch (_) { return null; }
+  };
+  try {
+    const cookie = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith(FLEET_PRIORITY_COOKIE + '='));
+    if (cookie) {
+      const fromCookie = parse(decodeURIComponent(cookie.slice(FLEET_PRIORITY_COOKIE.length + 1)));
+      if (fromCookie) return fromCookie;
+    }
+  } catch (_) {}
+  try { return parse(localStorage.getItem(FLEET_PRIORITY_FALLBACK_KEY) || 'null') || [null, null, null, null]; }
+  catch (_) { return [null, null, null, null]; }
+}
+function saveFleetPrioritySlots() {
+  const payload = JSON.stringify(fleetPriority.selected);
+  try {
+    const secure = location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = `${FLEET_PRIORITY_COOKIE}=${encodeURIComponent(payload)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  } catch (_) {}
+  // Local-only fallback for browsers that reject first-party cookies. Nothing is sent to the server.
+  try { localStorage.setItem(FLEET_PRIORITY_FALLBACK_KEY, payload); } catch (_) {}
+}
+const fleetPriority = {
+  open: false,
+  ships: null,
+  loading: false,
+  error: '',
+  selected: readFleetPrioritySlots(),
+  pickerOpen: false,
+  activeSlot: null,
+  search: '',
+  catalogWarnings: []
+};
+const FLEET_TREE_POSITION = {
+  priority: 2, reinforce: 3, revive: 4, summon: 5,
+  team_heal: 6, team_heal_excluding_self: 8, self_heal: 10,
+  kill: 11, target_lock: 12, ally_dispel: 13, self_dispel: 14,
+  aoe: 15, enemy_dispel: 16, damage: 18, taunt: 19, default_special: 20, none: 21
+};
+const FLEET_TAG_LABELS = {
+  priority: 'Priority', reinforce: 'Reinforce', revive: 'Revive', summon: 'Summon',
+  team_heal: 'Team Heal', team_heal_excluding_self: 'Team Heal Excluding Self', self_heal: 'Self Heal',
+  kill: 'Kill', target_lock: 'Target Lock', ally_dispel: 'Ally Dispel', self_dispel: 'Self Dispel',
+  aoe: 'AOE', enemy_dispel: 'Enemy Dispel', damage: 'Damage', taunt: 'Taunt',
+  default_special: 'Default Special', none: 'None / Other'
+};
+const FLEET_CONDITIONAL_POSITIONS = {
+  team_heal_excluding_self: [8, 9],
+  kill: [11, 17],
+  enemy_dispel: [16]
+};
+function fleetNormalizeSearch(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+}
+function fleetShipById(id) {
+  return (fleetPriority.ships || []).find(ship => ship.id === id) || null;
+}
+function fleetSelectedEntries() {
+  return fleetPriority.selected.map((id, slot) => {
+    const ship = id ? fleetShipById(id) : null;
+    return ship ? { ship, slot } : null;
+  }).filter(Boolean);
+}
+function fleetShipPositions(ship) {
+  if (FLEET_CONDITIONAL_POSITIONS[ship.tag]) return FLEET_CONDITIONAL_POSITIONS[ship.tag];
+  return [Number(ship.treeOrder || FLEET_TREE_POSITION[ship.tag] || 21)];
+}
+function fleetOrderedEntries() {
+  return fleetSelectedEntries().sort((a, b) => {
+    const posA = Math.min(...fleetShipPositions(a.ship));
+    const posB = Math.min(...fleetShipPositions(b.ship));
+    return posA - posB || a.slot - b.slot;
+  });
+}
+function fleetPriorityMarker(number) {
+  return `/fleet/priority/priority-${number}.webp`;
+}
+function fleetShipImage(ship, className = '') {
+  if (ship && ship.imageUrl) return `<img class="${className}" data-fleet-image src="${esc(ship.imageUrl)}" alt="${esc(ship.name)}" loading="lazy">`;
+  return `<span class="fleet-ship-placeholder" aria-label="Ship portrait unavailable">◇</span>`;
+}
+function fleetTagDisplay(ship) {
+  return FLEET_TAG_LABELS[ship.tag] || 'None / Other';
+}
+function fleetSlotHTML(slot, orderBySlot) {
+  const ship = fleetShipById(fleetPriority.selected[slot]);
+  const priorityNumber = orderBySlot.get(slot) || null;
+  return `<div class="fleet-slot-wrap">
+    <button type="button" class="fleet-slot-card" data-fleet-slot="${slot}" aria-label="${ship ? `Change Slot ${slot + 1}: ${esc(ship.name)}` : `Assign ship to Slot ${slot + 1}`}" title="${ship ? 'Click to change ship' : 'Click to assign a ship'}">
+      <span class="fleet-slot-label">REINFORCEMENT SLOT ${slot + 1}</span>
+      ${priorityNumber ? `<img class="fleet-slot-rank" src="${fleetPriorityMarker(priorityNumber)}" alt="Priority ${priorityNumber}" title="Expected priority ${priorityNumber}">` : ''}
+      <span class="fleet-slot-portrait">${ship ? fleetShipImage(ship) : '<span class="fleet-slot-empty">＋</span>'}</span>
+      <span class="fleet-slot-name">${ship ? esc(ship.name) : 'Assign ship'}</span>
+      ${ship ? `<span class="fleet-slot-tag">${esc(fleetTagDisplay(ship))}</span>` : '<span class="fleet-slot-tag">Click to choose</span>'}
+    </button>
+    ${ship ? `<button type="button" class="fleet-slot-clear" data-fleet-clear="${slot}" aria-label="Remove ${esc(ship.name)} from Slot ${slot + 1}" title="Remove ship">×</button>` : ''}
+  </div>`;
+}
+function fleetPriorityRowsHTML(ordered) {
+  if (!ordered.length) return '<div class="fleet-empty-note">Assign up to four ships above to see their expected calling order.</div>';
+  return ordered.map((entry, index) => `<div class="fleet-ranked-row">
+    <img class="fleet-ranked-marker" src="${fleetPriorityMarker(index + 1)}" alt="Priority ${index + 1}">
+    ${fleetShipImage(entry.ship, 'fleet-ranked-ship')}
+    <span class="fleet-ranked-colon">:</span>
+    <div class="fleet-ranked-copy"><strong>${esc(entry.ship.name)}</strong><small>${esc(fleetTagDisplay(entry.ship))}</small></div>
+    <span class="fleet-ranked-slot">Slot ${entry.slot + 1}</span>
+  </div>`).join('');
+}
+function fleetConditionalWarnings(ordered) {
+  const result = [];
+  for (const from of ordered) {
+    if (!FLEET_CONDITIONAL_POSITIONS[from.ship.tag]) continue;
+    for (const to of ordered) {
+      if (from.slot === to.slot) continue;
+      const canPassBefore = fleetShipPositions(from.ship).some(a => fleetShipPositions(to.ship).some(b => a < b));
+      if (!canPassBefore) continue;
+      result.push({ from: from.ship, to: to.ship });
+    }
+  }
+  return result;
+}
+function fleetWarningHTML(ordered) {
+  const pairs = fleetConditionalWarnings(ordered);
+  if (!pairs.length) return '';
+  const lines = pairs.map(pair => `<div class="fleet-warning-line">
+    ${fleetShipImage(pair.from, '')}<strong>${esc(pair.from.name)}</strong>
+    <em>could be called before</em>
+    ${fleetShipImage(pair.to, '')}<strong>${esc(pair.to.name)}</strong>
+  </div>`).join('');
+  return `<section class="fleet-conditional-warning" role="note">
+    <div class="fleet-warning-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>CONDITIONAL REINFORCEMENT ORDER</div>
+    <div class="fleet-warning-copy">These are possible order changes, not guaranteed calls. A listed ship can move ahead only when its corresponding battlefield check succeeds.</div>
+    <div class="fleet-warning-list">${lines}</div>
+    <div class="fleet-warning-footer">Read how these checks work <button type="button" class="fleet-info-btn" data-fleet-info="all" aria-label="Explain conditional reinforcement order" title="Explain conditional reinforcement order">i</button></div>
+  </section>`;
+}
+function fleetTagReferenceHTML() {
+  const straightTags = [
+    ['Priority', 'priority', '2'], ['Reinforce', 'reinforce', '3'], ['Revive', 'revive', '4'], ['Summon', 'summon', '5'],
+    ['Self Heal', 'self_heal', '10'], ['Target Lock', 'target_lock', '12'], ['Ally Dispel', 'ally_dispel', '13'],
+    ['Self Dispel', 'self_dispel', '14'], ['AOE', 'aoe', '15'], ['Damage', 'damage', '18'],
+    ['Taunt', 'taunt', '19'], ['Default Special', 'default_special', '20'], ['None / Other', 'unique / no generic tag', 'Last']
+  ];
+  const conditionalTags = [
+    { label: 'Team Heal', tag: 'team_heal / team_heal_excluding_self', position: '6–9', key: 'team_heal' },
+    { label: 'Kill', tag: 'kill', position: '11 / 17', key: 'kill' },
+    { label: 'Enemy Dispel', tag: 'enemy_dispel', position: '16', key: 'enemy_dispel' }
+  ];
+  return `<section class="fleet-subpanel fleet-tag-reference">
+    <div><h3 class="fleet-subtitle">Straight-line reinforcement tags</h3><div class="fleet-tag-list">${straightTags.map(row => `<div class="fleet-tag-row"><span>${row[0]} <code>${row[1]}</code></span><span class="fleet-tag-position">${row[2]}</span></div>`).join('')}</div></div>
+    <div><h3 class="fleet-subtitle">Conditional tags</h3><div class="fleet-conditional-tags">${conditionalTags.map(row => `<div class="fleet-conditional-tag"><span>${row.label}<code>${row.tag} · check ${row.position}</code></span><button type="button" class="fleet-info-btn" data-fleet-info="${row.key}" aria-label="Explain ${row.label}" title="Explain ${row.label}">i</button></div>`).join('')}</div></div>
+  </section>`;
+}
+function fleetInfoHTML() {
+  return `<div class="fleet-info-dialog" role="dialog" aria-modal="true" aria-label="Conditional reinforcement checks">
+    <button type="button" class="fleet-info-close" data-fleet-info-close aria-label="Close">×</button>
+    <h3>HOW CONDITIONAL REINFORCEMENT CHECKS WORK</h3>
+    <div class="fleet-info-section"><h4>TEAM HEAL · CHECKS 6–9</h4><p>The decision tree checks Team Heal and Team Heal Excluding Self before Kill, Target Lock, Dispel, AOE, Enemy Dispel and Damage. The three mapped ships use an ally-target rule that requires an eligible ally carrying the AI's need-protection marker. A successful check can therefore put that healer ahead of later categories, but never ahead of Priority or Reinforce.</p></div>
+    <div class="fleet-info-section"><h4>KILL · CHECKS 11 AND 17</h4><p>Kill is evaluated twice: first against the low-HP kill condition at check 11, then against the high-HP kill condition at check 17. The early check can come before Enemy Dispel; the later check comes after Enemy Dispel but before Damage. No numeric HP threshold is assumed here.</p></div>
+    <div class="fleet-info-section"><h4>ENEMY DISPEL · CHECK 16</h4><p>Enemy Dispel is checked after AOE and before Kill's high-HP check and Damage. It can therefore be called ahead of later categories when its check finds an eligible use, but it cannot overtake earlier categories such as Priority, Reinforce or Team Heal.</p><p>The U-wing Rogue One prefers buffed enemies, but its preferred-target requirement is not a hard eligibility requirement.</p></div>
+    <p><strong>Important:</strong> The decision-tree order itself does not move. These conditions determine which branch succeeds at a particular reinforcement decision. The warning above only shows who could be called before whom, not who will be called.</p>
+  </div>`;
+}
+function openFleetInfo() {
+  refs.fleetInfoLayer.innerHTML = fleetInfoHTML();
+  refs.fleetInfoLayer.hidden = false;
+  refs.fleetInfoLayer.setAttribute('aria-hidden', 'false');
+  document.body.classList.add('fleet-info-active');
+}
+function closeFleetInfo() {
+  if (!refs.fleetInfoLayer) return;
+  refs.fleetInfoLayer.hidden = true;
+  refs.fleetInfoLayer.setAttribute('aria-hidden', 'true');
+  refs.fleetInfoLayer.innerHTML = '';
+  document.body.classList.remove('fleet-info-active');
+}
+function renderFleetPriority() {
+  if (!refs.fleetPriorityBox || !refs.fleetPriorityBtn) return;
+  refs.fleetPriorityBtn.classList.toggle('on', fleetPriority.open);
+  refs.fleetPriorityBox.hidden = !fleetPriority.open;
+  if (!fleetPriority.open) return;
+  if (!fleetPriority.ships && !fleetPriority.loading && !fleetPriority.error) void loadFleetShipCatalog();
+  if (fleetPriority.loading && !fleetPriority.ships) {
+    refs.fleetPriorityBox.innerHTML = '<div class="fleet-catalog-status">Loading the ship catalogue and caching ship portraits on this server…</div>';
+    return;
+  }
+  if (fleetPriority.error && !fleetPriority.ships) {
+    refs.fleetPriorityBox.innerHTML = `<div class="fleet-catalog-status">${esc(fleetPriority.error)}<br><button type="button" class="fleet-picker-clear" data-fleet-retry>RETRY</button></div>`;
+    return;
+  }
+  const ordered = fleetOrderedEntries();
+  const orderBySlot = new Map(ordered.map((entry, index) => [entry.slot, index + 1]));
+  const missingImages = (fleetPriority.ships || []).filter(ship => !ship.imageUrl).length;
+  refs.fleetPriorityBox.innerHTML = `
+    <div class="fleet-heading"><div><h2>FLEET PRIORITY</h2><p>Assign up to four non-capital ships in the same order as your in-game reinforcement slots.</p></div></div>
+    <div class="fleet-slot-grid">${Array.from({ length: 4 }, (_, slot) => fleetSlotHTML(slot, orderBySlot)).join('')}</div>
+    <section class="fleet-subpanel"><h3 class="fleet-subtitle">Expected reinforcement calling order</h3><div class="fleet-ranked-list">${fleetPriorityRowsHTML(ordered)}</div><p class="fleet-priority-explanation"><strong>Priority I, II, III and IV</strong> show the expected order in which the AI would call the selected ships. The decision-tree tag is checked first; reinforcement slot order breaks ties between ships carrying the same tag.</p></section>
+    ${fleetWarningHTML(ordered)}
+    ${fleetTagReferenceHTML()}
+    ${missingImages ? `<div class="fleet-catalog-warning">${missingImages} ship portrait(s) could not be cached from game data. The ship entries remain selectable; missing portraits will be retried after the cache cooldown.</div>` : ''}
+    ${fleetPriority.catalogWarnings && fleetPriority.catalogWarnings.length ? `<div class="fleet-catalog-warning">Some ship definitions did not match the current localization catalogue: ${fleetPriority.catalogWarnings.map(esc).join(', ')}.</div>` : ''}`;
+  localizeSubtree(refs.fleetPriorityBox);
+}
+async function loadFleetShipCatalog(force = false) {
+  if (fleetPriority.loading || (fleetPriority.ships && !force)) return;
+  fleetPriority.loading = true;
+  fleetPriority.error = '';
+  renderFleetPriority();
+  try {
+    const response = await fetch('/api/fleet/ships', { credentials: 'same-origin', cache: 'no-store' });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(body.error || `Fleet ship catalogue failed (${response.status}).`);
+    fleetPriority.ships = Array.isArray(body.ships) ? body.ships : [];
+    fleetPriority.catalogWarnings = Array.isArray(body.missingMatches) ? body.missingMatches : [];
+    // Remove cookie entries that no longer exist in the fixed non-capital ship catalogue.
+    const known = new Set(fleetPriority.ships.map(ship => ship.id));
+    fleetPriority.selected = fleetPriority.selected.map(id => id && known.has(id) ? id : null);
+    saveFleetPrioritySlots();
+  } catch (error) {
+    fleetPriority.error = error.message || 'Fleet ship catalogue is temporarily unavailable.';
+  } finally {
+    fleetPriority.loading = false;
+    renderFleetPriority();
+    if (fleetPriority.pickerOpen) renderFleetPickerResults();
+  }
+}
+function onFleetPriorityBtn() {
+  if (fleetPriority.open) {
+    fleetPriority.open = false;
+    closeFleetPicker(true);
+  } else {
+    if (strategy.open) closeStrategy();
+    closeGuildPlayerPanel(true);
+    closeAltPanelImmediately();
+    guildReadiness.open = false;
+    raid.open = false;
+    raid.alt = null;
+    fleetPriority.open = true;
+    closeFleetPicker(true);
+  }
+  renderRaid();
+  renderGuildReadiness();
+  renderFleetPriority();
+}
+function onFleetPriorityBoxClick(event) {
+  const retry = event.target.closest('[data-fleet-retry]');
+  if (retry) { void loadFleetShipCatalog(true); return; }
+  const info = event.target.closest('[data-fleet-info]');
+  if (info) { openFleetInfo(); return; }
+  const clear = event.target.closest('[data-fleet-clear]');
+  if (clear) {
+    event.stopPropagation();
+    fleetPriority.selected[Number(clear.dataset.fleetClear)] = null;
+    saveFleetPrioritySlots(); renderFleetPriority(); return;
+  }
+  const slot = event.target.closest('[data-fleet-slot]');
+  if (slot) openFleetPicker(Number(slot.dataset.fleetSlot));
+}
+function openFleetPicker(slot) {
+  if (!Number.isInteger(slot) || slot < 0 || slot > 3) return;
+  if (fleetPriority.pickerOpen && fleetPriority.activeSlot === slot) { closeFleetPicker(); return; }
+  if (fleetPriority.pickerOpen) closeFleetPicker(true);
+  fleetPriority.activeSlot = slot;
+  fleetPriority.search = '';
+  fleetPriority.pickerOpen = true;
+  const panel = refs.fleetPickerPanel;
+  panel.hidden = false;
+  panel.classList.remove('is-closing', 'is-opening');
+  panel.setAttribute('aria-hidden', 'false');
+  refs.mount.classList.add('fleet-picker-open');
+  setAltBackgroundLock(true);
+  panel.innerHTML = `<div class="fleet-picker-head"><div class="fleet-picker-title">ASSIGN REINFORCEMENT<small>Choose a ship for slot ${slot + 1}</small></div><button type="button" class="ap-x" data-fleet-picker-close aria-label="Close">×</button></div>
+    <label class="fleet-picker-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input data-fleet-search type="search" autocomplete="off" spellcheck="false" placeholder="Search ship names or pilots…" aria-label="Search ship names or pilots"></label>
+    <div class="fleet-picker-toolbar"><span data-fleet-count>All reinforcement ships · no capital ships</span><button type="button" class="fleet-picker-clear" data-fleet-picker-clear>CLEAR SLOT</button></div>
+    <div class="fleet-picker-list" data-fleet-results><div class="fleet-catalog-status">${fleetPriority.loading ? 'Loading ship catalogue…' : 'Preparing ships…'}</div></div>`;
+  if (!REDUCED) {
+    void panel.offsetWidth;
+    panel.classList.add('is-opening');
+    panel._fleetOpenTimer = setTimeout(() => panel.classList.remove('is-opening'), 520);
+  }
+  const input = panel.querySelector('[data-fleet-search]');
+  if (input) input.focus({ preventScroll: true });
+  renderFleetPickerResults();
+  if (!fleetPriority.ships && !fleetPriority.loading) void loadFleetShipCatalog();
+}
+function renderFleetPickerResults() {
+  const panel = refs.fleetPickerPanel;
+  if (!panel || !fleetPriority.pickerOpen) return;
+  const host = panel.querySelector('[data-fleet-results]');
+  const count = panel.querySelector('[data-fleet-count]');
+  if (!host) return;
+  if (!fleetPriority.ships) {
+    host.innerHTML = `<div class="fleet-catalog-status">${fleetPriority.loading ? 'Loading ship catalogue and caching portraits…' : esc(fleetPriority.error || 'Loading ship catalogue…')}</div>`;
+    if (count) count.textContent = 'Loading reinforcement ships';
+    return;
+  }
+  const query = fleetNormalizeSearch(fleetPriority.search);
+  const matches = fleetPriority.ships.filter(ship => {
+    if (!query) return true;
+    const haystack = fleetNormalizeSearch([ship.name, ship.localizedName, ...(ship.aliases || [])].join(' '));
+    return haystack.includes(query) || (ship.aliases || []).some(alias => fleetNormalizeSearch(alias).includes(query));
+  });
+  if (count) count.textContent = `${matches.length} of ${fleetPriority.ships.length} reinforcement ships`;
+  if (!matches.length) { host.innerHTML = '<div class="fleet-catalog-status">No ships or pilots match that search.</div>'; return; }
+  host.innerHTML = matches.map((ship, index) => {
+    const assigned = fleetPriority.selected.findIndex((id, slot) => id === ship.id && slot !== fleetPriority.activeSlot);
+    const disabled = assigned >= 0;
+    return `<div class="fleet-ship-entry" style="--row-index:${index}"><button type="button" class="fleet-ship-choice" data-fleet-select="${esc(ship.id)}" ${disabled ? 'disabled' : ''} title="${disabled ? `Already assigned to Slot ${assigned + 1}` : `Assign ${esc(ship.name)}`} ">
+      ${ship.imageUrl ? `<img data-fleet-image src="${esc(ship.imageUrl)}" alt="${esc(ship.name)}" loading="lazy">` : '<span class="fleet-slot-empty">◇</span>'}
+      <strong>${esc(ship.name)}</strong><small>${esc(fleetTagDisplay(ship))}</small>
+      ${disabled ? `<span class="fleet-ship-used">SLOT ${assigned + 1}</span>` : ''}
+    </button></div>`;
+  }).join('');
+}
+function onFleetPickerClick(event) {
+  if (event.target.closest('[data-fleet-picker-close]')) { closeFleetPicker(); return; }
+  if (event.target.closest('[data-fleet-picker-clear]')) {
+    if (fleetPriority.activeSlot != null) fleetPriority.selected[fleetPriority.activeSlot] = null;
+    saveFleetPrioritySlots(); closeFleetPicker(); renderFleetPriority(); return;
+  }
+  const selected = event.target.closest('[data-fleet-select]');
+  if (selected && !selected.disabled && fleetPriority.activeSlot != null) {
+    const id = selected.dataset.fleetSelect;
+    if (fleetPriority.selected.some((current, slot) => current === id && slot !== fleetPriority.activeSlot)) return;
+    fleetPriority.selected[fleetPriority.activeSlot] = id;
+    saveFleetPrioritySlots(); closeFleetPicker(); renderFleetPriority();
+  }
+}
+function closeFleetPicker(immediate = false) {
+  const panel = refs.fleetPickerPanel;
+  if (!panel || (!fleetPriority.pickerOpen && panel.hidden)) return;
+  fleetPriority.pickerOpen = false;
+  fleetPriority.activeSlot = null;
+  if (panel._fleetOpenTimer) { clearTimeout(panel._fleetOpenTimer); panel._fleetOpenTimer = null; }
+  refs.mount.classList.remove('fleet-picker-open');
+  if (immediate || REDUCED) {
+    panel.hidden = true;
+    panel.classList.remove('is-opening', 'is-closing');
+    panel.innerHTML = '';
+    panel.setAttribute('aria-hidden', 'true');
+    setAltBackgroundLock(false);
+  } else {
+    panel.classList.remove('is-opening');
+    panel.classList.add('is-closing');
+    setTimeout(() => {
+      if (fleetPriority.pickerOpen) return;
+      panel.hidden = true;
+      panel.classList.remove('is-closing');
+      panel.innerHTML = '';
+      panel.setAttribute('aria-hidden', 'true');
+      setAltBackgroundLock(false);
+    }, 205);
+  }
+}
 const guildReadiness = { open: false, loading: false, processing: false, error: '', code: null, data: null, members: [], effort: 'high', processed: 0, generation: 0, promise: null, selectedPlayerId: null, queue: [], panelGeneration: 0 };
 let guildPlayerPanelCloseTimer = null;
 const strategy = { open: false, altOpen: false, altClosing: false, altEntering: false, closeWithPicker: false, altCloseTimer: null, animTimer: null, teamId: null, soloName: null, expandedFactions: new Set() };
@@ -4722,7 +5268,7 @@ function renderRaid() {
   refs.raidNote.innerHTML = acc
     ? `<span data-i18n-role="${state.active}">${cap(state.active)}</span>: <span data-i18n-ignore>${esc(acc.name)}</span>`
     : 'Save a Main or Alt account to check raid readiness.';
-  const show = raid.open && !!acc;
+  const show = raid.open && !!acc && !fleetPriority.open;
   refs.raidBox.hidden = !show;
   if (!show) { raid.key = ''; raid.alt = null; resetRaidViewCache(); renderAlt(); renderStrategy(); return; }
   if (raid.code !== acc.code && raid.failed !== acc.code && !raid.loading) loadRaid(acc.code);
@@ -4802,6 +5348,7 @@ async function loadRaid(code) {
   raid.loading = false; renderRaid();
 }
 function onRaidBtn() {
+  if (fleetPriority.open) { fleetPriority.open = false; closeFleetPicker(true); renderFleetPriority(); }
   if (guildReadiness.open) {
     closeGuildPlayerPanel(true);
     guildReadiness.open = false; raid.open = true;
@@ -4812,6 +5359,7 @@ function onRaidBtn() {
   renderRaid(); renderGuildReadiness();
 }
 function onGuildBtn() {
+  if (fleetPriority.open) { fleetPriority.open = false; closeFleetPicker(true); renderFleetPriority(); }
   if (refs.guildBtn.getAttribute('aria-disabled') === 'true') return;
   const account = state.accounts[state.active];
   if (!account) return;

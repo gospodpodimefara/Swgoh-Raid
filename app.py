@@ -34,6 +34,14 @@ PROJECT_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("RAIDHUB_DATA_DIR", str(PROJECT_DIR / "data"))).resolve()
 ASSETS_DIR = DATA_DIR / "assets"
 RAID_ASSETS_DIR = ASSETS_DIR / "raid"
+# Fleet Priority badges are downloaded from the permanent GitHub asset folder
+# into the persistent DATA_DIR cache. They are fetched only when missing or invalid.
+FLEET_PRIORITY_ASSET_DIR = ASSETS_DIR / "fleet-priority"
+FLEET_PRIORITY_GITHUB_BASE = (
+    "https://raw.githubusercontent.com/"
+    "gospodpodimefara/Swgoh-Raid/main/fleet-assets"
+)
+FLEET_PRIORITY_BADGE_MAX_BYTES = 2 * 1024 * 1024
 LEAGUE_ASSETS_DIR = ASSETS_DIR / "leagues"
 GAME_ICON_CACHE_DIR = DATA_DIR / "cache" / "icons"
 GAME_ICON_CACHE_MANIFEST = DATA_DIR / "cache" / "game_icon_failures.json"
@@ -73,6 +81,108 @@ REFRESH_CAPACITY = 5
 AUTHORIZED_GUILD_CODES = ("197845449", "558159163")
 GUILD_ROSTER_CACHE_TTL = 20 * 60
 GUILD_TOKEN_TTL = 30 * 60
+
+# Fleet Priority uses the reinforcement tags reconstructed from the APK and
+# Comlink export. Names are the stable UI labels from that analysis; lookup_names
+# cover current SWGOH.GG / localization naming variants without adding capital ships.
+FLEET_PRIORITY_SHIPS = [
+    # tag: priority (decision-tree check 2)
+    {"name": "Clone Sergeant's ARC-170", "lookup_names": ["Clone Sergeant's ARC-170"], "tag": "priority", "aliases": ["Clone Sergeant", "Clone Sergeant Phase I"]},
+    {"name": "Sun Fac's Geonosian Starfighter", "lookup_names": ["Sun Fac's Geonosian Starfighter"], "tag": "priority", "aliases": ["Sun Fac"]},
+    {"name": "Outrider", "lookup_names": ["Outrider"], "tag": "priority", "aliases": ["Dash Rendar"]},
+    {"name": "MG-100 StarFortress SF-17", "lookup_names": ["MG-100 StarFortress SF-17"], "tag": "priority", "aliases": ["Rose Tico", "Resistance Trooper"]},
+    {"name": "Sith Fighter", "lookup_names": ["Sith Fighter"], "tag": "priority", "aliases": ["Sith Assassin"]},
+    {"name": "Rogue One X-wing", "lookup_names": ["Rogue One X-wing", "Rogue One"], "tag": "priority", "aliases": ["Bodhi Rook", "Pao"]},
+    {"name": "Wedge's X-wing (Red 3)", "lookup_names": ["Wedge's X-wing (Red 3)", "Wedge Antilles's X-wing", "Wedge Antilles X-wing"], "tag": "priority", "aliases": ["Wedge Antilles", "Wedge"]},
+
+    # tag: reinforce (decision-tree check 3)
+    {"name": "B-Wing Rebel", "lookup_names": ["B-Wing Rebel", "Rebel B-wing"], "tag": "reinforce", "aliases": ["Rebel B-wing", "Rebel Bwing", "Rebel B Wing", "B-Wing", "Bwing", "B Wing", "Drogan", "Captain Drogan"]},
+    {"name": "Comeuppance", "lookup_names": ["Comeuppance"], "tag": "reinforce", "aliases": ["Zorii Bliss"]},
+    {"name": "Emperor's Shuttle", "lookup_names": ["Emperor's Shuttle"], "tag": "reinforce", "aliases": ["Emperor Palpatine", "Palpatine", "Royal Guard"]},
+    {"name": "Hound's Tooth", "lookup_names": ["Hound's Tooth"], "tag": "reinforce", "aliases": ["Bossk"]},
+    {"name": "Hyena Bomber", "lookup_names": ["Hyena Bomber"], "tag": "reinforce", "aliases": []},
+    {"name": "Millennium Falcon", "lookup_names": ["Millennium Falcon", "Han's Millennium Falcon"], "tag": "reinforce", "aliases": ["Han Solo", "Chewbacca", "Chewie"]},
+    {"name": "Phantom II", "lookup_names": ["Phantom II"], "tag": "reinforce", "aliases": ["Sabine Wren", "Ezra Bridger", "Chopper"]},
+    {"name": "Razor Crest", "lookup_names": ["Razor Crest"], "tag": "reinforce", "aliases": ["The Mandalorian", "Mandalorian", "Din Djarin", "Beskar Mando"]},
+    {"name": "Sith Bomber", "lookup_names": ["Sith Bomber", "B-28 Extinction-class Bomber"], "tag": "reinforce", "aliases": ["Sith Marauder", "B-28", "B28"]},
+    {"name": "Sith Supremacy-class Starfighter", "lookup_names": ["Sith Supremacy-class Starfighter", "Mark VI Interceptor"], "tag": "reinforce", "aliases": ["Mark VI", "Sith Empire Trooper"]},
+    {"name": "Slave I", "lookup_names": ["Slave I"], "tag": "reinforce", "aliases": ["Boba Fett"]},
+    {"name": "TIE Interceptor", "lookup_names": ["TIE Interceptor", "TIE/IN Interceptor Prototype"], "tag": "reinforce", "aliases": ["Second Sister"]},
+    {"name": "Clone Wars Y-wing", "lookup_names": ["Clone Wars Y-wing", "BTL-B Y-wing Starfighter"], "tag": "reinforce", "aliases": []},
+    {"name": "Rebel Y-wing", "lookup_names": ["Rebel Y-wing"], "tag": "reinforce", "aliases": ["Rebel Y-wing Pilot"]},
+
+    # Conditional tag: team_heal_excluding_self (checks 8 and 9)
+    {"name": "Blade of Dorin", "lookup_names": ["Blade of Dorin", "Plo Koon's Jedi Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Plo Koon", "Plo Koon's Jedi Starfighter"]},
+    {"name": "Gauntlet Starfighter", "lookup_names": ["Gauntlet Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Gar Saxon", "Imperial Super Commando"]},
+    {"name": "Jedi Starfighter Consular", "lookup_names": ["Jedi Starfighter Consular", "Jedi Consular's Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Jedi Consular"]},
+
+    # Conditional tag: enemy_dispel (check 16)
+    {"name": "Ebon Hawk", "lookup_names": ["Ebon Hawk"], "tag": "enemy_dispel", "aliases": ["Carth Onasi", "T3-M4"]},
+    {"name": "Jedi Starfighter (Ahsoka Tano)", "lookup_names": ["Jedi Starfighter (Ahsoka Tano)", "Ahsoka Tano's Jedi Starfighter"], "tag": "enemy_dispel", "aliases": ["Ahsoka Tano", "Ahsoka"]},
+    {"name": "U-wing Rogue One", "lookup_names": ["U-wing Rogue One", "Cassian's U-wing"], "tag": "enemy_dispel", "aliases": ["Cassian Andor", "Jyn Erso", "K-2SO"]},
+
+    # tag: aoe (decision-tree check 15)
+    {"name": "Command Shuttle", "lookup_names": ["Command Shuttle", "Kylo Ren's Command Shuttle"], "tag": "aoe", "aliases": ["Kylo Ren", "Captain Phasma", "First Order Stormtrooper"]},
+    {"name": "Geonosian Spy's Starfighter", "lookup_names": ["Geonosian Spy's Starfighter"], "tag": "aoe", "aliases": ["Geonosian Spy"]},
+    {"name": "Ghost", "lookup_names": ["Ghost"], "tag": "aoe", "aliases": ["Hera Syndulla", "Kanan Jarrus", "Garazeb Zeb Orrelios", "Zeb Orrelios"]},
+    {"name": "IG-2000", "lookup_names": ["IG-2000"], "tag": "aoe", "aliases": ["IG-88"]},
+    {"name": "TIE Advanced", "lookup_names": ["TIE Advanced", "TIE Advanced x1"], "tag": "aoe", "aliases": ["Darth Vader"]},
+    {"name": "TIE Reaper", "lookup_names": ["TIE Reaper"], "tag": "aoe", "aliases": ["Death Trooper", "Shoretrooper"]},
+    {"name": "Umbaran Starfighter", "lookup_names": ["Umbaran Starfighter"], "tag": "aoe", "aliases": ["CT-5555", "Fives"]},
+    {"name": "Xanadu Blood", "lookup_names": ["Xanadu Blood"], "tag": "aoe", "aliases": ["Cad Bane"]},
+
+    # Conditional tag: kill (checks 11 and 17)
+    {"name": "TIE Silencer", "lookup_names": ["TIE Silencer"], "tag": "kill", "aliases": ["Kylo Ren (Unmasked)", "Kylo Ren Unmasked"]},
+    {"name": "Vulture Droid", "lookup_names": ["Vulture Droid"], "tag": "kill", "aliases": []},
+    {"name": "X-wing Black One", "lookup_names": ["X-wing Black One", "Poe Dameron's X-wing"], "tag": "kill", "aliases": ["Poe Dameron", "Poe"]},
+    {"name": "X-wing Red 2", "lookup_names": ["X-wing Red 2", "Biggs Darklighter's X-wing"], "tag": "kill", "aliases": ["Biggs Darklighter", "Biggs"]},
+
+    # tag: damage (decision-tree check 18)
+    {"name": "Geonosian Soldier's Starfighter", "lookup_names": ["Geonosian Soldier's Starfighter"], "tag": "damage", "aliases": ["Geonosian Soldier"]},
+    {"name": "Jedi Starfighter (Anakin)", "lookup_names": ["Jedi Starfighter (Anakin)", "Anakin's Eta-2 Starfighter"], "tag": "damage", "aliases": ["Jedi Knight Anakin", "Anakin Skywalker"]},
+    {"name": "Millennium Falcon (Episode VII)", "lookup_names": ["Millennium Falcon (Episode VII)", "Rey's Millennium Falcon"], "tag": "damage", "aliases": ["Rey (Scavenger)", "Rey", "Finn"]},
+    {"name": "Millennium Falcon (Pristine)", "lookup_names": ["Millennium Falcon (Pristine)", "Lando's Millennium Falcon"], "tag": "damage", "aliases": ["Young Lando Calrissian", "Lando Calrissian", "L3-37"]},
+    {"name": "TIE Dagger", "lookup_names": ["TIE Dagger"], "tag": "damage", "aliases": ["Sith Trooper"]},
+    {"name": "First Order TIE Fighter", "lookup_names": ["First Order TIE Fighter"], "tag": "damage", "aliases": ["First Order TIE Pilot"]},
+    {"name": "Imperial TIE Fighter", "lookup_names": ["Imperial TIE Fighter"], "tag": "damage", "aliases": ["TIE Fighter Pilot", "Imperial TIE Pilot"]},
+    {"name": "U-wing Scarif", "lookup_names": ["U-wing Scarif", "Bistan's U-wing"], "tag": "damage", "aliases": ["Bistan", "Scarif Rebel Pathfinder"]},
+    {"name": "Resistance X-wing", "lookup_names": ["Resistance X-wing"], "tag": "damage", "aliases": ["Resistance Pilot"]},
+
+    # tag: default_special (decision-tree check 20)
+    {"name": "ARC-170 (Rex)", "lookup_names": ["ARC-170 (Rex)", "Rex's ARC-170"], "tag": "default_special", "aliases": ["CT-7567", "Rex"]},
+    {"name": "First Order TIE Echelon", "lookup_names": ["First Order TIE Echelon", "TIE Echelon"], "tag": "default_special", "aliases": ["First Order Officer"]},
+    {"name": "Punishing One", "lookup_names": ["Punishing One"], "tag": "default_special", "aliases": ["Dengar"]},
+    {"name": "First Order TIE Fighter (Special Forces)", "lookup_names": ["First Order TIE Fighter (Special Forces)", "First Order SF TIE Fighter"], "tag": "default_special", "aliases": ["First Order SF TIE Pilot", "Special Forces TIE Pilot"]},
+
+    # None / Other: deliberately dead last for this planner, irrespective of hardware tags.
+    {"name": "Fury-class Interceptor", "lookup_names": ["Fury-class Interceptor"], "tag": "none", "aliases": ["Darth Malgus"]},
+    {"name": "Marauder", "lookup_names": ["Marauder"], "tag": "none", "aliases": ["Tech", "Hunter", "Wrecker"]},
+    {"name": "Raven's Claw", "lookup_names": ["Raven's Claw"], "tag": "none", "aliases": ["Kyle Katarn"]},
+    {"name": "Sith Infiltrator", "lookup_names": ["Sith Infiltrator", "Scimitar"], "tag": "none", "aliases": ["Darth Maul"]},
+    {"name": "Imperial TIE Bomber", "lookup_names": ["Imperial TIE Bomber"], "tag": "none", "aliases": []},
+    {"name": "Scythe", "lookup_names": ["Scythe"], "tag": "none", "aliases": ["Grand Inquisitor", "Fifth Brother"]},
+    {"name": "TIE Defender", "lookup_names": ["TIE Defender"], "tag": "none", "aliases": ["Iden Versio"]},
+]
+
+FLEET_PRIORITY_TAG_META = {
+    "priority": {"label": "Priority", "order": 2, "conditional": False},
+    "reinforce": {"label": "Reinforce", "order": 3, "conditional": False},
+    "revive": {"label": "Revive", "order": 4, "conditional": False},
+    "summon": {"label": "Summon", "order": 5, "conditional": False},
+    "team_heal": {"label": "Team Heal", "order": 6, "conditional": True},
+    "team_heal_excluding_self": {"label": "Team Heal Excluding Self", "order": 8, "conditional": True},
+    "self_heal": {"label": "Self Heal", "order": 10, "conditional": False},
+    "kill": {"label": "Kill", "order": 11, "conditional": True},
+    "target_lock": {"label": "Target Lock", "order": 12, "conditional": False},
+    "ally_dispel": {"label": "Ally Dispel", "order": 13, "conditional": False},
+    "self_dispel": {"label": "Self Dispel", "order": 14, "conditional": False},
+    "aoe": {"label": "AOE", "order": 15, "conditional": False},
+    "enemy_dispel": {"label": "Enemy Dispel", "order": 16, "conditional": True},
+    "damage": {"label": "Damage", "order": 18, "conditional": False},
+    "taunt": {"label": "Taunt", "order": 19, "conditional": False},
+    "default_special": {"label": "Default Special", "order": 20, "conditional": False},
+    "none": {"label": "None / Other", "order": 21, "conditional": False},
+}
 REFRESH_REFILL_SECONDS = 300
 VISITOR_COOKIE_NAME = "__Host-raid_hub_visitor"  # functional refresh-quota cookie; not used for analytics
 ACTIVITY_VISITOR_COOKIE_NAME = "__Host-raid_hub_activity_visitor"
@@ -775,6 +885,9 @@ def count_zetas(u, table):
 
 _units = {"t": None, "failed_at": 0}
 _pve_units = {"t": None, "failed_at": 0}
+_fleet_ship_catalog_cache = {"data": None, "built_at": 0}
+_FLEET_SHIP_CATALOG_LOCK = threading.Lock()
+FLEET_SHIP_CATALOG_TTL = 6 * 60 * 60
 
 
 def get_skill_catalog():
@@ -842,6 +955,103 @@ def get_unit_table():
         print(f"[raid hub] unit data unavailable (portraits use guessed names, teams a default side): {ex}")
         _units["failed_at"] = time.time()
         return None
+
+
+def _fleet_ship_catalog():
+    """Build the fixed, non-capital reinforcement roster and persist its ship portraits locally."""
+    now = time.time()
+    cached = _fleet_ship_catalog_cache.get("data")
+    if cached and now - _fleet_ship_catalog_cache.get("built_at", 0) < FLEET_SHIP_CATALOG_TTL:
+        return cached
+    with _FLEET_SHIP_CATALOG_LOCK:
+        now = time.time()
+        cached = _fleet_ship_catalog_cache.get("data")
+        if cached and now - _fleet_ship_catalog_cache.get("built_at", 0) < FLEET_SHIP_CATALOG_TTL:
+            return cached
+
+        unit_table = get_unit_table()
+        if not unit_table:
+            raise RuntimeError("Fleet ship game data is unavailable")
+        localization = get_localization()
+        normalized_units = {}
+        for base_id, unit in unit_table.items():
+            if unit.get("char"):
+                continue
+            name = localization.get(f"UNIT_{str(base_id).upper()}_NAME")
+            if not name:
+                continue
+            normalized_units.setdefault(norm_name(name), []).append((str(base_id), unit, name))
+
+        prepared = []
+        missing_matches = []
+        for spec in FLEET_PRIORITY_SHIPS:
+            match = None
+            for candidate in spec.get("lookup_names", [spec["name"]]):
+                choices = normalized_units.get(norm_name(candidate)) or []
+                if choices:
+                    # Prefer a record with a thumbnail when duplicate definitions exist.
+                    match = next((entry for entry in choices if entry[1].get("thumb")), choices[0])
+                    break
+            base_id, unit, localized_name = match if match else (None, {}, None)
+            if not match:
+                missing_matches.append(spec["name"])
+            row = {
+                "id": base_id or re.sub(r"[^A-Za-z0-9]+", "_", spec["name"]).strip("_").upper(),
+                "baseId": base_id,
+                "name": spec["name"],
+                "localizedName": localized_name or spec["name"],
+                "tag": spec["tag"],
+                "tagLabel": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("label", "None / Other"),
+                "treeOrder": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("order", 21),
+                "conditional": bool(FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("conditional", False)),
+                "aliases": list(spec.get("aliases") or []),
+                "thumbnail": unit.get("thumb"),
+                "imageUrl": None,
+                "available": bool(match),
+            }
+            prepared.append(row)
+
+        # Ship textures are cached in /data/cache/icons. The browser only sees
+        # our local /raid/icons URLs, so each PNG is fetched from the game asset
+        # host once per persistent VM cache, not once per visitor.
+        icon_names = list(dict.fromkeys(row["thumbnail"] for row in prepared if row.get("thumbnail")))
+        def cache_fleet_icon(icon_name):
+            if _cached_game_icon_url(icon_name):
+                return icon_name, True
+            if _game_icon_failure_is_in_cooldown(icon_name):
+                return icon_name, False
+            success = _cache_one_game_icon(icon_name)
+            if success:
+                _GAME_ICON_CACHE_FAILURES.pop(icon_name, None)
+            else:
+                _GAME_ICON_CACHE_FAILURES[icon_name] = {
+                    "failedAt": int(time.time()),
+                    "reason": "Fleet ship portrait could not be cached from the verified game texture URL.",
+                }
+            return icon_name, success
+
+        if icon_names:
+            with ThreadPoolExecutor(max_workers=10) as executor:
+                list(executor.map(cache_fleet_icon, icon_names))
+            _save_game_icon_cache_manifest()
+
+        for row in prepared:
+            row["imageUrl"] = _cached_game_icon_url(row.get("thumbnail")) if row.get("thumbnail") else None
+        result = {
+            "ships": sorted(prepared, key=lambda row: row["name"].casefold()),
+            "missingMatches": missing_matches,
+            "portraitCount": sum(1 for row in prepared if row.get("imageUrl")),
+            "shipCount": len(prepared),
+            "priorityTags": FLEET_PRIORITY_TAG_META,
+        }
+        _fleet_ship_catalog_cache.update({"data": result, "built_at": now})
+        if missing_matches:
+            print("[raid hub] Fleet Priority could not match these ship names to current game data: " + ", ".join(missing_matches), flush=True)
+        print(
+            f"[raid hub] Fleet ship portraits cached: {result['portraitCount']}/{result['shipCount']} local.",
+            flush=True,
+        )
+        return result
 
 
 def get_pve_unit_table():
@@ -1316,6 +1526,81 @@ def _game_icon_failure_is_in_cooldown(icon_name, now=None):
 # also suppress browser-side requests for icons known to be unavailable.
 _ensure_data_directories()
 _GAME_ICON_CACHE_FAILURES.update(_load_game_icon_cache_manifest())
+
+
+def _valid_fleet_priority_webp(path):
+    """Return True only when the file is a complete RIFF/WebP image."""
+    try:
+        candidate = Path(path)
+        size = candidate.stat().st_size
+        if size < 12 or size > FLEET_PRIORITY_BADGE_MAX_BYTES:
+            return False
+        with candidate.open("rb") as handle:
+            header = handle.read(12)
+        if len(header) != 12 or header[:4] != b"RIFF" or header[8:12] != b"WEBP":
+            return False
+        return int.from_bytes(header[4:8], "little") + 8 == size
+    except OSError:
+        return False
+
+
+def _download_fleet_priority_badge(index, destination):
+    """Fetch one approved badge from this project's public GitHub repository."""
+    filename = f"priority-{index}.webp"
+    url = f"{FLEET_PRIORITY_GITHUB_BASE}/{filename}"
+    response = safe_external_get(url, timeout=(6, 20), stream=True)
+    try:
+        response.raise_for_status()
+        content = _read_response_limited(response, FLEET_PRIORITY_BADGE_MAX_BYTES)
+    finally:
+        response.close()
+
+    if len(content) < 12 or content[:4] != b"RIFF" or content[8:12] != b"WEBP":
+        raise ValueError(f"GitHub did not return a valid WebP for {filename}")
+    if int.from_bytes(content[4:8], "little") + 8 != len(content):
+        raise ValueError(f"GitHub returned an incomplete WebP for {filename}")
+
+    _atomic_write(destination, content)
+    if not _valid_fleet_priority_webp(destination):
+        raise ValueError(f"Cached badge failed validation: {filename}")
+
+
+def _bootstrap_fleet_priority_badges():
+    """Download missing priority badges once into persistent /data storage."""
+    try:
+        FLEET_PRIORITY_ASSET_DIR.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"[raid hub] Cannot create persistent Fleet Priority badge cache: {exc}", flush=True)
+        return
+
+    downloaded = 0
+    available = 0
+    for index in range(1, 5):
+        filename = f"priority-{index}.webp"
+        destination = FLEET_PRIORITY_ASSET_DIR / filename
+        if _valid_fleet_priority_webp(destination):
+            available += 1
+            continue
+
+        try:
+            _download_fleet_priority_badge(index, destination)
+            downloaded += 1
+            available += 1
+        except Exception as exc:
+            print(
+                f"[raid hub] Could not download Fleet Priority badge {filename} "
+                f"from GitHub: {type(exc).__name__}: {exc}",
+                flush=True,
+            )
+
+    print(
+        f"[raid hub] Fleet Priority badges: {available}/4 in persistent cache "
+        f"({downloaded} downloaded from GitHub).",
+        flush=True,
+    )
+
+
+_bootstrap_fleet_priority_badges()
 
 # Persist every successful player and raid lookup on disk. These files survive
 # app restarts; the top-right Refresh control explicitly bypasses them and
@@ -2382,6 +2667,13 @@ def league_file(name):
     return send_from_directory(str(LEAGUE_ASSETS_DIR), name, max_age=86400)
 
 
+@app.route("/fleet/priority/<name>")
+def fleet_priority_badge_file(name):
+    if name not in {f"priority-{index}.webp" for index in range(1, 5)}:
+        return "Not found", 404
+    return send_from_directory(str(FLEET_PRIORITY_ASSET_DIR), name, max_age=31536000)
+
+
 @app.route("/raid/icons/<name>")
 def game_icon_file(name):
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,100}\.png", name) or name.startswith("."):
@@ -2725,6 +3017,16 @@ def api_strategy_assets():
         return jsonify({"units": {}, "effects": [], "effectIconPriority": [], "warnings": ["Strategy assets are temporarily unavailable."]}), 502
     finally:
         LOOKUP_SLOTS.release()
+
+
+@app.route("/api/fleet/ships")
+def api_fleet_ships():
+    """Static reinforcement roster with game portraits cached on the Ubuntu VM."""
+    try:
+        return jsonify(_fleet_ship_catalog())
+    except Exception as exc:
+        print(f"[raid hub] Fleet ship catalogue unavailable: {type(exc).__name__}: {exc}", flush=True)
+        return jsonify({"error": "Fleet ship data is temporarily unavailable."}), 502
 
 
 @app.route("/api/player/<code>")
