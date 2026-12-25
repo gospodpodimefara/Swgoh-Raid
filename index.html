@@ -1116,11 +1116,11 @@ button { font-family: inherit; }
 /* Four reinforcement slots and their explanation share one restrained tray. */
 .fleet-slot-tray { min-width:0; display:grid; gap:11px; padding:11px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.22); box-shadow:inset 0 1px rgba(255,255,255,.025); }
 .fleet-slot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
-.fleet-rank-legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 13px; padding:10px 3px 1px; border-top:1px solid rgba(255,255,255,.09); color:var(--muted); font:600 13px/1.4 var(--font-body); }
+.fleet-rank-legend { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:center; column-gap:12px; row-gap:8px; min-width:0; padding:10px 3px 1px; border-top:1px solid rgba(255,255,255,.09); color:var(--muted); font:600 13px/1.4 var(--font-body); }
 .fleet-rank-legend-items { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .fleet-rank-legend-item { display:inline-grid; place-items:center; width:27px; height:27px; }
 .fleet-rank-legend-item img { display:block; width:25px; height:25px; object-fit:contain; background:transparent!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
-.fleet-rank-legend-copy { color:var(--muted); font-weight:600; }
+.fleet-rank-legend-copy { display:block; min-width:0; color:var(--muted); font-weight:600; }
 
 .fleet-slot-wrap { position:relative; min-width:0; }
 .fleet-slot-card {
@@ -1147,7 +1147,7 @@ button { font-family: inherit; }
 .fleet-priority-checks { display:grid; gap:10px; }
 .fleet-priority-checks-title { display:block; margin:0; color:var(--accent); font:800 13px/1.5 var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
 .fleet-priority-checks-title > span:first-child { margin-right:8px; }
-.fleet-priority-checks-inline { display:inline; color:var(--muted); font:600 14px/1.5 var(--font-body); letter-spacing:0; text-transform:none; }
+.fleet-priority-checks-inline { display:inline; color:var(--accent); font:600 14px/1.5 var(--font-body); letter-spacing:0; text-transform:none; }
 .fleet-tier-list { display:grid; gap:8px; }
 .fleet-tier-line { display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(255,255,255,.11); border-radius:11px; background:rgba(0,0,0,.17); }
 .fleet-tier-head { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:27px; }
@@ -1163,10 +1163,10 @@ button { font-family: inherit; }
 .fleet-conditional-block { display:grid; gap:9px; }
 .fleet-conditional-title { margin:1px 0 1px; color:var(--accent2); font:800 11px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
 .fleet-conditional-line { position:relative; display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(143,180,255,.18); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
-.fleet-conditional-head { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:27px; }
-/* Match the regular 1–6 tier badge: same shape, placement and visual weight. */
-.fleet-conditional-number { position:static; z-index:auto; display:grid; place-items:center; flex:none; min-width:27px; min-height:27px; padding:0 6px; border:1px solid color-mix(in srgb,var(--accent) 42%,transparent); border-radius:5px; color:var(--accent); background:rgba(255,227,163,.045); box-shadow:none; font:800 11px var(--font-display); white-space:nowrap; }
+.fleet-conditional-head { display:grid; align-items:start; justify-items:start; gap:4px; min-width:0; }
+/* Conditional rows use a clear label followed by the estimated tier range. */
 .fleet-conditional-label { display:block; color:var(--text); font:800 11px var(--font-display); letter-spacing:.04em; }
+.fleet-conditional-description { display:block; min-width:0; color:var(--muted); font:600 12px/1.35 var(--font-body); }
 .fleet-conditional-line .fleet-info-btn { position:absolute; right:10px; bottom:10px; color:var(--accent2); }
 
 /* Conditional-order notes are informational, not an error state. */
@@ -1373,10 +1373,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['Choose your reinforcement ships and the AI deployment order on defense will be calculated.', 'Избери корабите за подкрепление и ще бъде изчислен редът, по който AI ще ги извиква в защита.'],
   ['AI priority checks', 'Проверки за приоритет на AI'],
   ['AI PRIORITY CHECKS', 'ПРОВЕРКИ ЗА ПРИОРИТЕТ НА AI'],
-  ['Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.', 'Корабите от по-нисък ранг няма да бъдат извикани преди тези от по-висок ранг. Корабите от един и същи ранг се извикват според подредбата им в слотовете.'],
+  ['- Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.', '- Корабите от по-нисък ранг няма да бъдат извикани преди тези от по-висок ранг. Корабите от един и същи ранг се извикват според подредбата им в слотовете.'],
   ['Conditional checks', 'Условни проверки'],
   ['Team Heal', 'Отборно лечение'],
   ['Enemy Dispel', 'Премахване на вражески ефекти'],
+  ['Priority changes based on team health, usually between 2 (Reinforce) and 3 (AOE)', 'Приоритетът се променя според здравето на отбора, обикновено между 2 (Подкрепление) и 3 (AOE)'],
+  ['Priority changes based on enemy ship health, usually between 2 (Reinforce) and 4 (Damage)', 'Приоритетът се променя според здравето на вражеските кораби, обикновено между 2 (Подкрепление) и 4 (Щета)'],
+  ['Priority changes based on the buffs the enemy has, usually between 3 (AOE) and 4 (Damage)', 'Приоритетът се променя според ефектите върху врага, обикновено между 3 (AOE) и 4 (Щета)'],
   ['CONDITIONAL ORDER NOTE', 'БЕЛЕЖКА ЗА УСЛОВНИЯ РЕД'],
   ['A listed ship may be called before another when its battlefield requirement is met. This is a possible order change, not a prediction that it will be called first.', 'Посочен кораб може да бъде извикан преди друг, когато условието на бойното поле е изпълнено. Това е възможна промяна в реда, а не прогноза, че той непременно ще бъде извикан първи.'],
   ['The following ship', 'Следният кораб'],
@@ -4572,12 +4575,12 @@ function fleetTierLine(tier, label, ships) {
     <div class="fleet-tier-ships">${ships.map(fleetTierShipTile).join('')}</div>
   </div>`;
 }
-function fleetConditionalLine(positions, label, ships, infoKey) {
+function fleetConditionalLine(label, description, ships, infoKey) {
   if (!ships.length) return '';
   return `<div class="fleet-conditional-line">
     <div class="fleet-conditional-head">
-      <span class="fleet-conditional-number" title="Decision-tree check position">${positions}</span>
       <strong class="fleet-conditional-label">${label}</strong>
+      <span class="fleet-conditional-description">${description}</span>
     </div>
     <div class="fleet-conditional-ships">${ships.map(fleetTierShipTile).join('')}</div>
     <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
@@ -4623,16 +4626,16 @@ function fleetTagReferenceHTML(ships) {
     return fleetTierLine(visibleTier, check.label, matching);
   }).join('');
   return `<section class="fleet-priority-checks">
-    <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><span class="fleet-priority-checks-inline">— Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
+    <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><span class="fleet-priority-checks-inline"> - Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
     <div class="fleet-tier-list">${straight}</div>
   </section>`;
 }
 function fleetConditionalReferenceHTML(ships) {
   return `<section class="fleet-conditional-block">
     <h3 class="fleet-conditional-title">Conditional checks</h3>
-    ${fleetConditionalLine('8–9', 'Team Heal', fleetShipsForTags(ships, ['team_heal_excluding_self']), 'team_heal')}
-    ${fleetConditionalLine('11 / 17', 'Kill', fleetShipsForTags(ships, ['kill']), 'kill')}
-    ${fleetConditionalLine('16', 'Enemy Dispel', fleetShipsForTags(ships, ['enemy_dispel']), 'enemy_dispel')}
+    ${fleetConditionalLine('Team Heal', 'Priority changes based on team health, usually between 2 (Reinforce) and 3 (AOE)', fleetShipsForTags(ships, ['team_heal_excluding_self']), 'team_heal')}
+    ${fleetConditionalLine('Kill', 'Priority changes based on enemy ship health, usually between 2 (Reinforce) and 4 (Damage)', fleetShipsForTags(ships, ['kill']), 'kill')}
+    ${fleetConditionalLine('Enemy Dispel', 'Priority changes based on the buffs the enemy has, usually between 3 (AOE) and 4 (Damage)', fleetShipsForTags(ships, ['enemy_dispel']), 'enemy_dispel')}
   </section>`;
 }
 function fleetInfoHTML() {
