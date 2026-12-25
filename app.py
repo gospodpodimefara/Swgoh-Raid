@@ -949,6 +949,12 @@ def get_unit_table():
         return None
 
 
+def _strip_fleet_name_formatting(value):
+    """Remove presentation-only BBCode tags from localized ship names."""
+    text = str(value or "")
+    return re.sub(r"\[/?(?:i|b|u)\]", "", text, flags=re.IGNORECASE).strip()
+
+
 def _fleet_ship_catalog():
     """Build the fixed, non-capital reinforcement roster and persist its ship portraits locally."""
     now = time.time()
@@ -996,8 +1002,8 @@ def _fleet_ship_catalog():
             row = {
                 "id": base_id or re.sub(r"[^A-Za-z0-9]+", "_", spec["name"]).strip("_").upper(),
                 "baseId": base_id,
-                "name": localized_name or spec["name"],
-                "localizedName": localized_name or spec["name"],
+                "name": _strip_fleet_name_formatting(localized_name or spec["name"]),
+                "localizedName": _strip_fleet_name_formatting(localized_name or spec["name"]),
                 "canonicalName": spec["name"],
                 "tag": spec["tag"],
                 "tagLabel": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("label", "None"),
