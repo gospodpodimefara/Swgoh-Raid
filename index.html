@@ -1104,128 +1104,152 @@ button { font-family: inherit; }
 
 
 /* ---- Fleet Priority ------------------------------------------------------- */
-.fleet-priority-btn { --fleet-accent:#a8d7ff; background:linear-gradient(135deg,#83c8ff,#b9a7ff); }
-.fleet-priority-btn.on { box-shadow:0 0 0 3px rgba(131,200,255,.22),0 0 22px -6px #83c8ff; }
-.fleet-priority-box { padding:20px 20px 22px; display:grid; gap:15px; }
+/* Fleet Priority follows the hub's shared gold / pale-blue accent system. */
+.fleet-priority-btn { --fleet-accent:var(--accent2); }
+.fleet-priority-btn.on { box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 22%,transparent),0 0 20px -8px var(--accent2); }
+.fleet-priority-box { padding:25px 22px 22px; display:grid; gap:18px; }
 .fleet-priority-box[hidden] { display:none; }
 .fleet-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
-.fleet-heading h2 { margin:0; color:#b9dfff; font:800 14px var(--font-display); letter-spacing:.14em; }
-.fleet-heading p { margin:5px 0 0; color:var(--muted); font:600 13px/1.35 var(--font-body); }
+.fleet-heading h2 { margin:0; color:var(--accent); font:800 14px var(--font-display); letter-spacing:.14em; }
+.fleet-heading p { margin:5px 0 0; color:var(--muted); font:600 14px/1.4 var(--font-body); }
 
-/* The four assignment cards always share one tray. Its warning lives inside this tray. */
-.fleet-slot-tray { min-width:0; display:grid; gap:11px; padding:10px; border:1px solid rgba(143,180,255,.34); border-radius:14px; background:linear-gradient(145deg,rgba(18,34,58,.42),rgba(7,14,27,.28)); box-shadow:inset 0 1px rgba(255,255,255,.035),0 10px 24px -22px #83c8ff; }
+/* Four reinforcement slots and their explanation share one restrained tray. */
+.fleet-slot-tray { min-width:0; display:grid; gap:11px; padding:11px; border:1px solid var(--line); border-radius:14px; background:rgba(0,0,0,.22); box-shadow:inset 0 1px rgba(255,255,255,.025); }
 .fleet-slot-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
-.fleet-rank-legend { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; padding:9px 10px; border-top:1px solid rgba(143,180,255,.2); color:#dce7f5; font:700 11px/1.35 var(--font-body); }
+.fleet-rank-legend { display:flex; flex-wrap:wrap; align-items:center; gap:8px 13px; padding:10px 3px 1px; border-top:1px solid rgba(255,255,255,.09); color:var(--muted); font:600 13px/1.4 var(--font-body); }
 .fleet-rank-legend-items { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
-.fleet-rank-legend-item { display:inline-flex; align-items:center; gap:4px; color:#e7edf7; white-space:nowrap; }
-.fleet-rank-legend-item img { display:block; width:23px; height:23px; object-fit:contain; background:transparent!important; }
-.fleet-rank-legend-copy { color:#c2cede; font-weight:700; }
+.fleet-rank-legend-item { display:inline-grid; place-items:center; width:27px; height:27px; }
+.fleet-rank-legend-item img { display:block; width:25px; height:25px; object-fit:contain; background:transparent!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.fleet-rank-legend-copy { color:var(--muted); font-weight:600; }
 
 .fleet-slot-wrap { position:relative; min-width:0; }
 .fleet-slot-card {
   position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
   width:100%; height:136px; min-width:0; min-height:136px; box-sizing:border-box;
-  padding:7px 30px 8px 8px; overflow:hidden; border:1px solid rgba(143,180,255,.34);
-  border-radius:0; clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);
-  background:linear-gradient(155deg,rgba(42,65,95,.32),rgba(15,26,44,.26)); color:var(--text);
+  padding:8px 28px 8px 8px; overflow:hidden; border:1px solid var(--line);
+  border-radius:var(--fr); background:linear-gradient(155deg,rgba(255,227,163,.035),rgba(0,0,0,.2)); color:var(--text);
   cursor:pointer; transition:border-color .18s,background .18s,transform .18s,box-shadow .18s;
 }
-.fleet-slot-card:hover { border-color:#83c8ff; background:rgba(48,84,125,.26); transform:translateY(-2px); box-shadow:0 8px 24px -17px #83c8ff; }
-.fleet-slot-label { align-self:flex-start; color:#9fb4ca; font:800 9px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
+.fleet-slot-card:hover { border-color:var(--accent2); background:rgba(143,180,255,.07); transform:translateY(-2px); box-shadow:0 8px 22px -18px var(--accent2); }
+.fleet-slot-label { align-self:flex-start; color:var(--muted); font:800 9px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
 .fleet-slot-portrait { display:grid; place-items:center; width:100%; height:65px; flex:none; margin:1px 0 3px; overflow:visible; }
-/* Ship art is converted to a genuinely transparent PNG in JS; CSS must not crop or screen-blend it. */
 .fleet-slot-portrait img { display:block; max-width:100%; width:150px; height:65px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 3px 6px rgba(0,0,0,.24)); }
 .fleet-slot-portrait img.show { opacity:1; }
-.fleet-ship-placeholder { display:grid; place-items:center; width:54px; height:54px; border:1px dashed rgba(143,180,255,.35); border-radius:50%; color:#91b8e3; font:300 28px var(--font-body); }
-.fleet-slot-empty { display:grid; place-items:center; width:50px; height:50px; border:1px dashed rgba(143,180,255,.48); border-radius:50%; color:#91b8e3; font:300 29px/1 var(--font-body); background:rgba(75,105,145,.08); }
-.fleet-slot-name { width:100%; min-height:22px; color:#f4f1e8; text-align:center; font:700 12px/1.12 var(--font-body); overflow-wrap:anywhere; }
-.fleet-slot-hint { margin-top:1px; color:#91b6d8; font:600 9px var(--font-body); text-align:center; }
-/* The clear X stays top-right. Every expected-order badge is bottom-left, regardless of tag. */
-.fleet-slot-clear { position:absolute; z-index:8; top:5px; right:5px; display:grid; place-items:center; width:19px; height:19px; padding:0; border:1px solid rgba(255,120,120,.58); border-radius:50%; color:#ffb5b5; background:rgba(30,18,24,.92); font:500 14px/1 var(--font-body); cursor:pointer; }
-.fleet-slot-clear:hover { border-color:#ff7777; background:rgba(100,20,25,.82); }
+.fleet-ship-placeholder { display:grid; place-items:center; width:54px; height:54px; border:1px dashed var(--line); border-radius:50%; color:var(--accent2); font:300 28px var(--font-body); }
+.fleet-slot-empty { display:grid; place-items:center; width:50px; height:50px; border:1px dashed color-mix(in srgb,var(--accent2) 55%,transparent); border-radius:50%; color:var(--accent2); font:300 29px/1 var(--font-body); background:rgba(143,180,255,.035); }
+.fleet-slot-name { width:100%; min-height:22px; color:var(--text); text-align:center; font:700 12px/1.12 var(--font-body); overflow-wrap:anywhere; }
+.fleet-slot-hint { margin-top:1px; color:var(--muted); font:600 10px var(--font-body); text-align:center; }
+.fleet-slot-clear { position:absolute; z-index:8; top:5px; right:5px; display:grid; place-items:center; width:19px; height:19px; padding:0; border:1px solid rgba(255,140,140,.4); border-radius:50%; color:#efb0b0; background:rgba(12,10,14,.9); font:500 14px/1 var(--font-body); cursor:pointer; }
+.fleet-slot-clear:hover { border-color:#ef9c9c; background:rgba(85,28,32,.55); }
 .fleet-slot-name { padding-left:28px; }
 
-.fleet-priority-checks { display:grid; gap:8px; }
-.fleet-priority-checks-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; margin:0; color:#b9dfff; font:800 14px/1.35 var(--font-display); letter-spacing:.14em; text-transform:uppercase; }
-.fleet-priority-checks-inline { color:#d6e0ed; font:800 12px/1.35 var(--font-display); letter-spacing:0; text-transform:none; }
-.fleet-priority-subtitle { margin:0; color:var(--muted); font:600 13px/1.35 var(--font-body); }
+/* A single heading contains both the section label and its rule. */
+.fleet-priority-checks { display:grid; gap:10px; }
+.fleet-priority-checks-title { display:block; margin:0; color:var(--accent); font:800 13px/1.5 var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
+.fleet-priority-checks-title > span:first-child { margin-right:8px; }
+.fleet-priority-checks-inline { display:inline; color:var(--muted); font:600 14px/1.5 var(--font-body); letter-spacing:0; text-transform:none; }
 .fleet-tier-list { display:grid; gap:8px; }
-.fleet-tier-line { display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(143,180,255,.17); border-radius:9px; background:linear-gradient(100deg,rgba(22,39,62,.28),rgba(8,15,28,.14)); }
+.fleet-tier-line { display:grid; gap:8px; min-width:0; padding:10px 11px 11px; border:1px solid rgba(255,255,255,.11); border-radius:11px; background:rgba(0,0,0,.17); }
 .fleet-tier-head { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:27px; }
-.fleet-tier-number { display:grid; place-items:center; flex:none; width:27px; height:27px; border:1px solid rgba(143,180,255,.34); border-radius:5px; color:#b9dfff; font:800 13px var(--font-display); }
-.fleet-tier-label { color:#e7edf7; font:800 12px/1.2 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
-.fleet-tier-ships,.fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; min-width:0; }
-.fleet-tier-ship { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:151px; min-width:0; padding:1px 3px 3px; gap:4px; background:transparent!important; }
-.fleet-tier-ship img { display:block; width:145px; height:100px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
+.fleet-tier-number { display:grid; place-items:center; flex:none; width:27px; height:27px; border:1px solid color-mix(in srgb,var(--accent) 42%,transparent); border-radius:5px; color:var(--accent); background:rgba(255,227,163,.045); font:800 13px var(--font-display); }
+.fleet-tier-label { color:var(--text); font:800 12px/1.2 var(--font-display); letter-spacing:.06em; text-transform:uppercase; }
+.fleet-tier-ships,.fleet-conditional-ships { display:flex; flex-wrap:wrap; align-items:flex-start; gap:9px; min-width:0; }
+.fleet-tier-ship { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; width:145px; min-width:0; padding:1px 3px 3px; gap:4px; background:transparent!important; }
+.fleet-tier-ship img { display:block; width:139px; height:94px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.2)); }
 .fleet-tier-ship img.show { opacity:1; }
-.fleet-tier-ship span { max-width:100%; color:#e2e8f2; text-align:center; font:600 11px/1.08 var(--font-body); overflow-wrap:anywhere; }
-.fleet-conditional-warning { display:grid; gap:9px; padding:12px 13px; border:1px solid rgba(255,91,91,.76); border-left:5px solid #ff5b5b; border-radius:10px; background:linear-gradient(100deg,rgba(110,15,20,.3),rgba(0,0,0,.12)); color:#ffe4e4; }
-.fleet-warning-heading { display:flex; align-items:center; gap:8px; color:#ffaaaa; font:800 10px var(--font-display); letter-spacing:.12em; }
-.fleet-warning-heading svg { width:16px; height:16px; flex:none; }
-.fleet-warning-copy { color:#f2dede; font:600 12px/1.35 var(--font-body); }
-.fleet-warning-list { display:grid; gap:6px; }
-.fleet-warning-line { display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:6px 7px; border:1px solid rgba(255,130,130,.18); border-radius:8px; background:rgba(70,18,24,.12); color:#ffe8e8; font:600 12px/1.3 var(--font-body); }
-.fleet-warning-line img { width:82px; height:58px; object-fit:contain; object-position:center; background:transparent!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
-.fleet-warning-line strong { color:#fff; font-weight:800; }
-.fleet-warning-line em { color:#ffc0a6; font-style:normal; }
-.fleet-warning-footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; color:#e7caca; font:600 11px var(--font-body); }
-.fleet-info-btn { display:inline-grid; place-items:center; flex:none; width:21px; height:21px; padding:0; border:1px solid currentColor; border-radius:50%; background:rgba(0,0,0,.12); color:#9dcfff; font:800 12px/1 var(--font-body); cursor:pointer; }
-.fleet-info-btn:hover { color:#fff; background:rgba(131,200,255,.18); box-shadow:0 0 10px -4px #83c8ff; }
-.fleet-conditional-block { display:grid; gap:6px; }
-.fleet-conditional-title { margin:2px 0 3px; color:#e2b99a; font:800 10px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
-.fleet-conditional-line { display:grid; grid-template-columns:42px 128px minmax(0,1fr) 25px; align-items:center; gap:9px; min-width:0; padding:8px 9px; border:1px solid rgba(255,170,115,.2); border-radius:9px; background:rgba(74,38,22,.12); color:#f0d7c3; }
-.fleet-conditional-number { display:grid; place-items:center; min-width:34px; min-height:27px; padding:0 4px; border:1px solid rgba(255,170,115,.3); border-radius:5px; color:#ffd2af; font:800 11px var(--font-display); white-space:nowrap; }
-.fleet-conditional-label { color:#f6d2b7; font:800 11px var(--font-display); }
-.fleet-conditional-line .fleet-info-btn { color:#ffc49c; }
-.fleet-empty-note,.fleet-catalog-status { padding:20px 10px; color:var(--muted); text-align:center; font:600 13px var(--font-body); }
-.fleet-catalog-warning { padding:9px 11px; border:1px solid rgba(255,157,46,.4); border-radius:8px; color:#ffcf91; background:rgba(110,60,10,.12); font:600 11px/1.35 var(--font-body); }
+.fleet-tier-ship span { max-width:100%; color:var(--text); text-align:center; font:600 12px/1.12 var(--font-body); overflow-wrap:anywhere; }
 
-/* Right-side fleet selector: four visual columns on desktop, three on smaller screens. */
+/* Conditional check numbers sit above the card edge on their own visual layer. */
+.fleet-conditional-block { display:grid; gap:9px; }
+.fleet-conditional-title { margin:1px 0 1px; color:var(--accent2); font:800 11px var(--font-display); letter-spacing:.13em; text-transform:uppercase; }
+.fleet-conditional-line { position:relative; display:grid; gap:8px; min-width:0; padding:13px 42px 10px 11px; border:1px solid rgba(143,180,255,.18); border-radius:11px; background:rgba(0,0,0,.17); color:var(--text); }
+.fleet-conditional-number { position:absolute; z-index:3; top:-8px; right:11px; display:grid; place-items:center; min-width:34px; min-height:24px; padding:3px 8px; border:1px solid color-mix(in srgb,var(--accent2) 55%,transparent); border-radius:5px; color:var(--accent2); background:#080b14; box-shadow:0 3px 9px rgba(0,0,0,.38); font:800 10px var(--font-display); white-space:nowrap; }
+.fleet-conditional-label { display:block; padding-right:72px; color:var(--text); font:800 11px var(--font-display); letter-spacing:.04em; }
+.fleet-conditional-line .fleet-info-btn { position:absolute; right:10px; bottom:10px; color:var(--accent2); }
+
+/* Conditional-order notes are informational, not an error state. */
+.fleet-conditional-warning { display:grid; gap:8px; padding:11px 12px; border:1px solid rgba(143,180,255,.22); border-left:3px solid var(--accent2); border-radius:11px; background:linear-gradient(110deg,rgba(143,180,255,.055),rgba(0,0,0,.12)); color:var(--text); }
+.fleet-warning-heading { display:flex; align-items:center; gap:8px; color:var(--accent2); font:800 10px var(--font-display); letter-spacing:.12em; }
+.fleet-warning-heading svg { width:15px; height:15px; flex:none; opacity:.8; }
+.fleet-warning-copy { color:var(--muted); font:600 13px/1.4 var(--font-body); }
+.fleet-warning-list { display:grid; gap:6px; }
+.fleet-warning-line { display:flex; align-items:center; justify-content:space-between; gap:7px; padding:6px 7px; border:1px solid rgba(255,255,255,.08); border-radius:8px; background:rgba(0,0,0,.12); color:var(--text); font:600 12px/1.3 var(--font-body); }
+.fleet-warning-ship { display:flex; align-items:center; gap:6px; flex:1 1 30%; min-width:0; }
+.fleet-warning-ship img { flex:none; width:62px; height:44px; object-fit:contain; object-position:center; background:transparent!important; filter:drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.fleet-warning-ship .fleet-ship-placeholder { flex:none; width:42px; height:42px; font-size:20px; }
+.fleet-warning-ship strong { min-width:0; color:var(--text); font-weight:800; overflow-wrap:anywhere; }
+.fleet-warning-line em { flex:0 0 auto; color:var(--accent2); font-style:normal; text-align:center; }
+.fleet-warning-footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; color:var(--muted); font:600 12px var(--font-body); }
+.fleet-info-btn { display:inline-grid; place-items:center; flex:none; width:21px; height:21px; padding:0; border:1px solid color-mix(in srgb,var(--accent2) 58%,transparent); border-radius:50%; background:rgba(0,0,0,.15); color:var(--accent2); font:800 12px/1 var(--font-body); cursor:pointer; }
+.fleet-info-btn:hover { color:var(--text); background:rgba(143,180,255,.12); box-shadow:0 0 10px -5px var(--accent2); }
+.fleet-empty-note,.fleet-catalog-status { padding:20px 10px; color:var(--muted); text-align:center; font:600 13px var(--font-body); }
+.fleet-catalog-warning { padding:9px 11px; border:1px solid rgba(255,227,163,.24); border-radius:8px; color:var(--accent); background:rgba(255,227,163,.045); font:600 11px/1.35 var(--font-body); }
+
+/* Ship selector: the same dark surface, muted borders and shared accents as other side panels. */
 .fleet-picker-panel { top:14px; bottom:14px; max-height:none; display:flex; flex-direction:column; gap:9px; overflow:hidden; padding:12px; }
 .fleet-picker-head { display:flex; align-items:center; gap:9px; min-height:42px; }
-.fleet-picker-title { flex:0 0 auto; min-width:115px; color:#b9dfff; font:800 11px var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
+.fleet-picker-title { flex:0 0 auto; min-width:115px; color:var(--accent); font:800 11px var(--font-display); letter-spacing:.12em; text-transform:uppercase; }
 .fleet-picker-title small { display:block; margin-top:3px; color:var(--muted); font:600 10px var(--font-body); letter-spacing:.02em; text-transform:none; }
-.fleet-picker-search { display:flex; align-items:center; gap:8px; flex:1; min-width:90px; min-height:40px; padding:0 9px; border:1px solid rgba(143,180,255,.35); border-radius:9px; background:rgba(25,43,66,.28); }
-.fleet-picker-search svg { width:17px; height:17px; flex:none; color:#9ecfff; }
-.fleet-picker-search input { width:100%; min-width:0; height:38px; padding:0; border:0; outline:0; color:#f4f1e8; background:transparent; font:600 12px var(--font-body); }
-.fleet-picker-search input::placeholder { color:#818ba0; }
-.fleet-picker-close { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:65px; min-height:34px; padding:5px 8px; border:1px solid rgba(255,145,145,.42); border-radius:8px; color:#ffb6b6; background:rgba(75,24,30,.22); font:800 9px var(--font-display); letter-spacing:.06em; cursor:pointer; }
-.fleet-picker-close:hover { border-color:#ff8c8c; color:#fff; background:rgba(110,25,32,.35); }
+.fleet-picker-search { display:flex; align-items:center; gap:8px; flex:1; min-width:90px; min-height:40px; padding:0 9px; border:1px solid var(--line); border-radius:var(--fr); background:rgba(0,0,0,.25); }
+.fleet-picker-search svg { width:17px; height:17px; flex:none; color:var(--accent2); }
+.fleet-picker-search input { width:100%; min-width:0; height:38px; padding:0; border:0; outline:0; color:var(--text); background:transparent; font:600 13px var(--font-body); }
+.fleet-picker-search input::placeholder { color:var(--muted); }
+.fleet-picker-close { display:flex; align-items:center; justify-content:center; gap:5px; flex:none; min-width:65px; min-height:34px; padding:5px 8px; border:1px solid var(--line); border-radius:var(--fr); color:var(--muted); background:rgba(0,0,0,.18); font:800 9px var(--font-display); letter-spacing:.06em; cursor:pointer; }
+.fleet-picker-close:hover { border-color:var(--accent); color:var(--accent); background:rgba(255,227,163,.06); }
 .fleet-picker-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; color:var(--muted); font:600 10px var(--font-mono); }
-.fleet-picker-clear { padding:5px 8px; border:1px solid rgba(255,125,125,.3); border-radius:6px; color:#ffabab; background:rgba(90,20,20,.12); font:700 9px var(--font-display); letter-spacing:.06em; cursor:pointer; }
-.fleet-picker-clear:hover { border-color:#ff8585; background:rgba(90,20,20,.3); }
+.fleet-picker-clear { padding:5px 8px; border:1px solid var(--line); border-radius:6px; color:var(--muted); background:rgba(0,0,0,.12); font:700 9px var(--font-display); letter-spacing:.06em; cursor:pointer; }
+.fleet-picker-clear:hover { border-color:var(--accent); color:var(--accent); background:rgba(255,227,163,.05); }
 .fleet-picker-list { flex:1; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); align-content:start; gap:7px; overflow:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; scrollbar-width:thin; padding:2px 3px 6px 0; }
 .fleet-ship-entry { min-width:0; }
-.fleet-ship-choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-height:118px; padding:6px 4px; border:1px solid rgba(143,180,255,.2); border-radius:9px; color:#eee; background:linear-gradient(145deg,rgba(40,61,88,.28),rgba(15,26,43,.18)); cursor:pointer; text-align:center; transition:border-color .16s,background .16s,transform .16s; }
-.fleet-ship-choice:hover:not(:disabled) { transform:translateY(-2px); border-color:#9bcfff; background:rgba(55,91,132,.18); }
-.fleet-ship-choice:disabled { opacity:.82; cursor:not-allowed; filter:none; border-color:rgba(255,209,128,.34); }
+.fleet-ship-choice { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; width:100%; min-height:118px; padding:6px 4px; border:1px solid rgba(255,255,255,.1); border-radius:9px; color:var(--text); background:rgba(0,0,0,.16); cursor:pointer; text-align:center; transition:border-color .16s,background .16s,transform .16s; }
+.fleet-ship-choice:hover:not(:disabled) { transform:translateY(-2px); border-color:var(--accent2); background:rgba(143,180,255,.07); }
+.fleet-ship-choice:disabled { opacity:.78; cursor:not-allowed; filter:none; border-color:rgba(255,227,163,.28); }
 .fleet-ship-choice img { display:block; width:100%; height:78px; object-fit:contain; object-position:center; background:transparent!important; opacity:0; transition:opacity .32s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.18)); }
 .fleet-ship-choice img.show { opacity:1; }
-.fleet-ship-choice strong { color:#f5f2e9; font:700 10px/1.08 var(--font-body); overflow-wrap:anywhere; }
-.fleet-ship-used { position:absolute; top:4px; right:4px; padding:3px 5px; border:1px solid rgba(255,209,128,.38); border-radius:4px; color:#ffe1a3; background:rgba(20,30,44,.94); font:800 8px var(--font-display); letter-spacing:.04em; }
+.fleet-ship-choice strong { color:var(--text); font:700 11px/1.08 var(--font-body); overflow-wrap:anywhere; }
+.fleet-ship-used { position:absolute; top:4px; right:4px; padding:3px 5px; border:1px solid rgba(255,227,163,.3); border-radius:4px; color:var(--accent); background:rgba(8,10,16,.94); font:800 8px var(--font-display); letter-spacing:.04em; }
 .fleet-picker-panel.is-opening .fleet-picker-head,.fleet-picker-panel.is-opening .fleet-picker-search,.fleet-picker-panel.is-opening .fleet-picker-toolbar { animation:altPanelHeaderIn 230ms cubic-bezier(.16,1,.3,1) both; }
 .fleet-picker-panel.is-opening .fleet-ship-entry { animation:altTeamRise 240ms cubic-bezier(.16,1,.3,1) both; animation-delay:calc(40ms + var(--row-index,0) * 4ms); }
 .fleet-picker-panel.is-closing .fleet-ship-entry { animation:altTeamSink 110ms ease-in both; }
 
+.fleet-info-layer { position:fixed; z-index:110; inset:0; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+.fleet-info-layer[hidden] { display:none; }
+.fleet-info-dialog { position:relative; width:min(620px,100%); max-height:min(82vh,760px); overflow:auto; padding:20px 20px 18px; border:1px solid var(--line); border-radius:16px; color:var(--text); background:rgba(5,7,15,.98); box-shadow:0 18px 70px rgba(0,0,0,.78),0 0 28px -16px var(--accent2); font-family:var(--font-body); }
+.fleet-info-dialog h3 { margin:0 34px 12px 0; color:var(--accent); font:800 12px var(--font-display); letter-spacing:.13em; }
+.fleet-info-dialog p { margin:0 0 10px; color:#d6dbe7; font:600 14px/1.45 var(--font-body); }
+.fleet-info-dialog p:last-child { margin-bottom:0; }
+.fleet-info-dialog strong { color:#fff0c4; }
+.fleet-info-section { padding:10px 0; border-top:1px solid rgba(255,255,255,.1); }
+.fleet-info-section h4 { margin:0 0 5px; color:var(--accent2); font:800 10px var(--font-display); letter-spacing:.1em; }
+.fleet-info-close { position:absolute; top:11px; right:11px; display:grid; place-items:center; width:28px; height:28px; border:1px solid var(--line); border-radius:50%; color:var(--muted); background:rgba(255,255,255,.035); font:400 20px/1 var(--font-body); cursor:pointer; }
+.fleet-info-close:hover { color:var(--text); border-color:var(--accent2); }
+
 @media (min-width:1330px) {
   #mount.fleet-picker-open .box { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
   .fleet-picker-panel { left:980px; right:14px; width:auto; }
 }
 @media (max-width:760px) {
-  .fleet-priority-box { padding:16px 10px 14px; gap:12px; }
-  .fleet-slot-tray { padding:7px; }
+  .fleet-priority-box { padding:18px 12px 16px; gap:15px; }
+  .fleet-slot-tray { padding:8px; }
   .fleet-slot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-  .fleet-slot-card { height:134px; min-height:134px; padding:7px 28px 8px 7px; }
-  .fleet-slot-portrait { height:63px; }
-  .fleet-slot-portrait img { height:63px; }
-  .fleet-slot-card[data-fleet-tag="reinforce"]
+  .fleet-slot-card { height:144px; min-height:144px; padding:7px 5px 28px; }
+  .fleet-slot-portrait { height:64px; }
+  .fleet-slot-portrait img { height:64px; }
   .fleet-slot-label { font-size:8px; }
   .fleet-slot-name { font-size:11px; }
   .fleet-tier-line { padding:8px; }
-  .fleet-tier-ship { width:132px; }
-  .fleet-tier-ship img { width:126px; height:90px; }
+  .fleet-tier-ship { width:118px; }
+  .fleet-tier-ship img { width:112px; height:78px; }
   .fleet-tier-ship span { font-size:10px; }
-  .fleet-conditional-line { grid-template-columns:38px 92px minmax(0,1fr) 25px; gap:6px; padding:7px; }
+  .fleet-conditional-line { padding-right:39px; }
+  .fleet-warning-line { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:5px 8px; }
+  .fleet-warning-ship { gap:4px; }
+  .fleet-warning-ship img { width:40px; height:35px; }
+  .fleet-warning-ship .fleet-ship-placeholder { width:34px; height:34px; font-size:17px; }
+  .fleet-warning-ship strong { font-size:10px; line-height:1.15; }
+  .fleet-warning-line em { grid-column:1 / -1; grid-row:2; font-size:10px; }
+  .fleet-conditional-line .fleet-tier-ship { width:100px; }
+  .fleet-conditional-line .fleet-tier-ship img { width:94px; height:66px; }
   .fleet-picker-panel:not([hidden]) { position:fixed; z-index:55; inset:7px; left:7px; right:7px; top:7px; bottom:7px; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:9px 8px; border-radius:15px; }
   .fleet-picker-head { flex-wrap:wrap; }
   .fleet-picker-title { flex:1 1 100%; }
@@ -1233,95 +1257,36 @@ button { font-family: inherit; }
   .fleet-picker-close { order:3; }
   .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
   .fleet-ship-choice { min-height:108px; padding:5px 3px; }
-  .fleet-ship-choice img { height:68px; }
-  .fleet-ship-choice strong { font-size:9px; }
+  .fleet-ship-choice img { height:63px; }
+  .fleet-ship-choice strong { font-size:10px; }
   .fleet-info-dialog { padding:18px 14px 14px; }
 }
 @media (max-width:390px) {
-  .fleet-slot-card { height:126px; min-height:126px; padding:6px 26px 7px 6px; }
+  .fleet-slot-card { height:136px; min-height:136px; }
   .fleet-slot-portrait { height:58px; }
   .fleet-slot-portrait img { height:58px; }
   .fleet-slot-name { font-size:10px; }
-  .fleet-tier-ship { width:112px; }
-  .fleet-tier-ship img { width:106px; height:78px; }
+  .fleet-tier-ship { width:98px; }
+  .fleet-tier-ship img { width:92px; height:65px; }
   .fleet-tier-ship span { font-size:9px; }
+  .fleet-conditional-line .fleet-tier-ship { width:84px; }
+  .fleet-conditional-line .fleet-tier-ship img { width:78px; height:56px; }
   .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .fleet-ship-choice img { height:58px; }
+  .fleet-ship-choice img { height:55px; }
 }
 @media (prefers-reduced-motion:reduce) {
   .fleet-picker-panel.is-opening,.fleet-picker-panel.is-closing,.fleet-picker-panel.is-opening * { animation:none !important; }
   .fleet-slot-card,.fleet-ship-choice { transition:none !important; }
 }
 
-.fleet-info-layer { position:fixed; z-index:110; inset:0; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
-.fleet-info-layer[hidden] { display:none; }
-.fleet-info-dialog { position:relative; width:min(620px,100%); max-height:min(82vh,760px); overflow:auto; padding:20px 20px 18px; border:1px solid rgba(143,180,255,.4); border-radius:16px; color:#f4f1e8; background:rgba(5,9,20,.98); box-shadow:0 18px 70px rgba(0,0,0,.78),0 0 35px -14px #83c8ff; font-family:var(--font-body); }
-.fleet-info-dialog h3 { margin:0 34px 12px 0; color:#b9dfff; font:800 12px var(--font-display); letter-spacing:.13em; }
-.fleet-info-dialog p { margin:0 0 10px; color:#d6dbe7; font:600 13px/1.45 var(--font-body); }
-.fleet-info-dialog p:last-child { margin-bottom:0; }
-.fleet-info-dialog strong { color:#fff0c4; }
-.fleet-info-section { padding:10px 0; border-top:1px solid rgba(143,180,255,.16); }
-.fleet-info-section h4 { margin:0 0 5px; color:#ffcf9f; font:800 10px var(--font-display); letter-spacing:.1em; }
-.fleet-info-close { position:absolute; top:11px; right:11px; display:grid; place-items:center; width:28px; height:28px; border:1px solid rgba(143,180,255,.24); border-radius:50%; color:#b7c8dc; background:rgba(255,255,255,.04); font:400 20px/1 var(--font-body); cursor:pointer; }
-.fleet-info-close:hover { color:#fff; border-color:#9bcfff; }
-
-@media (min-width:1330px) {
-  #mount.fleet-picker-open .box { transform:translateX(calc(24px - (100vw - 940px) / 2)); }
-  .fleet-picker-panel { left:980px; right:14px; width:auto; }
-}
-@media (max-width:760px) {
-  .fleet-priority-box { padding:16px 10px 14px; gap:12px; }
-  .fleet-slot-tray { padding:7px; }
-  .fleet-slot-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
-  .fleet-slot-card { height:156px; min-height:156px; padding:7px 5px 29px; }
-  .fleet-slot-portrait { height:68px; }
-  .fleet-slot-portrait img { height:68px; }
-  .fleet-slot-label { font-size:8px; }
-  .fleet-slot-name { font-size:11px; }
-  .fleet-tier-line { grid-template-columns:25px minmax(0,1fr) 12px 112px; gap:6px; padding:7px; }
-  .fleet-tier-number { width:23px; height:23px; font-size:11px; }
-  .fleet-tier-ship { width:106px; }
-  .fleet-tier-ship img { width:100px; height:70px; }
-  .fleet-tier-ship span { font-size:9px; }
-  .fleet-conditional-line { grid-template-columns:38px 92px minmax(0,1fr) 25px; gap:6px; padding:7px; }
-  .fleet-conditional-line .fleet-tier-ship { width:88px; }
-  .fleet-conditional-line .fleet-tier-ship img { width:84px; height:60px; }
-  .fleet-picker-panel:not([hidden]) { position:fixed; z-index:55; inset:7px; left:7px; right:7px; top:7px; bottom:7px; width:auto; max-width:none; height:auto; max-height:none; margin:0; padding:9px 8px; border-radius:15px; }
-  .fleet-picker-head { flex-wrap:wrap; }
-  .fleet-picker-title { flex:1 1 100%; }
-  .fleet-picker-search { order:2; flex:1 1 auto; }
-  .fleet-picker-close { order:3; }
-  .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-  .fleet-ship-choice { min-height:108px; padding:5px 3px; }
-  .fleet-ship-choice img { height:61px; }
-  .fleet-ship-choice strong { font-size:9px; }
-  .fleet-info-dialog { padding:18px 14px 14px; }
-}
-@media (max-width:390px) {
-  .fleet-slot-card { height:150px; min-height:150px; padding-bottom:29px; }
-  .fleet-slot-portrait { height:62px; }
-  .fleet-slot-portrait img { height:62px; }
-  .fleet-slot-name { font-size:10px; }
-  .fleet-tier-line { grid-template-columns:22px minmax(0,1fr) 10px 92px; gap:5px; }
-  .fleet-tier-ship { width:88px; }
-  .fleet-tier-ship img { width:84px; height:60px; }
-  .fleet-tier-ship span { font-size:8px; }
-  .fleet-picker-list { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .fleet-ship-choice img { height:54px; }
-}
-@media (prefers-reduced-motion:reduce) {
-  .fleet-picker-panel.is-opening,.fleet-picker-panel.is-closing,.fleet-picker-panel.is-opening * { animation:none !important; }
-  .fleet-slot-card,.fleet-ship-choice { transition:none !important; }
-}
-
-
-/* Final invariant: every ship's I–IV rank badge belongs in the bottom-left corner. */
+/* Every calculated reinforcement-order badge stays bottom-left on its slot. */
 .fleet-slot-card .fleet-slot-rank {
   position:absolute!important;
   top:auto!important;
   right:auto!important;
   bottom:5px!important;
   left:5px!important;
+  z-index:3!important;
   width:24px!important;
   height:24px!important;
   max-width:24px!important;
@@ -1405,11 +1370,13 @@ const BG_UI_TRANSLATIONS = Object.freeze([
   ['FLEET PRIORITY', 'ПРИОРИТЕТ НА ФЛОТА'],
   ['Choose your reinforcement ships and the AI deployment order on defense will be calculated.', 'Избери корабите за подкрепление и ще бъде изчислен редът, по който AI ще ги извиква в защита.'],
   ['AI priority checks', 'Проверки за приоритет на AI'],
+  ['AI PRIORITY CHECKS', 'ПРОВЕРКИ ЗА ПРИОРИТЕТ НА AI'],
   ['Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.', 'Корабите от по-нисък ранг няма да бъдат извикани преди тези от по-висок ранг. Корабите от един и същи ранг се извикват според подредбата им в слотовете.'],
   ['Conditional checks', 'Условни проверки'],
   ['Team Heal', 'Отборно лечение'],
   ['Enemy Dispel', 'Премахване на вражески ефекти'],
-  ['CONDITIONAL ORDER WARNING', 'ПРЕДУПРЕЖДЕНИЕ ЗА УСЛОВЕН РЕД'],
+  ['CONDITIONAL ORDER NOTE', 'БЕЛЕЖКА ЗА УСЛОВНИЯ РЕД'],
+  ['A listed ship may be called before another when its battlefield requirement is met. This is a possible order change, not a prediction that it will be called first.', 'Посочен кораб може да бъде извикан преди друг, когато условието на бойното поле е изпълнено. Това е възможна промяна в реда, а не прогноза, че той непременно ще бъде извикан първи.'],
   ['The following ship', 'Следният кораб'],
   ['could', 'може'],
   ['be called before', 'да бъде извикан преди'],
@@ -4582,8 +4549,8 @@ function fleetSlotHTML(slot, orderBySlot) {
 }
 function fleetRankLegendHTML() {
   return `<div class="fleet-rank-legend" aria-label="Expected reinforcement order badge legend">
-    <div class="fleet-rank-legend-items">${[1,2,3,4].map(number => `<span class="fleet-rank-legend-item"><img src="${fleetPriorityMarker(number)}" alt=""><b>${number}</b></span>`).join('')}</div>
-    <span class="fleet-rank-legend-copy">: These badges show the calculated order in which the AI checks your selected ships for reinforcement on defense (1 = first, 4 = last). Conditional checks can change this order when their battlefield requirements are met.</span>
+    <div class="fleet-rank-legend-items">${[1,2,3,4].map(number => `<span class="fleet-rank-legend-item"><img src="${fleetPriorityMarker(number)}" alt="" aria-label="Priority ${number}" title="Priority ${number}"></span>`).join('')}</div>
+    <span class="fleet-rank-legend-copy">These badges show the calculated order in which the AI checks your selected ships for reinforcement on defense (1 = first, 4 = last). Conditional checks can change this order when their battlefield requirements are met.</span>
   </div>`;
 }
 function fleetShipsForTags(ships, tags) {
@@ -4603,8 +4570,8 @@ function fleetTierLine(tier, label, ships) {
 function fleetConditionalLine(positions, label, ships, infoKey) {
   if (!ships.length) return '';
   return `<div class="fleet-conditional-line">
-    <span class="fleet-conditional-number" title="Decision-tree check position">${positions}</span>
     <strong class="fleet-conditional-label">${label}</strong>
+    <span class="fleet-conditional-number" title="Decision-tree check position">${positions}</span>
     <div class="fleet-conditional-ships">${ships.map(fleetTierShipTile).join('')}</div>
     <button type="button" class="fleet-info-btn" data-fleet-info="${infoKey}" aria-label="More about ${label}" title="More about ${label}">i</button>
   </div>`;
@@ -4629,13 +4596,13 @@ function fleetWarningHTML(selected) {
   const pairs = fleetConditionalWarnings(selected);
   if (!pairs.length) return '';
   const lines = pairs.map(pair => `<div class="fleet-warning-line">
-    ${fleetImageMarkup(pair.from)}<strong>${esc(pair.from.name)}</strong>
+    <span class="fleet-warning-ship">${fleetImageMarkup(pair.from)}<strong>${esc(pair.from.name)}</strong></span>
     <em>could be called before</em>
-    ${fleetImageMarkup(pair.to)}<strong>${esc(pair.to.name)}</strong>
+    <span class="fleet-warning-ship">${fleetImageMarkup(pair.to)}<strong>${esc(pair.to.name)}</strong></span>
   </div>`).join('');
   return `<section class="fleet-conditional-warning" role="note">
-    <div class="fleet-warning-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>CONDITIONAL ORDER WARNING</div>
-    <div class="fleet-warning-copy">The following ship <strong>could</strong> be called before the other when its battlefield requirement is met. This does not mean it will be called first.</div>
+    <div class="fleet-warning-heading"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 22 20H2L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>CONDITIONAL ORDER NOTE</div>
+    <div class="fleet-warning-copy">A listed ship may be called before another when its battlefield requirement is met. This is a possible order change, not a prediction that it will be called first.</div>
     <div class="fleet-warning-list">${lines}</div>
     <div class="fleet-warning-footer">How these checks work <button type="button" class="fleet-info-btn" data-fleet-info="all" aria-label="Explain conditional checks" title="Explain conditional checks">i</button></div>
   </section>`;
@@ -4649,7 +4616,7 @@ function fleetTagReferenceHTML(ships) {
     return fleetTierLine(visibleTier, check.label, matching);
   }).join('');
   return `<section class="fleet-priority-checks">
-    <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><strong class="fleet-priority-checks-inline">- Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</strong></h3>
+    <h3 class="fleet-priority-checks-title"><span>AI PRIORITY CHECKS</span><span class="fleet-priority-checks-inline">— Ships from a lower tier will not reinforce before higher tier. Ships in the same tier reinforce based on your placement in the slots.</span></h3>
     <div class="fleet-tier-list">${straight}</div>
   </section>`;
 }
