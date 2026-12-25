@@ -83,82 +83,82 @@ GUILD_ROSTER_CACHE_TTL = 20 * 60
 GUILD_TOKEN_TTL = 30 * 60
 
 # Fleet Priority uses the reinforcement tags reconstructed from the APK and
-# Comlink export. Names are the stable UI labels from that analysis; lookup_names
-# cover current SWGOH.GG / localization naming variants without adding capital ships.
+# Comlink export. Display names are resolved from the game's English localization;
+# lookup_names use the actual in-game ship names and never include capital ships.
 FLEET_PRIORITY_SHIPS = [
-    # tag: priority (decision-tree check 2)
-    {"name": "Clone Sergeant's ARC-170", "lookup_names": ["Clone Sergeant's ARC-170"], "tag": "priority", "aliases": ["Clone Sergeant", "Clone Sergeant Phase I"]},
+    # Priority (decision-tree check 2)
+    {"name": "Clone Sergeant's ARC-170", "lookup_names": ["Clone Sergeant's ARC-170"], "tag": "priority", "aliases": ["Clone Sergeant", "Clone Sergeant - Phase I"]},
     {"name": "Sun Fac's Geonosian Starfighter", "lookup_names": ["Sun Fac's Geonosian Starfighter"], "tag": "priority", "aliases": ["Sun Fac"]},
     {"name": "Outrider", "lookup_names": ["Outrider"], "tag": "priority", "aliases": ["Dash Rendar"]},
     {"name": "MG-100 StarFortress SF-17", "lookup_names": ["MG-100 StarFortress SF-17"], "tag": "priority", "aliases": ["Rose Tico", "Resistance Trooper"]},
     {"name": "Sith Fighter", "lookup_names": ["Sith Fighter"], "tag": "priority", "aliases": ["Sith Assassin"]},
-    {"name": "Rogue One X-wing", "lookup_names": ["Rogue One X-wing", "Rogue One"], "tag": "priority", "aliases": ["Bodhi Rook", "Pao"]},
-    {"name": "Wedge's X-wing (Red 3)", "lookup_names": ["Wedge's X-wing (Red 3)", "Wedge Antilles's X-wing", "Wedge Antilles X-wing"], "tag": "priority", "aliases": ["Wedge Antilles", "Wedge"]},
+    {"name": "Rogue One", "lookup_names": ["Rogue One"], "tag": "priority", "aliases": ["Bodhi Rook", "Pao"]},
+    {"name": "Wedge Antilles's X-wing", "lookup_names": ["Wedge Antilles's X-wing", "Wedge's X-wing (Red 3)"], "tag": "priority", "aliases": ["Wedge Antilles", "Wedge"]},
 
-    # tag: reinforce (decision-tree check 3)
-    {"name": "B-Wing Rebel", "lookup_names": ["B-Wing Rebel", "Rebel B-wing"], "tag": "reinforce", "aliases": ["Rebel B-wing", "Rebel Bwing", "Rebel B Wing", "B-Wing", "Bwing", "B Wing", "Drogan", "Captain Drogan"]},
+    # Reinforce (decision-tree check 3)
+    {"name": "Rebel B-wing", "lookup_names": ["Rebel B-wing", "B-wing Starfighter", "B-Wing Rebel"], "tag": "reinforce", "aliases": ["Captain Drogan", "Drogan", "B-Wing", "Bwing", "B Wing", "Rebel Bwing", "Rebel B Wing"]},
     {"name": "Comeuppance", "lookup_names": ["Comeuppance"], "tag": "reinforce", "aliases": ["Zorii Bliss"]},
     {"name": "Emperor's Shuttle", "lookup_names": ["Emperor's Shuttle"], "tag": "reinforce", "aliases": ["Emperor Palpatine", "Palpatine", "Royal Guard"]},
     {"name": "Hound's Tooth", "lookup_names": ["Hound's Tooth"], "tag": "reinforce", "aliases": ["Bossk"]},
-    {"name": "Hyena Bomber", "lookup_names": ["Hyena Bomber"], "tag": "reinforce", "aliases": []},
-    {"name": "Millennium Falcon", "lookup_names": ["Millennium Falcon", "Han's Millennium Falcon"], "tag": "reinforce", "aliases": ["Han Solo", "Chewbacca", "Chewie"]},
+    {"name": "Hyena Bomber", "lookup_names": ["Hyena Bomber"], "tag": "reinforce", "aliases": ["General Grievous"]},
+    {"name": "Han's Millennium Falcon", "lookup_names": ["Han's Millennium Falcon", "Millennium Falcon"], "tag": "reinforce", "aliases": ["Han Solo", "Chewbacca", "Chewie"]},
     {"name": "Phantom II", "lookup_names": ["Phantom II"], "tag": "reinforce", "aliases": ["Sabine Wren", "Ezra Bridger", "Chopper"]},
     {"name": "Razor Crest", "lookup_names": ["Razor Crest"], "tag": "reinforce", "aliases": ["The Mandalorian", "Mandalorian", "Din Djarin", "Beskar Mando"]},
-    {"name": "Sith Bomber", "lookup_names": ["Sith Bomber", "B-28 Extinction-class Bomber"], "tag": "reinforce", "aliases": ["Sith Marauder", "B-28", "B28"]},
-    {"name": "Sith Supremacy-class Starfighter", "lookup_names": ["Sith Supremacy-class Starfighter", "Mark VI Interceptor"], "tag": "reinforce", "aliases": ["Mark VI", "Sith Empire Trooper"]},
+    {"name": "B-28 Extinction-class Bomber", "lookup_names": ["B-28 Extinction-class Bomber", "Sith Bomber"], "tag": "reinforce", "aliases": ["Sith Marauder", "B-28", "B28"]},
+    {"name": "Mark VI Interceptor", "lookup_names": ["Mark VI Interceptor", "Sith Supremacy-class Starfighter"], "tag": "reinforce", "aliases": ["Mark VI", "Sith Empire Trooper"]},
     {"name": "Slave I", "lookup_names": ["Slave I"], "tag": "reinforce", "aliases": ["Boba Fett"]},
-    {"name": "TIE Interceptor", "lookup_names": ["TIE Interceptor", "TIE/IN Interceptor Prototype"], "tag": "reinforce", "aliases": ["Second Sister"]},
-    {"name": "Clone Wars Y-wing", "lookup_names": ["Clone Wars Y-wing", "BTL-B Y-wing Starfighter"], "tag": "reinforce", "aliases": []},
-    {"name": "Rebel Y-wing", "lookup_names": ["Rebel Y-wing"], "tag": "reinforce", "aliases": ["Rebel Y-wing Pilot"]},
+    {"name": "TIE/IN Interceptor Prototype", "lookup_names": ["TIE/IN Interceptor Prototype", "TIE Interceptor"], "tag": "reinforce", "aliases": ["Second Sister"]},
+    {"name": "BTL-B Y-wing Starfighter", "lookup_names": ["BTL-B Y-wing Starfighter", "Clone Wars Y-wing"], "tag": "reinforce", "aliases": ["BTL-B Y-wing", "Y-wing Starfighter"]},
+    {"name": "Rebel Y-wing", "lookup_names": ["Rebel Y-wing"], "tag": "reinforce", "aliases": ["Rebel Y Wing"]},
 
-    # Conditional tag: team_heal_excluding_self (checks 8 and 9)
-    {"name": "Blade of Dorin", "lookup_names": ["Blade of Dorin", "Plo Koon's Jedi Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Plo Koon", "Plo Koon's Jedi Starfighter"]},
+    # Conditional Team Heal / Team Heal Excluding Self (checks 6–9)
+    {"name": "Plo Koon's Jedi Starfighter", "lookup_names": ["Plo Koon's Jedi Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Plo Koon"]},
     {"name": "Gauntlet Starfighter", "lookup_names": ["Gauntlet Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Gar Saxon", "Imperial Super Commando"]},
-    {"name": "Jedi Starfighter Consular", "lookup_names": ["Jedi Starfighter Consular", "Jedi Consular's Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Jedi Consular"]},
+    {"name": "Jedi Consular's Starfighter", "lookup_names": ["Jedi Consular's Starfighter"], "tag": "team_heal_excluding_self", "aliases": ["Jedi Consular"]},
 
-    # Conditional tag: enemy_dispel (check 16)
+    # Conditional Enemy Dispel (check 16)
     {"name": "Ebon Hawk", "lookup_names": ["Ebon Hawk"], "tag": "enemy_dispel", "aliases": ["Carth Onasi", "T3-M4"]},
-    {"name": "Jedi Starfighter (Ahsoka Tano)", "lookup_names": ["Jedi Starfighter (Ahsoka Tano)", "Ahsoka Tano's Jedi Starfighter"], "tag": "enemy_dispel", "aliases": ["Ahsoka Tano", "Ahsoka"]},
-    {"name": "U-wing Rogue One", "lookup_names": ["U-wing Rogue One", "Cassian's U-wing"], "tag": "enemy_dispel", "aliases": ["Cassian Andor", "Jyn Erso", "K-2SO"]},
+    {"name": "Ahsoka Tano's Jedi Starfighter", "lookup_names": ["Ahsoka Tano's Jedi Starfighter"], "tag": "enemy_dispel", "aliases": ["Ahsoka Tano", "Ahsoka", "Snips"]},
+    {"name": "Cassian's U-wing", "lookup_names": ["Cassian's U-wing"], "tag": "enemy_dispel", "aliases": ["Cassian Andor", "Jyn Erso", "K-2SO"]},
 
-    # tag: aoe (decision-tree check 15)
-    {"name": "Command Shuttle", "lookup_names": ["Command Shuttle", "Kylo Ren's Command Shuttle"], "tag": "aoe", "aliases": ["Kylo Ren", "Captain Phasma", "First Order Stormtrooper"]},
+    # AOE (decision-tree check 15)
+    {"name": "Kylo Ren's Command Shuttle", "lookup_names": ["Kylo Ren's Command Shuttle"], "tag": "aoe", "aliases": ["Kylo Ren", "Captain Phasma", "First Order Stormtrooper"]},
     {"name": "Geonosian Spy's Starfighter", "lookup_names": ["Geonosian Spy's Starfighter"], "tag": "aoe", "aliases": ["Geonosian Spy"]},
-    {"name": "Ghost", "lookup_names": ["Ghost"], "tag": "aoe", "aliases": ["Hera Syndulla", "Kanan Jarrus", "Garazeb Zeb Orrelios", "Zeb Orrelios"]},
+    {"name": "Ghost", "lookup_names": ["Ghost"], "tag": "aoe", "aliases": ["Hera Syndulla", "Kanan Jarrus", "Garazeb Zeb Orrelios", "Zeb Orrelios", "Chopper"]},
     {"name": "IG-2000", "lookup_names": ["IG-2000"], "tag": "aoe", "aliases": ["IG-88"]},
-    {"name": "TIE Advanced", "lookup_names": ["TIE Advanced", "TIE Advanced x1"], "tag": "aoe", "aliases": ["Darth Vader"]},
+    {"name": "TIE Advanced x1", "lookup_names": ["TIE Advanced x1", "TIE Advanced"], "tag": "aoe", "aliases": ["Darth Vader"]},
     {"name": "TIE Reaper", "lookup_names": ["TIE Reaper"], "tag": "aoe", "aliases": ["Death Trooper", "Shoretrooper"]},
     {"name": "Umbaran Starfighter", "lookup_names": ["Umbaran Starfighter"], "tag": "aoe", "aliases": ["CT-5555", "Fives"]},
     {"name": "Xanadu Blood", "lookup_names": ["Xanadu Blood"], "tag": "aoe", "aliases": ["Cad Bane"]},
 
-    # Conditional tag: kill (checks 11 and 17)
-    {"name": "TIE Silencer", "lookup_names": ["TIE Silencer"], "tag": "kill", "aliases": ["Kylo Ren (Unmasked)", "Kylo Ren Unmasked"]},
+    # Conditional Kill (checks 11 and 17)
+    {"name": "TIE Silencer", "lookup_names": ["TIE Silencer"], "tag": "kill", "aliases": ["Kylo Ren", "Kylo Ren (Unmasked)"]},
     {"name": "Vulture Droid", "lookup_names": ["Vulture Droid"], "tag": "kill", "aliases": []},
-    {"name": "X-wing Black One", "lookup_names": ["X-wing Black One", "Poe Dameron's X-wing"], "tag": "kill", "aliases": ["Poe Dameron", "Poe"]},
-    {"name": "X-wing Red 2", "lookup_names": ["X-wing Red 2", "Biggs Darklighter's X-wing"], "tag": "kill", "aliases": ["Biggs Darklighter", "Biggs"]},
+    {"name": "Poe Dameron's X-wing", "lookup_names": ["Poe Dameron's X-wing"], "tag": "kill", "aliases": ["Poe Dameron", "Poe"]},
+    {"name": "Biggs Darklighter's X-wing", "lookup_names": ["Biggs Darklighter's X-wing"], "tag": "kill", "aliases": ["Biggs Darklighter", "Biggs"]},
 
-    # tag: damage (decision-tree check 18)
+    # Damage (decision-tree check 18)
     {"name": "Geonosian Soldier's Starfighter", "lookup_names": ["Geonosian Soldier's Starfighter"], "tag": "damage", "aliases": ["Geonosian Soldier"]},
-    {"name": "Jedi Starfighter (Anakin)", "lookup_names": ["Jedi Starfighter (Anakin)", "Anakin's Eta-2 Starfighter"], "tag": "damage", "aliases": ["Jedi Knight Anakin", "Anakin Skywalker"]},
-    {"name": "Millennium Falcon (Episode VII)", "lookup_names": ["Millennium Falcon (Episode VII)", "Rey's Millennium Falcon"], "tag": "damage", "aliases": ["Rey (Scavenger)", "Rey", "Finn"]},
-    {"name": "Millennium Falcon (Pristine)", "lookup_names": ["Millennium Falcon (Pristine)", "Lando's Millennium Falcon"], "tag": "damage", "aliases": ["Young Lando Calrissian", "Lando Calrissian", "L3-37"]},
+    {"name": "Anakin's Eta-2 Starfighter", "lookup_names": ["Anakin's Eta-2 Starfighter"], "tag": "damage", "aliases": ["Jedi Knight Anakin", "Anakin Skywalker"]},
+    {"name": "Rey's Millennium Falcon", "lookup_names": ["Rey's Millennium Falcon"], "tag": "damage", "aliases": ["Rey (Scavenger)", "Rey", "Finn"]},
+    {"name": "Lando's Millennium Falcon", "lookup_names": ["Lando's Millennium Falcon"], "tag": "damage", "aliases": ["Young Lando Calrissian", "Lando Calrissian", "L3-37"]},
     {"name": "TIE Dagger", "lookup_names": ["TIE Dagger"], "tag": "damage", "aliases": ["Sith Trooper"]},
     {"name": "First Order TIE Fighter", "lookup_names": ["First Order TIE Fighter"], "tag": "damage", "aliases": ["First Order TIE Pilot"]},
     {"name": "Imperial TIE Fighter", "lookup_names": ["Imperial TIE Fighter"], "tag": "damage", "aliases": ["TIE Fighter Pilot", "Imperial TIE Pilot"]},
-    {"name": "U-wing Scarif", "lookup_names": ["U-wing Scarif", "Bistan's U-wing"], "tag": "damage", "aliases": ["Bistan", "Scarif Rebel Pathfinder"]},
+    {"name": "Bistan's U-wing", "lookup_names": ["Bistan's U-wing"], "tag": "damage", "aliases": ["Bistan", "Scarif Rebel Pathfinder"]},
     {"name": "Resistance X-wing", "lookup_names": ["Resistance X-wing"], "tag": "damage", "aliases": ["Resistance Pilot"]},
 
-    # tag: default_special (decision-tree check 20)
-    {"name": "ARC-170 (Rex)", "lookup_names": ["ARC-170 (Rex)", "Rex's ARC-170"], "tag": "default_special", "aliases": ["CT-7567", "Rex"]},
-    {"name": "First Order TIE Echelon", "lookup_names": ["First Order TIE Echelon", "TIE Echelon"], "tag": "default_special", "aliases": ["First Order Officer"]},
+    # Default Special (decision-tree check 20)
+    {"name": "Rex's ARC-170", "lookup_names": ["Rex's ARC-170"], "tag": "default_special", "aliases": ["Captain Rex", "Rex", "CT-7567"]},
+    {"name": "TIE Echelon", "lookup_names": ["TIE Echelon", "First Order TIE Echelon"], "tag": "default_special", "aliases": ["First Order Officer"]},
     {"name": "Punishing One", "lookup_names": ["Punishing One"], "tag": "default_special", "aliases": ["Dengar"]},
-    {"name": "First Order TIE Fighter (Special Forces)", "lookup_names": ["First Order TIE Fighter (Special Forces)", "First Order SF TIE Fighter"], "tag": "default_special", "aliases": ["First Order SF TIE Pilot", "Special Forces TIE Pilot"]},
+    {"name": "First Order SF TIE Fighter", "lookup_names": ["First Order SF TIE Fighter", "First Order TIE Fighter (Special Forces)"], "tag": "default_special", "aliases": ["First Order SF TIE Pilot", "Special Forces TIE Pilot"]},
 
-    # None / Other: deliberately dead last for this planner, irrespective of hardware tags.
+    # None / Other — no generic reinforcement tag; deliberately dead last in this planner.
     {"name": "Fury-class Interceptor", "lookup_names": ["Fury-class Interceptor"], "tag": "none", "aliases": ["Darth Malgus"]},
     {"name": "Marauder", "lookup_names": ["Marauder"], "tag": "none", "aliases": ["Tech", "Hunter", "Wrecker"]},
     {"name": "Raven's Claw", "lookup_names": ["Raven's Claw"], "tag": "none", "aliases": ["Kyle Katarn"]},
-    {"name": "Sith Infiltrator", "lookup_names": ["Sith Infiltrator", "Scimitar"], "tag": "none", "aliases": ["Darth Maul"]},
+    {"name": "Scimitar", "lookup_names": ["Scimitar", "Sith Infiltrator"], "tag": "none", "aliases": ["Darth Maul"]},
     {"name": "Imperial TIE Bomber", "lookup_names": ["Imperial TIE Bomber"], "tag": "none", "aliases": []},
     {"name": "Scythe", "lookup_names": ["Scythe"], "tag": "none", "aliases": ["Grand Inquisitor", "Fifth Brother"]},
     {"name": "TIE Defender", "lookup_names": ["TIE Defender"], "tag": "none", "aliases": ["Iden Versio"]},
@@ -998,8 +998,9 @@ def _fleet_ship_catalog():
             row = {
                 "id": base_id or re.sub(r"[^A-Za-z0-9]+", "_", spec["name"]).strip("_").upper(),
                 "baseId": base_id,
-                "name": spec["name"],
+                "name": localized_name or spec["name"],
                 "localizedName": localized_name or spec["name"],
+                "canonicalName": spec["name"],
                 "tag": spec["tag"],
                 "tagLabel": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("label", "None / Other"),
                 "treeOrder": FLEET_PRIORITY_TAG_META.get(spec["tag"], {}).get("order", 21),
@@ -1036,7 +1037,14 @@ def _fleet_ship_catalog():
             _save_game_icon_cache_manifest()
 
         for row in prepared:
-            row["imageUrl"] = _cached_game_icon_url(row.get("thumbnail")) if row.get("thumbnail") else None
+            icon_name = row.get("thumbnail")
+            local_icon = _cached_game_icon_url(icon_name) if icon_name else None
+            # If server-side caching is unavailable for a particular texture, let the
+            # browser try the same trusted game-asset URLs as a last-resort display fallback.
+            # Successfully cached icons always use the local /raid/icons route.
+            fallback_icons = _game_asset_urls(icon_name) if icon_name and not local_icon else []
+            row["imageUrl"] = local_icon or (fallback_icons[0] if fallback_icons else None)
+            row["imageFallbackUrls"] = fallback_icons[1:] if fallback_icons and not local_icon else []
         result = {
             "ships": sorted(prepared, key=lambda row: row["name"].casefold()),
             "missingMatches": missing_matches,
